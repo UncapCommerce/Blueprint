@@ -2108,9 +2108,9 @@ const BP_BUILD_ROWS = [
   { l: 'Launch warranty', v: ['30 days', '60 days', '90 days of hypercare'] }
 ];
 const BP_CONNECTS = [
-  { id: 'retail', name: 'Retail Connect', tagline: 'Your store and ERP, in sync.', price: 4590 },
+  { id: 'standard', name: 'Standard Connect', tagline: 'Your store and ERP, in sync.', price: 4590 },
   { id: 'unified', name: 'Unified Connect', tagline: 'B2C and B2B on one sync.', price: 8590, rec: true },
-  { id: 'enterprise', name: 'Enterprise Connect', tagline: 'Your workflows, automated.', price: 14590 }
+  { id: 'advanced', name: 'Advanced Connect', tagline: 'Your workflows, automated.', price: 14590 }
 ];
 const BP_CONNECT_SYNC = ['Inventory', 'Orders', 'Fulfillments', 'Customers', 'Products'];
 const BP_CONNECT_B2B = ['Companies', 'Locations', 'Catalogs'];
