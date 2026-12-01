@@ -2114,8 +2114,8 @@ const BP_CONNECTS = [
 ];
 const BP_CONNECT_ROWS = [
   { l: 'Core sync', v: ['Orders, customers, inventory & fulfillment', 'Orders, customers, inventory & fulfillment', 'Orders, customers, inventory & fulfillment'] },
-  { l: 'B2B', v: ['Not included', 'Companies, locations & price lists', 'Companies, locations & price lists'], none: [0] },
-  { l: 'Custom workflows', v: ['Not included', 'Not included', 'Built around your process'], none: [0, 1] }
+  { l: 'B2B', v: ['Not included', 'Companies, locations & price lists', 'Companies, locations & price lists'] },
+  { l: 'Custom workflows', v: ['Not included', 'Not included', 'Built around your process'] }
 ];
 const bpUsd = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const bpK = (n) => '$' + (n / 1000).toLocaleString('en-US') + 'k';
@@ -2345,8 +2345,8 @@ function BPIntegrations() {
             the investment.
           </p>
         </div>
-        <div style={{ marginTop: 'clamp(24px, 3vw, 36px)', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, alignItems: 'stretch' }}>
-          {BP_CONNECTS.map((p, i) => <BPPickCard key={p.id} p={p} i={i} on={q.connect.id === p.id} pick={() => bpSetPick('connect', p.id)} rows={BP_CONNECT_ROWS} priceLabel="One-time setup" price={bpUsd(p.price)}/>)}
+        <div style={{ marginTop: 'clamp(18px, 2.4vw, 28px)' }}>
+          <BPCompareTable plans={BP_CONNECTS.map((p) => ({ ...p, sub: p.tagline, price: bpUsd(p.price) }))} rows={BP_CONNECT_ROWS} sel={q.connect.id} pick={(id) => bpSetPick('connect', id)} priceLabel="One-time setup" minWidth={640}/>
         </div>
       </div>
     </BPSection>
@@ -2831,26 +2831,79 @@ function BPInvestment() {
 }
 
 // ── 11 GROWTH ───────────────────────────────────────────────────────────────
+// Compare-and-pick table: plans across the top, rows of what each includes,
+// the price, and a Choose row. Used by Growth retainers and Uncap Connect.
+function BPCompareTable({ plans, rows, sel, pick, priceLabel, suffix, minWidth = 780 }) {
+  const check = (
+    <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+  );
+  return (
+    <div style={{ overflowX: 'auto' }}>
+      <div style={{ minWidth, paddingTop: 22 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.1fr) repeat(3, minmax(0,1fr))', borderTop: '1px solid var(--line-2)' }}>
+          <span style={{ padding: '16px 18px 14px 0', borderBottom: '1px solid var(--line-2)', display: 'flex', alignItems: 'flex-end', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Compare</span>
+          {plans.map((pl) => {
+            const on = sel === pl.id;
+            return (
+              <span key={pl.id} onClick={() => pick(pl.id)} style={{ display: 'flex', flexDirection: 'column', gap: 6, justifyContent: 'flex-end', cursor: 'pointer', position: 'relative', zIndex: on ? 1 : 0, padding: on ? '20px 18px 14px' : '16px 18px 14px', marginTop: on ? -18 : 0, borderBottom: '1px solid var(--line-2)', borderTop: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRadius: on ? '10px 10px 0 0' : 0, background: on ? 'var(--uc-paper)' : 'transparent', boxShadow: on ? '0 -3px 0 var(--uc-signal) inset' : 'none' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(19px, 1.9vw, 26px)', letterSpacing: '-0.035em', color: 'var(--fg-1)' }}>{pl.name}</span>
+                  {pl.rec ? <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', background: 'var(--uc-signal)', color: 'var(--uc-black)', borderRadius: 999, padding: '3px 7px' }}>Recommended</span> : null}
+                </span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--fg-3)' }}>{pl.sub}</span>
+              </span>
+            );
+          })}
+          {rows.map((r, ri) => (
+            <React.Fragment key={ri}>
+              <span style={{ padding: '12px 18px 12px 0', borderBottom: '1px solid var(--line-1)', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 13, letterSpacing: '-0.005em', color: 'var(--fg-1)' }}>{r.l}</span>
+              {plans.map((pl, i) => {
+                const on = sel === pl.id;
+                return <span key={pl.id} style={{ padding: '12px 18px', borderBottom: '1px solid var(--line-1)', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), background: on ? 'var(--uc-paper)' : 'transparent', color: on ? 'var(--fg-1)' : 'var(--fg-2)', fontWeight: on ? 500 : 400, fontFamily: 'var(--font-sans)', fontSize: 13.5, lineHeight: 1.45 }}>{r.v[i]}</span>;
+              })}
+            </React.Fragment>
+          ))}
+          <span style={{ padding: '18px 18px 8px 0', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)', display: 'flex', alignItems: 'center' }}>{priceLabel}</span>
+          {plans.map((pl) => {
+            const on = sel === pl.id;
+            return <span key={pl.id} style={{ padding: '18px 18px 8px', fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(22px, 2.3vw, 30px)', letterSpacing: '-0.04em', color: 'var(--fg-1)', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), background: on ? 'var(--uc-paper)' : 'transparent' }}>{pl.price}{suffix && <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 500, letterSpacing: 0, color: 'var(--fg-3)' }}>{suffix}</span>}</span>;
+          })}
+          <span/>
+          {plans.map((pl) => {
+            const on = sel === pl.id;
+            return (
+              <span key={pl.id} onClick={() => pick(pl.id)} style={{ padding: '4px 18px 20px', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderBottom: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRadius: on ? '0 0 10px 10px' : 0, background: on ? 'var(--uc-paper)' : 'transparent' }}>
+                <span style={{ flex: '0 0 auto', width: 20, height: 20, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid ' + (on ? 'var(--uc-black)' : 'var(--uc-stone-500)'), background: on ? 'var(--uc-signal)' : 'transparent', color: on ? 'var(--uc-black)' : 'transparent' }}>{check}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-2)' }}>{on ? 'Selected' : 'Choose'}</span>
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function BPGrowth() {
   // Same plan data and selector as the estimate template's Managed Growth
   // table (estimate-template/EstimateTemplate.jsx) — keep the two in sync.
   const PLANS = [
-    { id: 'core', name: 'Core', sub: 'Advisory + essentials', price: '$2,500' },
+    { id: 'core', name: 'Core', sub: 'Advisory + essentials', price: '$2,500', rec: true },
     { id: 'optimize', name: 'Optimize', sub: 'Most popular', price: '$5,000' },
     { id: 'accelerate', name: 'Accelerate', sub: 'Embedded partner', price: '$9,000' },
   ];
   const GROWTH_ROWS = [
-    { label: 'Engagement Model', v: ['Advisory-first support & essential execution', 'Operational optimization & execution', 'Embedded growth partnership'] },
-    { label: 'Service Capacity', v: ['15 hrs / month', '35 hrs / month', '65 hrs / month'] },
-    { label: 'Strategic Planning', v: ['Quarterly assessment & roadmap', 'Monthly assessment & roadmap', 'Bi-weekly strategy & planning'] },
-    { label: 'Founder & Exec Alignment', v: ['\u2014', 'Allocated 1-1 office hours', '1-1 office hours & mastermind sessions'] },
-    { label: 'CRO Services', v: ['\u2014', 'Essential CRO', 'Strategic CRO, SEO/GEO & Retention'] },
-    { label: 'Meetings & Cadence', v: ['Monthly call', 'Bi-weekly calls', 'Weekly calls'] },
-    { label: 'Account Management', v: ['Shared delivery team', 'Senior-led delivery', 'Dedicated account manager'] },
-    { label: 'Reporting & Insights', v: ['Quarterly', 'Monthly', 'Bi-weekly performance review'] },
-    { label: 'Primary Focus', v: ['Stability & direction', 'Lower TCO, efficiency, controlled growth', 'Velocity, experimentation & scale'] },
-    { label: 'Best For', v: ['Teams needing guidance, light execution, and a clear roadmap', 'Ops-led teams focused on efficiency, reliability, and measurable improvement', 'Teams requiring white-glove execution and weekly leadership involvement'] },
-    { label: 'Contract', v: ['Month-To-Month', 'Month-To-Month', 'Month-To-Month'] },
+    { l: 'Engagement Model', v: ['Advisory-first support & essential execution', 'Operational optimization & execution', 'Embedded growth partnership'] },
+    { l: 'Service Capacity', v: ['15 hrs / month', '35 hrs / month', '65 hrs / month'] },
+    { l: 'Strategic Planning', v: ['Quarterly assessment & roadmap', 'Monthly assessment & roadmap', 'Bi-weekly strategy & planning'] },
+    { l: 'Founder & Exec Alignment', v: ['\u2014', 'Allocated 1-1 office hours', '1-1 office hours & mastermind sessions'] },
+    { l: 'CRO Services', v: ['\u2014', 'Essential CRO', 'Strategic CRO, SEO/GEO & Retention'] },
+    { l: 'Meetings & Cadence', v: ['Monthly call', 'Bi-weekly calls', 'Weekly calls'] },
+    { l: 'Account Management', v: ['Shared delivery team', 'Senior-led delivery', 'Dedicated account manager'] },
+    { l: 'Reporting & Insights', v: ['Quarterly', 'Monthly', 'Bi-weekly performance review'] },
+    { l: 'Primary Focus', v: ['Stability & direction', 'Lower TCO, efficiency, controlled growth', 'Velocity, experimentation & scale'] },
+    { l: 'Best For', v: ['Teams needing guidance, light execution, and a clear roadmap', 'Ops-led teams focused on efficiency, reliability, and measurable improvement', 'Teams requiring white-glove execution and weekly leadership involvement'] },
+    { l: 'Contract', v: ['Month-To-Month', 'Month-To-Month', 'Month-To-Month'] },
   ];
   const services = [
     { t: 'Revenue.', d: 'Upsells, cross-sells, bundles, and personalization raise order value, so the store does more with the same traffic.' },
@@ -2859,9 +2912,6 @@ function BPGrowth() {
     { t: 'Operations.', d: 'We integrate your systems and automate the robot work, so your people focus on what grows the business.' }
   ];
   const [plan, setPlan] = React.useState('core');
-  const check = (
-    <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
-  );
   return (
     <BPSection id="growth" n="16" label="Growth" paper tail="AFTER LAUNCH">
       <BPHeadline>
@@ -2873,9 +2923,9 @@ function BPGrowth() {
         fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)',
         lineHeight: 1.5, color: 'var(--fg-2)'
       }}>
-        Post-launch, we stay embedded as your growth team — turning a live store into a
+        Post-launch, we stay embedded as your growth team, turning a live store into a
         compounding revenue operation. Retainers start the month after go-live, and run
-        month-to-month after the first quarter — move up or down as the season demands.
+        month-to-month after the first quarter; move up or down as the season demands.
       </p>
       <div style={{ marginTop: 'clamp(32px, 4vw, 48px)', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
         {services.map((sv, i) => (
@@ -2894,48 +2944,8 @@ function BPGrowth() {
           </div>
         ))}
       </div>
-      <div style={{ marginTop: 'clamp(26px, 3.2vw, 40px)', overflowX: 'auto' }}>
-        <div style={{ minWidth: 780, paddingTop: 22 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.1fr) repeat(3, minmax(0,1fr))', borderTop: '1px solid var(--line-2)' }}>
-            <span style={{ padding: '16px 18px 14px 0', borderBottom: '1px solid var(--line-2)', display: 'flex', alignItems: 'flex-end', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Compare</span>
-            {PLANS.map((pl) => {
-              const on = plan === pl.id;
-              return (
-                <span key={pl.id} onClick={() => setPlan(pl.id)} style={{ display: 'flex', flexDirection: 'column', gap: 6, justifyContent: 'flex-end', cursor: 'pointer', position: 'relative', zIndex: on ? 1 : 0, padding: on ? '20px 18px 14px' : '16px 18px 14px', marginTop: on ? -18 : 0, borderBottom: '1px solid var(--line-2)', borderTop: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRadius: on ? '10px 10px 0 0' : 0, background: on ? 'var(--uc-paper)' : 'transparent', boxShadow: on ? '0 -3px 0 var(--uc-signal) inset' : 'none' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(19px, 1.9vw, 26px)', letterSpacing: '-0.035em', color: 'var(--fg-1)' }}>{pl.name}</span>
-                    {pl.id === 'core' ? <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', background: 'var(--uc-signal)', color: 'var(--uc-black)', borderRadius: 999, padding: '3px 7px' }}>Recommended</span> : null}
-                  </span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--fg-3)' }}>{pl.sub}</span>
-                </span>
-              );
-            })}
-            {GROWTH_ROWS.map((r, ri) => (
-              <React.Fragment key={ri}>
-                <span style={{ padding: '12px 18px 12px 0', borderBottom: '1px solid var(--line-1)', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 13, letterSpacing: '-0.005em', color: 'var(--fg-1)' }}>{r.label}</span>
-                {PLANS.map((pl, i) => {
-                  const on = plan === pl.id;
-                  return <span key={pl.id} style={{ padding: '12px 18px', borderBottom: '1px solid var(--line-1)', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), background: on ? 'var(--uc-paper)' : 'transparent', color: on ? 'var(--fg-1)' : 'var(--fg-2)', fontWeight: on ? 500 : 400, fontFamily: 'var(--font-sans)', fontSize: 13.5, lineHeight: 1.45 }}>{r.v[i]}</span>;
-                })}
-              </React.Fragment>
-            ))}
-            <span style={{ padding: '18px 18px 8px 0', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)', display: 'flex', alignItems: 'center' }}>Monthly investment</span>
-            {PLANS.map((pl) => {
-              const on = plan === pl.id;
-              return <span key={pl.id} style={{ padding: '18px 18px 8px', fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(22px, 2.3vw, 30px)', letterSpacing: '-0.04em', color: 'var(--fg-1)', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), background: on ? 'var(--uc-paper)' : 'transparent' }}>{pl.price}<span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 500, letterSpacing: 0, color: 'var(--fg-3)' }}>/mo</span></span>;
-            })}
-            <span/>
-            {PLANS.map((pl) => {
-              const on = plan === pl.id;
-              return (
-                <span key={pl.id} onClick={() => setPlan(pl.id)} style={{ padding: '4px 18px 20px', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderBottom: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRadius: on ? '0 0 10px 10px' : 0, background: on ? 'var(--uc-paper)' : 'transparent' }}>
-                  <span style={{ flex: '0 0 auto', width: 20, height: 20, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid ' + (on ? 'var(--uc-black)' : 'var(--uc-stone-500)'), background: on ? 'var(--uc-signal)' : 'transparent', color: on ? 'var(--uc-black)' : 'transparent' }}>{check}</span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-2)' }}>{on ? 'Selected' : 'Choose'}</span>
-                </span>
-              );
-            })}
-          </div>
-        </div>
+      <div style={{ marginTop: 'clamp(26px, 3.2vw, 40px)' }}>
+        <BPCompareTable plans={PLANS} rows={GROWTH_ROWS} sel={plan} pick={setPlan} priceLabel="Monthly investment" suffix="/mo"/>
       </div>
       <p style={{ margin: '10px 0 0', fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--fg-3)' }}>RETAINER PRICING IS SEPARATE FROM THE PROJECT INVESTMENT ABOVE</p>
     </BPSection>
