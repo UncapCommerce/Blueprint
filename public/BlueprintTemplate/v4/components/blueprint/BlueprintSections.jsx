@@ -2112,10 +2112,12 @@ const BP_CONNECTS = [
   { id: 'unified', name: 'Unified Connect', tagline: 'B2C and B2B on one sync.', price: 8590, rec: true },
   { id: 'enterprise', name: 'Enterprise Connect', tagline: 'Your workflows, automated.', price: 14590 }
 ];
+const BP_CONNECT_SYNC = ['Inventory', 'Orders', 'Fulfillments', 'Customers', 'Products'];
+const BP_CONNECT_B2B = ['Companies', 'Locations', 'Catalogs'];
 const BP_CONNECT_ROWS = [
-  { l: 'Core sync', v: ['Orders, customers, inventory & fulfillment', 'Orders, customers, inventory & fulfillment', 'Orders, customers, inventory & fulfillment'] },
-  { l: 'B2B', v: ['Not included', 'Companies, locations & price lists', 'Companies, locations & price lists'] },
-  { l: 'Custom workflows', v: ['Not included', 'Not included', 'Built around your process'] }
+  { l: 'Integrations', v: [BP_CONNECT_SYNC, BP_CONNECT_SYNC, BP_CONNECT_SYNC] },
+  { l: 'B2B Enablement', v: ['Not included', BP_CONNECT_B2B, BP_CONNECT_B2B] },
+  { l: 'Workflows', v: ['Not included', 'Not included', 'Built around your process'] }
 ];
 const bpUsd = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const bpK = (n) => '$' + (n / 1000).toLocaleString('en-US') + 'k';
@@ -2341,7 +2343,7 @@ function BPIntegrations() {
           </div>
           <p style={{ margin: 0, maxWidth: 520, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)', lineHeight: 1.5, color: 'var(--fg-2)', textWrap: 'pretty' }}>
             A one-time setup of Uncap Connect between Shopify and {bpErpName()}. Every package
-            runs the core sync; they differ on B2B and custom workflows. Your pick carries into
+            runs the core integrations; they differ on B2B enablement and workflows. Your pick carries into
             the investment.
           </p>
         </div>
@@ -2859,7 +2861,7 @@ function BPCompareTable({ plans, rows, sel, pick, priceLabel, suffix, minWidth =
               <span style={{ padding: '12px 18px 12px 0', borderBottom: '1px solid var(--line-1)', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 13, letterSpacing: '-0.005em', color: 'var(--fg-1)' }}>{r.l}</span>
               {plans.map((pl, i) => {
                 const on = sel === pl.id;
-                return <span key={pl.id} style={{ padding: '12px 18px', borderBottom: '1px solid var(--line-1)', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), background: on ? 'var(--uc-paper)' : 'transparent', color: on ? 'var(--fg-1)' : 'var(--fg-2)', fontWeight: on ? 500 : 400, fontFamily: 'var(--font-sans)', fontSize: 13.5, lineHeight: 1.45 }}>{r.v[i]}</span>;
+                return <span key={pl.id} style={{ padding: '12px 18px', borderBottom: '1px solid var(--line-1)', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), background: on ? 'var(--uc-paper)' : 'transparent', color: on ? 'var(--fg-1)' : 'var(--fg-2)', fontWeight: on ? 500 : 400, fontFamily: 'var(--font-sans)', fontSize: 13.5, lineHeight: 1.45 }}>{Array.isArray(r.v[i]) ? <ul style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 3 }}>{r.v[i].map((x) => <li key={x}>{x}</li>)}</ul> : r.v[i]}</span>;
               })}
             </React.Fragment>
           ))}
