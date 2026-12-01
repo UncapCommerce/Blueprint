@@ -2119,7 +2119,7 @@ const BP_CONNECT_ROWS = [
   { l: 'Integrations', v: [BP_CONNECT_SYNC, BP_CONNECT_SYNC, [...BP_CONNECT_SYNC, 'Metafields']] },
   { l: 'B2B Enablement', v: ['Not included', BP_CONNECT_B2B, BP_CONNECT_B2B] },
   { l: 'Workflows', v: ['Not included', 'Not included', 'Up to 5 custom workflows'] },
-  { l: 'Uncap Connect App', v: BP_CONNECTS.map((p) => '$' + p.plan + '/month') }
+  { l: 'Uncap Connect App', icon: '/BlueprintTemplate/assets/uncap-connect.svg', v: BP_CONNECTS.map((p) => '$' + p.plan + '/month') }
 ];
 const bpUsd = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const bpK = (n) => '$' + (n / 1000).toLocaleString('en-US') + 'k';
@@ -2860,7 +2860,7 @@ function BPCompareTable({ plans, rows, sel, pick, priceLabel, suffix, minWidth =
           })}
           {rows.map((r, ri) => (
             <React.Fragment key={ri}>
-              <span style={{ padding: '12px 18px 12px 0', borderBottom: '1px solid var(--line-1)', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 13, letterSpacing: '-0.005em', color: 'var(--fg-1)' }}>{r.l}</span>
+              <span style={{ padding: '12px 18px 12px 0', borderBottom: '1px solid var(--line-1)', display: 'flex', alignItems: 'flex-start', gap: 6, fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 13, letterSpacing: '-0.005em', color: 'var(--fg-1)' }}>{r.icon && <img src={r.icon} alt="" width="18" height="18" loading="lazy" decoding="async" style={{ flex: '0 0 auto', marginTop: -1 }}/>}{r.l}</span>
               {plans.map((pl, i) => {
                 const on = sel === pl.id;
                 return <span key={pl.id} style={{ padding: '12px 18px', borderBottom: '1px solid var(--line-1)', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), background: on ? 'var(--uc-paper)' : 'transparent', color: on ? 'var(--fg-1)' : 'var(--fg-2)', fontWeight: on ? 500 : 400, fontFamily: 'var(--font-sans)', fontSize: 13.5, lineHeight: 1.45 }}>{Array.isArray(r.v[i]) ? <ul style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 3 }}>{r.v[i].map((x) => <li key={x}>{x}</li>)}</ul> : r.v[i]}</span>;
