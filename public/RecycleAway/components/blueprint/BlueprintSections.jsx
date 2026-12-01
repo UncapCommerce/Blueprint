@@ -2481,36 +2481,31 @@ function BPInvestment() {
 
 // ── 11 GROWTH ───────────────────────────────────────────────────────────────
 function BPGrowth() {
-  // Same plan data and selector as the estimate template's Managed Growth
-  // table (estimate-template/EstimateTemplate.jsx) — keep the two in sync.
+  // RecycleAway's growth plan: a six-month commitment. Months 1-2 run at
+  // Optimize level for the Core price, months 3-6 on Core.
   const PLANS = [
-    { id: 'core', name: 'Core', sub: 'Advisory + essentials', price: '$2,500' },
-    { id: 'optimize', name: 'Optimize', sub: 'Most popular', price: '$5,000' },
-    { id: 'accelerate', name: 'Accelerate', sub: 'Embedded partner', price: '$9,000' },
+    { id: 'optimize', name: 'Optimize', when: 'Months 1-2', price: '$2,500', was: '$5,000' },
+    { id: 'core', name: 'Core', when: 'Months 3-6', price: '$2,500' }
   ];
   const GROWTH_ROWS = [
-    { label: 'Engagement Model', v: ['Advisory-first support & essential execution', 'Operational optimization & execution', 'Embedded growth partnership'] },
-    { label: 'Service Capacity', v: ['15 hrs / month', '35 hrs / month', '65 hrs / month'] },
-    { label: 'Strategic Planning', v: ['Quarterly assessment & roadmap', 'Monthly assessment & roadmap', 'Bi-weekly strategy & planning'] },
-    { label: 'Founder & Exec Alignment', v: ['\u2014', 'Allocated 1-1 office hours', '1-1 office hours & mastermind sessions'] },
-    { label: 'CRO Services', v: ['\u2014', 'Essential CRO', 'Strategic CRO, SEO/GEO & Retention'] },
-    { label: 'Meetings & Cadence', v: ['Monthly call', 'Bi-weekly calls', 'Weekly calls'] },
-    { label: 'Account Management', v: ['Shared delivery team', 'Senior-led delivery', 'Dedicated account manager'] },
-    { label: 'Reporting & Insights', v: ['Quarterly', 'Monthly', 'Bi-weekly performance review'] },
-    { label: 'Primary Focus', v: ['Stability & direction', 'Lower TCO, efficiency, controlled growth', 'Velocity, experimentation & scale'] },
-    { label: 'Best For', v: ['Teams needing guidance, light execution, and a clear roadmap', 'Ops-led teams focused on efficiency, reliability, and measurable improvement', 'Teams requiring white-glove execution and weekly leadership involvement'] },
-    { label: 'Contract', v: ['Month-To-Month', 'Month-To-Month', 'Month-To-Month'] },
+    { label: 'Engagement Model', v: ['Operational optimization & execution', 'Advisory-first support & essential execution'] },
+    { label: 'Service Capacity', v: ['35 hrs / month', '15 hrs / month'] },
+    { label: 'Strategic Planning', v: ['Monthly assessment & roadmap', 'Quarterly assessment & roadmap'] },
+    { label: 'Founder & Exec Alignment', v: ['Allocated 1-1 office hours', 'Not included'] },
+    { label: 'CRO Services', v: ['Essential CRO', 'Not included'] },
+    { label: 'Meetings & Cadence', v: ['Bi-weekly calls', 'Monthly call'] },
+    { label: 'Account Management', v: ['Senior-led delivery', 'Shared delivery team'] },
+    { label: 'Reporting & Insights', v: ['Monthly', 'Quarterly'] },
+    { label: 'Primary Focus', v: ['Post-launch optimization, efficiency, controlled growth', 'Stability & direction'] }
   ];
+  const months = [1, 2, 3, 4, 5, 6].map((m) => (m <= 2 ? PLANS[0] : PLANS[1]));
   const services = [
     { t: 'Revenue.', d: 'Upsells, cross-sells, bundles, and personalization raise order value, so the store does more with the same traffic.' },
     { t: 'Optimization.', d: 'Faster pages, fewer drop-offs, and more of the visitors you already have turning into orders.' },
     { t: 'Retention.', d: 'Email automation, self-service portals, quick reorders, and membership clubs bring buyers back.' },
     { t: 'Operations.', d: 'We integrate your systems and automate the robot work, so your people focus on what grows the business.' }
   ];
-  const [plan, setPlan] = React.useState('optimize');
-  const check = (
-    <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
-  );
+  const mono = { fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase' };
   return (
     <BPSection id="growth" n="15" label="Growth" paper tail="AFTER LAUNCH">
       <BPHeadline>
@@ -2522,9 +2517,9 @@ function BPGrowth() {
         fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)',
         lineHeight: 1.5, color: 'var(--fg-2)'
       }}>
-        Post-launch, we stay embedded as your growth team — turning a live store into a
-        compounding revenue operation. Retainers start the month after go-live, and run
-        month-to-month after the first quarter — move up or down as the season demands.
+        Post-launch, we stay embedded as your growth team for six months, starting the month
+        after go-live. The first two months, when the most tuning lands, run at Optimize level
+        for the Core price. Months three to six continue on Core.
       </p>
       <div style={{ marginTop: 'clamp(32px, 4vw, 48px)', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
         {services.map((sv, i) => (
@@ -2543,50 +2538,77 @@ function BPGrowth() {
           </div>
         ))}
       </div>
-      <div style={{ marginTop: 'clamp(26px, 3.2vw, 40px)', overflowX: 'auto' }}>
-        <div style={{ minWidth: 780, paddingTop: 22 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.1fr) repeat(3, minmax(0,1fr))', borderTop: '1px solid var(--line-2)' }}>
-            <span style={{ padding: '16px 18px 14px 0', borderBottom: '1px solid var(--line-2)', display: 'flex', alignItems: 'flex-end', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Compare</span>
-            {PLANS.map((pl) => {
-              const on = plan === pl.id;
-              return (
-                <span key={pl.id} onClick={() => setPlan(pl.id)} style={{ display: 'flex', flexDirection: 'column', gap: 6, justifyContent: 'flex-end', cursor: 'pointer', position: 'relative', zIndex: on ? 1 : 0, padding: on ? '20px 18px 14px' : '16px 18px 14px', marginTop: on ? -18 : 0, borderBottom: '1px solid var(--line-2)', borderTop: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRadius: on ? '10px 10px 0 0' : 0, background: on ? 'var(--uc-paper)' : 'transparent', boxShadow: on ? '0 -3px 0 var(--uc-signal) inset' : 'none' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(19px, 1.9vw, 26px)', letterSpacing: '-0.035em', color: 'var(--fg-1)' }}>{pl.name}</span>
-                    {pl.id === 'optimize' ? <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', background: 'var(--uc-signal)', color: 'var(--uc-black)', borderRadius: 999, padding: '3px 7px' }}>Recommended</span> : null}
-                  </span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--fg-3)' }}>{pl.sub}</span>
+
+      {/* The six-month plan */}
+      <div style={{ marginTop: 'clamp(36px, 4.4vw, 56px)' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px 32px', marginBottom: 'clamp(16px, 2vw, 22px)' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+              <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
+              <span style={{ ...mono, color: 'var(--fg-3)' }}>Your growth plan</span>
+            </div>
+            <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(26px, 3vw, 40px)', letterSpacing: '-0.04em', lineHeight: 0.95, color: 'var(--fg-1)' }}>Six months, <BPSerif>one rate.</BPSerif></div>
+          </div>
+          <div style={{ display: 'flex', gap: 'clamp(20px, 3vw, 36px)', flexWrap: 'wrap' }}>
+            {[['Monthly', '$2,500'], ['Six-month total', '$15,000'], ['You save', '$5,000']].map(([l, v]) => (
+              <div key={l}>
+                <div style={{ ...mono, color: 'var(--fg-3)' }}>{l}</div>
+                <div style={{ marginTop: 4, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(22px, 2.3vw, 30px)', letterSpacing: '-0.04em', color: 'var(--fg-1)' }}>{v}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 10 }}>
+          {months.map((p, i) => {
+            const up = p.id === 'optimize';
+            return (
+              <div key={i} style={{
+                position: 'relative', overflow: 'hidden', borderRadius: 10,
+                padding: 'clamp(16px, 1.8vw, 22px)', display: 'flex', flexDirection: 'column', gap: 10,
+                background: up ? 'var(--uc-black)' : 'var(--uc-paper)',
+                border: '1px solid ' + (up ? 'var(--uc-black)' : 'var(--line-2)')
+              }}>
+                {up && <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 3, background: 'var(--uc-signal)' }}/>}
+                <span style={{ ...mono, color: up ? 'var(--uc-stone-500)' : 'var(--fg-3)' }}>Month {String(i + 1).padStart(2, '0')}</span>
+                <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(18px, 1.7vw, 22px)', letterSpacing: '-0.03em', color: up ? 'var(--uc-paper)' : 'var(--fg-1)' }}>{up ? 'Optimize level' : 'Core'}</span>
+                <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+                  {up && <s style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--uc-stone-500)' }}>{p.was}</s>}
+                  <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(18px, 1.6vw, 22px)', letterSpacing: '-0.03em', color: up ? 'var(--uc-signal)' : 'var(--fg-1)' }}>{p.price}</span>
                 </span>
-              );
-            })}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* What each level includes */}
+      <div style={{ marginTop: 'clamp(26px, 3.2vw, 40px)', overflowX: 'auto' }}>
+        <div style={{ minWidth: 560 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr 1fr', borderTop: '1px solid var(--line-2)' }}>
+            <span style={{ padding: '16px 18px 14px 0', borderBottom: '1px solid var(--line-2)', display: 'flex', alignItems: 'flex-end', ...mono, color: 'var(--fg-3)' }}>What's included</span>
+            {PLANS.map((pl) => (
+              <span key={pl.id} style={{ display: 'flex', flexDirection: 'column', gap: 6, justifyContent: 'flex-end', padding: '16px 18px 14px', borderBottom: '1px solid var(--line-2)' }}>
+                <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(19px, 1.9vw, 26px)', letterSpacing: '-0.035em', color: 'var(--fg-1)' }}>{pl.name}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--fg-3)' }}>{pl.when}</span>
+              </span>
+            ))}
             {GROWTH_ROWS.map((r, ri) => (
               <React.Fragment key={ri}>
                 <span style={{ padding: '12px 18px 12px 0', borderBottom: '1px solid var(--line-1)', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 13, letterSpacing: '-0.005em', color: 'var(--fg-1)' }}>{r.label}</span>
-                {PLANS.map((pl, i) => {
-                  const on = plan === pl.id;
-                  return <span key={pl.id} style={{ padding: '12px 18px', borderBottom: '1px solid var(--line-1)', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), background: on ? 'var(--uc-paper)' : 'transparent', color: on ? 'var(--fg-1)' : 'var(--fg-2)', fontWeight: on ? 500 : 400, fontFamily: 'var(--font-sans)', fontSize: 13.5, lineHeight: 1.45 }}>{r.v[i]}</span>;
-                })}
+                {PLANS.map((pl, i) => <span key={pl.id} style={{ padding: '12px 18px', borderBottom: '1px solid var(--line-1)', color: 'var(--fg-1)', fontFamily: 'var(--font-sans)', fontSize: 13.5, lineHeight: 1.45 }}>{r.v[i]}</span>)}
               </React.Fragment>
             ))}
-            <span style={{ padding: '18px 18px 8px 0', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)', display: 'flex', alignItems: 'center' }}>Monthly investment</span>
-            {PLANS.map((pl) => {
-              const on = plan === pl.id;
-              return <span key={pl.id} style={{ padding: '18px 18px 8px', fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(22px, 2.3vw, 30px)', letterSpacing: '-0.04em', color: 'var(--fg-1)', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), background: on ? 'var(--uc-paper)' : 'transparent' }}>{pl.price}<span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 500, letterSpacing: 0, color: 'var(--fg-3)' }}>/mo</span></span>;
-            })}
-            <span/>
-            {PLANS.map((pl) => {
-              const on = plan === pl.id;
-              return (
-                <span key={pl.id} onClick={() => setPlan(pl.id)} style={{ padding: '4px 18px 20px', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderBottom: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRadius: on ? '0 0 10px 10px' : 0, background: on ? 'var(--uc-paper)' : 'transparent' }}>
-                  <span style={{ flex: '0 0 auto', width: 20, height: 20, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid ' + (on ? 'var(--uc-black)' : 'var(--uc-stone-500)'), background: on ? 'var(--uc-signal)' : 'transparent', color: on ? 'var(--uc-black)' : 'transparent' }}>{check}</span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-2)' }}>{on ? 'Selected' : 'Choose'}</span>
-                </span>
-              );
-            })}
+            <span style={{ padding: '18px 18px 8px 0', ...mono, color: 'var(--fg-3)', display: 'flex', alignItems: 'center' }}>Monthly investment</span>
+            {PLANS.map((pl) => (
+              <span key={pl.id} style={{ padding: '18px 18px 8px', display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+                {pl.was && <s style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--fg-3)' }}>{pl.was}</s>}
+                <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(22px, 2.3vw, 30px)', letterSpacing: '-0.04em', color: 'var(--fg-1)' }}>{pl.price}<span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 500, letterSpacing: 0, color: 'var(--fg-3)' }}>/mo</span></span>
+              </span>
+            ))}
           </div>
         </div>
       </div>
-      <p style={{ margin: '10px 0 0', fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--fg-3)' }}>RETAINER PRICING IS SEPARATE FROM THE PROJECT INVESTMENT ABOVE</p>
+      <p style={{ margin: '14px 0 0', fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--fg-3)' }}>SIX-MONTH PLAN, STARTS THE MONTH AFTER GO-LIVE. SEPARATE FROM THE PROJECT INVESTMENT ABOVE.</p>
     </BPSection>
   );
 }
