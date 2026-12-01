@@ -2108,16 +2108,16 @@ const BP_BUILD_ROWS = [
   { l: 'Launch warranty', v: ['30 days', '60 days', '90 days of hypercare'] }
 ];
 const BP_CONNECTS = [
-  { id: 'standard', name: 'Standard Connect', tagline: 'Your store and ERP, in sync.', price: 4590 },
-  { id: 'unified', name: 'Unified Connect', tagline: 'B2C and B2B on one sync.', price: 8590, rec: true },
-  { id: 'integrated', name: 'Integrated Connect', tagline: 'Your workflows, automated.', price: 14590 }
+  { id: 'standard', name: 'Standard Connect', tagline: 'Your store and ERP, in sync.', price: 4950 },
+  { id: 'unified', name: 'Unified Connect', tagline: 'B2C and B2B on one sync.', price: 8950, rec: true },
+  { id: 'integrated', name: 'Integrated Connect', tagline: 'Your workflows, automated.', price: 14950 }
 ];
 const BP_CONNECT_SYNC = ['Inventory', 'Orders', 'Fulfillments', 'Customers', 'Products'];
 const BP_CONNECT_B2B = ['Companies', 'Locations', 'Catalogs'];
 const BP_CONNECT_ROWS = [
   { l: 'Integrations', v: [BP_CONNECT_SYNC, BP_CONNECT_SYNC, BP_CONNECT_SYNC] },
   { l: 'B2B Enablement', v: ['Not included', BP_CONNECT_B2B, BP_CONNECT_B2B] },
-  { l: 'Workflows', v: ['Not included', 'Not included', 'Built around your process'] }
+  { l: 'Workflows', v: ['Not included', 'Not included', 'Up to 5 custom workflows'] }
 ];
 const bpUsd = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const bpK = (n) => '$' + (n / 1000).toLocaleString('en-US') + 'k';
@@ -2699,9 +2699,9 @@ function BPInvestment() {
   // Connect); the admin pipeline sums them for the project value. The cards
   // show the split of whatever the client picked.
   const schedule = [
-    { n: '01', amount: '$40,295', due: 'Due at signup' },
-    { n: '02', amount: '$20,148', due: 'Due at design approval' },
-    { n: '03', amount: '$20,147', due: 'Due at project completion' }
+    { n: '01', amount: '$40,475', due: 'Due at signup' },
+    { n: '02', amount: '$20,238', due: 'Due at design approval' },
+    { n: '03', amount: '$20,237', due: 'Due at project completion' }
   ];
   const q = useBpPick();
   const first = Math.round(q.total / 2), second = Math.round(q.total / 4);
