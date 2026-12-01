@@ -1603,6 +1603,7 @@ function BPContent() {
 
 // ── 07 TECH STACK ──────────────────────────────────────────────────────────
 function BPTechStack() {
+  const q = useBpPick();
   const rows = [
     { name: 'Shopify', fn: 'Commerce platform + B2B',            pri: 'start',  cost: '$2,300/mo' },
     { name: 'Shopify Search & Discovery',  fn: 'Search, filters & recommendations',   pri: 'launch', cost: 'Free' },
@@ -1611,7 +1612,7 @@ function BPTechStack() {
     { name: 'Shopify Flow',                fn: 'Workflow automation',                 pri: 'launch', cost: 'Free' },
     { name: 'Shopify Bundles',             fn: 'Bundled & grouped products',          pri: 'launch', cost: 'Free' },
     { name: 'Uncap Quotes',                fn: 'B2B quote management',                pri: 'start',  cost: '$90/mo' },
-    { name: 'Uncap Connect',               fn: 'ERP ↔ Shopify integration',           pri: 'start',  cost: '$390/mo' },
+    { name: 'Uncap Connect',               fn: 'ERP ↔ Shopify integration',           pri: 'start',  cost: '$' + q.connect.plan + '/mo' },
     { name: 'ShipperHQ',                   fn: 'LTL & dimensional shipping rates',    pri: 'launch', cost: '$75/mo' },
     { name: 'Klaviyo Email',               fn: 'Email marketing & automation',        pri: 'launch', cost: '–' },
     { name: 'JudgeMe',                     fn: 'Product reviews, store reviews, UGC & FAQs', pri: 'launch', cost: '$15/mo' },
@@ -2108,16 +2109,17 @@ const BP_BUILD_ROWS = [
   { l: 'Launch warranty', v: ['30 days', '60 days', '90 days of hypercare'] }
 ];
 const BP_CONNECTS = [
-  { id: 'standard', name: 'Standard Connect', tagline: 'Your store and ERP, in sync.', price: 4950 },
-  { id: 'unified', name: 'Unified Connect', tagline: 'B2C and B2B on one sync.', price: 8950, rec: true },
-  { id: 'integrated', name: 'Integrated Connect', tagline: 'Your workflows, automated.', price: 14950 }
+  { id: 'standard', name: 'Standard Connect', tagline: 'Your store and ERP, in sync.', price: 4950, plan: 395 },
+  { id: 'unified', name: 'Unified Connect', tagline: 'B2C and B2B on one sync.', price: 8950, plan: 695, rec: true },
+  { id: 'integrated', name: 'Integrated Connect', tagline: 'Your workflows, automated.', price: 14950, plan: 995 }
 ];
 const BP_CONNECT_SYNC = ['Inventory', 'Orders', 'Fulfillments', 'Customers', 'Products'];
 const BP_CONNECT_B2B = ['Companies', 'Locations', 'Catalogs'];
 const BP_CONNECT_ROWS = [
   { l: 'Integrations', v: [BP_CONNECT_SYNC, BP_CONNECT_SYNC, [...BP_CONNECT_SYNC, 'Metafields']] },
   { l: 'B2B Enablement', v: ['Not included', BP_CONNECT_B2B, BP_CONNECT_B2B] },
-  { l: 'Workflows', v: ['Not included', 'Not included', 'Up to 5 custom workflows'] }
+  { l: 'Workflows', v: ['Not included', 'Not included', 'Up to 5 custom workflows'] },
+  { l: 'Uncap Connect Plan', v: BP_CONNECTS.map((p) => '$' + p.plan + '/month') }
 ];
 const bpUsd = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const bpK = (n) => '$' + (n / 1000).toLocaleString('en-US') + 'k';
@@ -2776,7 +2778,7 @@ function BPInvestment() {
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>One-time setup</div>
           <div style={{ marginTop: 6, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(34px, 3.6vw, 52px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-signal)', whiteSpace: 'nowrap' }}>{bpUsd(q.connect.price)}</div>
-          <div style={{ marginTop: 8, fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>{q.connect.name}</div>
+          <div style={{ marginTop: 8, fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>{q.connect.name} · ${q.connect.plan}/mo plan</div>
         </div>
       </div>
 
