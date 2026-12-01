@@ -2558,26 +2558,28 @@ function BPGrowth() {
             ))}
           </div>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 10 }}>
-          {months.map((p, i) => {
-            const up = p.id === 'optimize';
-            return (
-              <div key={i} style={{
-                position: 'relative', overflow: 'hidden', borderRadius: 10,
-                padding: 'clamp(16px, 1.8vw, 22px)', display: 'flex', flexDirection: 'column', gap: 10,
-                background: up ? 'var(--uc-black)' : 'var(--uc-paper)',
-                border: '1px solid ' + (up ? 'var(--uc-black)' : 'var(--line-2)')
-              }}>
-                {up && <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 3, background: 'var(--uc-signal)' }}/>}
-                <span style={{ ...mono, color: up ? 'var(--uc-stone-500)' : 'var(--fg-3)' }}>Month {String(i + 1).padStart(2, '0')}</span>
-                <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(18px, 1.7vw, 22px)', letterSpacing: '-0.03em', color: up ? 'var(--uc-paper)' : 'var(--fg-1)' }}>{up ? 'Optimize level' : 'Core'}</span>
-                <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-                  {up && <s style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--uc-stone-500)' }}>{p.was}</s>}
-                  <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(18px, 1.6vw, 22px)', letterSpacing: '-0.03em', color: up ? 'var(--uc-signal)' : 'var(--fg-1)' }}>{p.price}</span>
-                </span>
-              </div>
-            );
-          })}
+        <div style={{ overflowX: 'auto' }}>
+          <div style={{ minWidth: 660, display: 'grid', gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', gap: 6 }}>
+            {months.map((p, i) => {
+              const up = p.id === 'optimize';
+              return (
+                <div key={i} style={{
+                  position: 'relative', overflow: 'hidden', borderRadius: 8,
+                  padding: '12px 10px 10px', display: 'flex', flexDirection: 'column', gap: 4,
+                  background: up ? 'var(--uc-black)' : 'var(--uc-paper)',
+                  border: '1px solid ' + (up ? 'var(--uc-black)' : 'var(--line-2)')
+                }}>
+                  {up && <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 3, background: 'var(--uc-signal)' }}/>}
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9.5, fontWeight: 700, letterSpacing: '0.1em', color: up ? 'var(--uc-stone-500)' : 'var(--fg-3)' }}>M{String(i + 1).padStart(2, '0')}</span>
+                  <span style={{ fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 600, color: up ? 'var(--uc-paper)' : 'var(--fg-2)' }}>{p.name}</span>
+                  <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 15, letterSpacing: '-0.03em', color: up ? 'var(--uc-signal)' : 'var(--fg-1)' }}>{p.price}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <div style={{ marginTop: 10, fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--fg-3)' }}>
+          MONTHS 1-2 AT OPTIMIZE LEVEL (<s>$5,000</s> $2,500/MO) · MONTHS 3-12 ON CORE ($2,500/MO)
         </div>
       </div>
 
