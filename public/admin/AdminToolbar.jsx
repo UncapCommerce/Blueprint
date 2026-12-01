@@ -277,6 +277,7 @@
     const rows = [
       ['Signed by', signature.name],
       ['Title', signature.title],
+      ['Package', signature.selection],
       ['Email', signature.email],
       ['Company', brand],
       ['Proposal', blueprintId],
@@ -477,10 +478,18 @@
       "font-family:var(--font-sans, Inter, system-ui, sans-serif)",
     ].join(';');
     const msg = document.createElement('div');
-    msg.style.cssText = 'flex:1 1 200px;min-width:0';
+    msg.style.cssText = 'flex:1 1 260px;min-width:0';
     msg.innerHTML =
       '<div style="font-family:var(--font-mono, ui-monospace, monospace);font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#E8FF52">Ready to move forward?</div>' +
-      '<div style="margin-top:3px;font-size:14px;line-height:1.35;color:#D9D7D0">Approve this Blueprint to lock in the scope, timeline and investment.</div>';
+      '<div data-bp-sub style="margin-top:3px;font-size:14px;line-height:1.35;color:#D9D7D0"></div>';
+    // Pages with package pickers publish window.__bpQuote ({ summary, total })
+    // and fire bp:quote on every change; the bar shows the running total.
+    const total = document.createElement('div');
+    total.setAttribute('data-bp-total', '');
+    total.style.cssText = 'flex:0 0 auto;text-align:right';
+    total.innerHTML =
+      '<div style="font-family:var(--font-mono, ui-monospace, monospace);font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#8A8780">Fixed total</div>' +
+      '<div data-bp-amount style="margin-top:2px;font-size:24px;font-weight:800;letter-spacing:-0.03em;line-height:1.1;color:#F2EFE7"></div>';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.textContent = 'Approve →';
@@ -490,11 +499,22 @@
     ].join(';');
     btn.addEventListener('click', () => { if (typeof window.__bpOpenApprove === 'function') window.__bpOpenApprove(); });
     bar.appendChild(msg);
+    bar.appendChild(total);
     bar.appendChild(btn);
     document.body.appendChild(bar);
-    fitBodyToBar();
+    renderApproveBarQuote();
     window.addEventListener('resize', fitBodyToBar);
   }
+  function renderApproveBarQuote() {
+    const bar = document.getElementById(APPROVE_BAR_ID);
+    if (!bar) return;
+    const q = window.__bpQuote && window.__bpQuote.total ? window.__bpQuote : null;
+    bar.querySelector('[data-bp-sub]').textContent = q ? q.summary : 'Approve this Blueprint to lock in the scope, timeline and investment.';
+    bar.querySelector('[data-bp-total]').style.display = q ? '' : 'none';
+    if (q) bar.querySelector('[data-bp-amount]').textContent = '$' + Math.round(q.total).toLocaleString('en-US');
+    fitBodyToBar();
+  }
+  window.addEventListener('bp:quote', renderApproveBarQuote);
   function removeApproveBar() {
     const bar = document.getElementById(APPROVE_BAR_ID);
     if (!bar) return;

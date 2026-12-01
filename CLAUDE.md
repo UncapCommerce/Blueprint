@@ -139,6 +139,15 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   frozen `vN` to `BlueprintTemplate/clients/<id>/`, edit there, and add the id
   to `TEMPLATE_CUSTOM`; it keeps its record, ready gate, number and website
   copy.
+  **Packages (Template v4+)**: the client picks a build package (Core /
+  Advanced / Premier, Investment) and an Uncap Connect setup (Retail /
+  Unified / Enterprise, Integration section) from one shared store
+  (`BP_BUILDS`, `BP_CONNECTS`, `bpSetPick`). The page publishes
+  `window.__bpQuote` + `bp:quote`, the sticky approve bar in
+  `AdminToolbar.jsx` shows the running total, and the pick is sent as
+  `selection` to `/api/auth/sign` (stored on the signature, in the email and
+  on the printed audit trail). Payment `amount` literals stay the
+  recommended pair's split so the pipeline value reads right.
   Serving precedence: `BLUEPRINT_REGISTRY` bespoke page, else the Template
   version, else (legacy only) the old AI-content renderer
   `public/blueprint-template/`. To give a client a hand-designed page, run

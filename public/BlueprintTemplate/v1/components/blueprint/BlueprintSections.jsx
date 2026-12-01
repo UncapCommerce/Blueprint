@@ -2115,8 +2115,8 @@ function BPIntegrations() {
         <BPSerif>not five silos.</BPSerif>
       </BPHeadline>
       <p style={{ marginTop:'clamp(18px, 2.2vw, 26px)', maxWidth:640, fontFamily:'var(--font-serif)', fontSize:'clamp(15px, 1.3vw, 18px)', lineHeight:1.5, color:'var(--fg-2)' }}>
-        Uncap Connect runs as a Shopify-embedded app — a real-time, bidirectional {bpSite().erp}
-        integration with field-level mapping and a live sync log, managed right inside admin.
+        Uncap Connect runs as a Shopify-embedded app, a real-time, bidirectional {bpSite().erp} integration
+        with field-level mapping and a live sync log, managed right inside admin.
       </p>
 
       {/* Shopify-embedded app (Polaris) */}

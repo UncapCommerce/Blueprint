@@ -1137,6 +1137,8 @@ async function handleSign(request, env, ctx) {
   // Strip CR/LF: name flows into the notification email's Subject line.
   const name  = stripHeaderValue((body.name || '').toString()).slice(0, 200);
   const title = stripHeaderValue((body.title || '').toString()).slice(0, 200);
+  // The package picked on pages with package selectors (optional).
+  const selection = stripHeaderValue((body.selection || '').toString()).slice(0, 200);
   if (!token)        return json(400, { ok: false, error: 'Missing token' });
   if (!name || !title) return json(400, { ok: false, error: 'Both fields required' });
 
@@ -1168,6 +1170,7 @@ async function handleSign(request, env, ctx) {
     blueprintId: sess.blueprintId,
     email:       sess.email,
     name, title,
+    ...(selection ? { selection } : {}),
     signedAt, ip, userAgent,
   };
 
@@ -1196,13 +1199,14 @@ async function handleSign(request, env, ctx) {
   // Self-test sessions write the record but never email.
   if (sess.selfTest) return json(200, { ok: true, skipped: 'self-test' });
 
-  await logActivity(env, ctx, { type: 'signed', entity: 'blueprint', id: sess.blueprintId, name: await bpDisplayName(env, sess.blueprintId), actor: sess.email, detail: `${name}${title ? ', ' + title : ''}` }, request);
+  await logActivity(env, ctx, { type: 'signed', entity: 'blueprint', id: sess.blueprintId, name: await bpDisplayName(env, sess.blueprintId), actor: sess.email, detail: `${name}${title ? ', ' + title : ''}${selection ? ' · ' + selection : ''}` }, request);
 
   const subject = `[Blueprint] ${sess.blueprintId} APPROVED by ${name} (${sess.email})`;
   const text =
     `Approval recorded for /${sess.blueprintId}/.\n\n` +
     `Signer: ${name}\n` +
     `Title:  ${title}\n` +
+    (selection ? `Package: ${selection}\n` : '') +
     `Email:  ${sess.email}\n` +
     `Time:   ${signedAt}\n` +
     `IP:     ${ip}\n` +
@@ -1600,7 +1604,7 @@ const BLUEPRINT_REGISTRY = [
 // a sent or signed proposal never changes under the client. Client facts
 // (company, contacts, palette, logo, number, dates) and the wireframe copy
 // pulled from the company website (bp.site) reach the page via bp-token.
-const TEMPLATE_VERSION = 3;
+const TEMPLATE_VERSION = 4;
 const TEMPLATE_PREVIEW_ID = 'template';
 // Template blueprints customized for one client: a copy of their frozen
 // version under BlueprintTemplate/clients/<id>/. The record, ready gate,
