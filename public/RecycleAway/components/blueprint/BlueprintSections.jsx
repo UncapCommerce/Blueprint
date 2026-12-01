@@ -2481,11 +2481,11 @@ function BPInvestment() {
 
 // ── 11 GROWTH ───────────────────────────────────────────────────────────────
 function BPGrowth() {
-  // RecycleAway's growth plan: a six-month commitment. Months 1-2 run at
-  // Optimize level for the Core price, months 3-6 on Core.
+  // RecycleAway's growth plan: a one-year commitment. Months 1-2 run at
+  // Optimize level for the Core price, months 3-12 on Core.
   const PLANS = [
     { id: 'optimize', name: 'Optimize', when: 'Months 1-2', price: '$2,500', was: '$5,000' },
-    { id: 'core', name: 'Core', when: 'Months 3-6', price: '$2,500' }
+    { id: 'core', name: 'Core', when: 'Months 3-12', price: '$2,500' }
   ];
   const GROWTH_ROWS = [
     { label: 'Engagement Model', v: ['Operational optimization & execution', 'Advisory-first support & essential execution'] },
@@ -2498,7 +2498,7 @@ function BPGrowth() {
     { label: 'Reporting & Insights', v: ['Monthly', 'Quarterly'] },
     { label: 'Primary Focus', v: ['Post-launch optimization, efficiency, controlled growth', 'Stability & direction'] }
   ];
-  const months = [1, 2, 3, 4, 5, 6].map((m) => (m <= 2 ? PLANS[0] : PLANS[1]));
+  const months = Array.from({ length: 12 }, (_, i) => (i < 2 ? PLANS[0] : PLANS[1]));
   const services = [
     { t: 'Revenue.', d: 'Upsells, cross-sells, bundles, and personalization raise order value, so the store does more with the same traffic.' },
     { t: 'Optimization.', d: 'Faster pages, fewer drop-offs, and more of the visitors you already have turning into orders.' },
@@ -2517,9 +2517,9 @@ function BPGrowth() {
         fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)',
         lineHeight: 1.5, color: 'var(--fg-2)'
       }}>
-        Post-launch, we stay embedded as your growth team for six months, starting the month
+        Post-launch, we stay embedded as your growth team for a full year, starting the month
         after go-live. The first two months, when the most tuning lands, run at Optimize level
-        for the Core price. Months three to six continue on Core.
+        for the Core price. Months three to twelve continue on Core.
       </p>
       <div style={{ marginTop: 'clamp(32px, 4vw, 48px)', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
         {services.map((sv, i) => (
@@ -2547,10 +2547,10 @@ function BPGrowth() {
               <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
               <span style={{ ...mono, color: 'var(--fg-3)' }}>Your growth plan</span>
             </div>
-            <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(26px, 3vw, 40px)', letterSpacing: '-0.04em', lineHeight: 0.95, color: 'var(--fg-1)' }}>Six months, <BPSerif>one rate.</BPSerif></div>
+            <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(26px, 3vw, 40px)', letterSpacing: '-0.04em', lineHeight: 0.95, color: 'var(--fg-1)' }}>One year, <BPSerif>one rate.</BPSerif></div>
           </div>
           <div style={{ display: 'flex', gap: 'clamp(20px, 3vw, 36px)', flexWrap: 'wrap' }}>
-            {[['Monthly', '$2,500'], ['Six-month total', '$15,000'], ['You save', '$5,000']].map(([l, v]) => (
+            {[['Monthly', '$2,500'], ['Annual total', '$30,000'], ['You save', '$5,000']].map(([l, v]) => (
               <div key={l}>
                 <div style={{ ...mono, color: 'var(--fg-3)' }}>{l}</div>
                 <div style={{ marginTop: 4, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(22px, 2.3vw, 30px)', letterSpacing: '-0.04em', color: 'var(--fg-1)' }}>{v}</div>
@@ -2608,7 +2608,7 @@ function BPGrowth() {
           </div>
         </div>
       </div>
-      <p style={{ margin: '14px 0 0', fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--fg-3)' }}>SIX-MONTH PLAN, STARTS THE MONTH AFTER GO-LIVE. SEPARATE FROM THE PROJECT INVESTMENT ABOVE.</p>
+      <p style={{ margin: '14px 0 0', fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--fg-3)' }}>ONE-YEAR PLAN, STARTS THE MONTH AFTER GO-LIVE. SEPARATE FROM THE PROJECT INVESTMENT ABOVE.</p>
     </BPSection>
   );
 }
