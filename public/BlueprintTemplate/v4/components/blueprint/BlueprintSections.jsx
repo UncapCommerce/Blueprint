@@ -2110,7 +2110,7 @@ const BP_BUILD_ROWS = [
 const BP_CONNECTS = [
   { id: 'standard', name: 'Standard Connect', tagline: 'Your store and ERP, in sync.', price: 4590 },
   { id: 'unified', name: 'Unified Connect', tagline: 'B2C and B2B on one sync.', price: 8590, rec: true },
-  { id: 'advanced', name: 'Advanced Connect', tagline: 'Your workflows, automated.', price: 14590 }
+  { id: 'automated', name: 'Automated Connect', tagline: 'Your workflows, automated.', price: 14590 }
 ];
 const BP_CONNECT_SYNC = ['Inventory', 'Orders', 'Fulfillments', 'Customers', 'Products'];
 const BP_CONNECT_B2B = ['Companies', 'Locations', 'Catalogs'];
