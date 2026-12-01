@@ -2115,7 +2115,7 @@ const BP_CONNECTS = [
 const BP_CONNECT_SYNC = ['Inventory', 'Orders', 'Fulfillments', 'Customers', 'Products'];
 const BP_CONNECT_B2B = ['Companies', 'Locations', 'Catalogs'];
 const BP_CONNECT_ROWS = [
-  { l: 'Integrations', v: [BP_CONNECT_SYNC, BP_CONNECT_SYNC, BP_CONNECT_SYNC] },
+  { l: 'Integrations', v: [BP_CONNECT_SYNC, BP_CONNECT_SYNC, [...BP_CONNECT_SYNC, 'Metafields']] },
   { l: 'B2B Enablement', v: ['Not included', BP_CONNECT_B2B, BP_CONNECT_B2B] },
   { l: 'Workflows', v: ['Not included', 'Not included', 'Up to 5 custom workflows'] }
 ];
