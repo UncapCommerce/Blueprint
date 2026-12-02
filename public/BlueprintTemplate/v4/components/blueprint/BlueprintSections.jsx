@@ -2118,7 +2118,7 @@ const BP_CONNECT_B2B = ['Companies', 'Locations', 'Catalogs'];
 const BP_CONNECT_ROWS = [
   { l: 'Core Connections', v: [BP_CONNECT_SYNC, BP_CONNECT_SYNC, [...BP_CONNECT_SYNC, 'Metafields']] },
   { l: 'B2B Connections', v: ['Not included', BP_CONNECT_B2B, BP_CONNECT_B2B] },
-  { l: 'Custom Workflows', v: ['Not included', 'Not included', 'Custom workflows'] },
+  { l: 'Custom Connections', v: ['Not included', 'Not included', ['Customer Registrations', 'Pre-Orders', 'Metafields Workflows']] },
   { l: 'Uncap Connect App', icon: '/BlueprintTemplate/assets/uncap-connect.svg', badge: 'Shopify App Marketplace', v: BP_CONNECTS.map((p) => '$' + p.plan + '/month') }
 ];
 const bpUsd = (n) => '$' + Math.round(n).toLocaleString('en-US');
@@ -2345,7 +2345,7 @@ function BPIntegrations() {
           </div>
           <p style={{ margin: 0, maxWidth: 520, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)', lineHeight: 1.5, color: 'var(--fg-2)', textWrap: 'pretty' }}>
             A one-time setup of Uncap Connect between Shopify and {bpErpName()}. Every package
-            runs the core connections; they differ on B2B connections and custom workflows. Your pick carries into
+            runs the core connections; they differ on B2B connections and custom connections. Your pick carries into
             the investment.
           </p>
         </div>
