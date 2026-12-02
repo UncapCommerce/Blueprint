@@ -1598,7 +1598,7 @@ function BPTechStack() {
     { name: 'Shopify Flow',                fn: 'Workflow automation',                 pri: 'launch', cost: 'Free' },
     { name: 'Shopify Bundles',             fn: 'Bundled & grouped products',          pri: 'launch', cost: 'Free' },
     { name: 'Uncap Quotes',                fn: 'B2B quote management',                pri: 'start',  cost: '$90/mo' },
-    { name: 'Uncap Connect',               fn: 'RIMSS ↔ Shopify integration',           pri: 'start',  cost: '$290/mo' },
+    { name: 'Uncap Connect',               fn: 'RIMSS ↔ Shopify integration',           pri: 'start',  cost: '$390/mo' },
     { name: 'Uncap Diagrams',              fn: 'Interactive parts diagrams',          pri: 'start',  cost: '$90/mo' },
     { name: 'Matrixify',                   fn: 'Bulk import / export',                pri: 'dev', cost: '$50/mo' }
   ];
