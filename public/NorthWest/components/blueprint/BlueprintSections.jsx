@@ -416,22 +416,21 @@ function BPObjectives() {
 
 // ── 04 RECOMMENDED APPROACH ────────────────────────────────────────────────
 function BPApproach() {
-  // What success looks like: the four measures we build toward, each proven
-  // by a client who reached it on Shopify with Uncap.
+  // What success looks like: the four KPIs we build toward and track from launch.
   const wins = [
-    { m: 'YoY', full: 'Year-over-year growth', dir: '↑', d: 'Vosges Chocolate grew over 40% year over year after migrating to Shopify.', c: 'Vosges Chocolate' },
-    { m: 'TCO', full: 'Total cost of ownership', dir: '↓', d: 'Canon Medical reduced their technical debt by 83% after migrating to Shopify.', c: 'Canon Medical' },
-    { m: 'AOV', full: 'Average order value', dir: '↑', d: 'Kooks Headers increased their AOV by 22% after launching on Shopify.', c: 'Kooks Headers' },
-    { m: 'B2B', full: 'B2B self-serve adoption', dir: '↑', d: 'WeldingStore increased their B2B self-serve adoption by 85%.', c: 'WeldingStore' }
+    { m: 'YoY', full: 'Year-over-year growth', dir: '↑', d: 'Online revenue growth, tracked from launch against your pre-migration baseline.' },
+    { m: 'TCO', full: 'Total cost of ownership', dir: '↓', d: 'What it costs to run the stack: platform, apps, custom code and upkeep.' },
+    { m: 'AOV', full: 'Average order value', dir: '↑', d: 'Order value lifted by bundles, recommendations and smarter merchandising.' },
+    { m: 'B2B', full: 'B2B self-serve adoption', dir: '↑', d: 'The share of B2B orders buyers place online themselves, not by phone or email.' }
   ];
   return (
-    <BPSection id="approach" n="04" label="What Success Looks Like" dark tail="THE PROOF">
+    <BPSection id="approach" n="04" label="What Success Looks Like" dark tail="THE KPIS">
       <BPHeadline dark>
         What success{' '}
         <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, color: 'var(--uc-stone-300)' }}>looks like.</span>
       </BPHeadline>
       <p style={{ marginTop: 'clamp(16px, 2vw, 22px)', maxWidth: 620, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)', lineHeight: 1.5, color: 'var(--uc-stone-300)' }}>
-        The outcomes we build toward, measured on stores that made the same move to Shopify with Uncap.
+        The KPIs we build toward and track from launch, so you can see the move to Shopify paying off.
       </p>
       <div style={{
         marginTop: 'clamp(28px, 3.5vw, 48px)',
@@ -442,10 +441,6 @@ function BPApproach() {
             background: '#0F0F0F', border: '1px solid #1F1F1F', borderRadius: 5,
             padding: 'clamp(20px, 2.4vw, 28px)', display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: 'var(--uc-signal)' }}>{String(i + 1).padStart(2, '0')}</span>
-              <span style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--uc-signal)', flexShrink: 0 }}/>
-            </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(26px, 2.6vw, 38px)', letterSpacing: '-0.04em', lineHeight: 1, color: 'var(--uc-paper)' }}>
                 <span style={{ fontSize: '0.7em', color: 'var(--uc-signal)', flexShrink: 0 }}>{w.dir}</span><span style={{ minWidth: 0 }}>{w.m}</span>
@@ -453,7 +448,6 @@ function BPApproach() {
               <div style={{ marginTop: 8, fontFamily: 'var(--font-mono)', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>{w.full}</div>
             </div>
             <div style={{ fontFamily: 'var(--font-serif)', fontSize: 14.5, lineHeight: 1.5, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>{w.d}</div>
-            <div style={{ marginTop: 'auto', paddingTop: 14, borderTop: '1px solid #1F1F1F', fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.04em', color: 'var(--uc-stone-500)' }}>{w.c}</div>
           </div>
         ))}
       </div>
