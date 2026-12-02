@@ -683,7 +683,7 @@ function BPScope() {
     { code: '04', t: 'B2B Enablement',    d: 'Company accounts, price lists, NET terms, and account portals.' },
     { code: '05', t: 'ERP Integration',   d: 'Bidirectional ERP sync native to Shopify Plus.' },
     { code: '06', t: 'Data Migration',    d: 'Products, customers, order history, and SEO redirects.' },
-    { code: '07', t: 'Launch & Hypercare Support',  d: 'QA, a go-live runbook, and 30-day post-launch care.', kind: 'base' }
+    { code: '07', t: 'Launch & Hypercare Support',  d: 'QA, a go-live runbook, and 60-day post-launch hypercare.', kind: 'base' }
   ];
   return (
     <BPSection id="scope" n="05" label="Scope of Work" tail="THE SYSTEM">
@@ -2327,7 +2327,7 @@ function BPDelivery() {
     { wk: 'WK 08', t: 'Parts store alpha', s: 'Core theme + catalog in staging.' },
     { wk: 'WK 12', t: 'Integrations live', s: 'ERP sync + B2B flows validated.' },
     { wk: 'WK 15', t: 'Migration + QA', s: 'Data moved, redirects, full QA pass.' },
-    { wk: 'WK 20', t: 'Launch', s: 'Go live + 30-day support begins.' }
+    { wk: 'WK 20', t: 'Launch', s: 'Go live + 60-day hypercare begins.' }
   ];
   return (
     <BPSection id="delivery" n="13" label="Delivery" paper tail="TIMELINE">
@@ -2544,12 +2544,12 @@ function BPInvestment() {
     'Enriched customer account experience',
     'Workflow automation across your systems',
     'SEO and GEO, so you launch findable',
-    'Go live, a clean handoff, and a 30-day warranty'
+    'Go live, a clean handoff, and 60 days of hypercare'
   ];
   const schedule = [
-    { n: '01', amount: '$49,000', due: 'Due at signup' },
-    { n: '02', amount: '$24,500', due: 'Due at design approval' },
-    { n: '03', amount: '$24,500', due: 'Due at project completion' }
+    { n: '01', amount: '$36,400', due: 'Due at signup', share: '40%' },
+    { n: '02', amount: '$27,300', due: 'Due at design approval', share: '30%' },
+    { n: '03', amount: '$27,300', due: 'Due at project completion', share: '30%' }
   ];
   return (
     <BPSection id="investment" n="15" label="Investment" dark tail="FIXED · NO SURPRISES">
@@ -2570,13 +2570,17 @@ function BPInvestment() {
           </div>
           <p style={{ margin: 0, maxWidth: 460, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14.5px, 1.2vw, 17px)', lineHeight: 1.55, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>
             A modern unified B2C/B2B parts store on Shopify Plus with a tech stack and customer
-            experience — everything {brandName()} needs to launch and scale.
+            experience, everything {brandName()} needs to launch and scale.
           </p>
 
           {/* price — standout box */}
           <div style={{ padding: 'clamp(18px, 2vw, 26px) clamp(20px, 2.2vw, 28px)', background: 'var(--uc-signal)', borderRadius: 12, boxShadow: '0 22px 60px -26px rgba(232,255,82,0.45)' }}>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--uc-black)' }}>Fixed price</div>
-            <div style={{ marginTop: 4, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(52px, 6vw, 88px)', letterSpacing: '-0.05em', lineHeight: 0.85, color: 'var(--uc-black)' }}>$72k</div>
+            <div style={{ marginTop: 4, display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+              <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(52px, 6vw, 88px)', letterSpacing: '-0.05em', lineHeight: 0.85, color: 'var(--uc-black)' }}>$65k</span>
+              <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(20px, 2vw, 28px)', letterSpacing: '-0.03em', color: 'rgba(10,10,10,0.45)', textDecoration: 'line-through' }}>$72k</span>
+            </div>
+            <div style={{ marginTop: 12, display: 'inline-flex', padding: '4px 10px', borderRadius: 999, background: 'var(--uc-black)', color: 'var(--uc-signal)', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>$7,000 discount</div>
           </div>
 
           {/* walk away */}
@@ -2640,7 +2644,7 @@ function BPInvestment() {
               {i === 0 && <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 3, background: 'var(--uc-signal)' }}/>}
               <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-2)' }}>Installment {i + 1}</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.1em', color: 'var(--fg-3)' }}>{s.n} / 03</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.1em', color: 'var(--fg-3)' }}>{s.share}</span>
               </div>
               <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(30px, 3.4vw, 46px)', letterSpacing: '-0.04em', lineHeight: 0.9, color: 'var(--fg-1)' }}>{s.amount}</div>
               <div style={{ paddingTop: 'clamp(12px, 1.4vw, 16px)', borderTop: '1px solid var(--line-1)', fontFamily: 'var(--font-mono)', fontSize: 12, letterSpacing: '0.04em', color: 'var(--fg-2)' }}>{s.due}</div>
