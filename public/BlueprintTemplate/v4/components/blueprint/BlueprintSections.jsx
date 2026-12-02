@@ -2110,16 +2110,16 @@ const BP_BUILD_ROWS = [
 ];
 const BP_CONNECTS = [
   { id: 'standard', name: 'Standard Connect', tagline: 'Your store and ERP, in sync.', price: 4950, plan: 390 },
-  { id: 'unified', name: 'Unified Connect', tagline: 'B2C and B2B on one sync.', price: 8950, plan: 590, rec: true },
-  { id: 'integrated', name: 'Integrated Connect', tagline: 'Your workflows, automated.', price: 14950, plan: 790 }
+  { id: 'unified', name: 'Unified Connect', tagline: 'B2C and B2B on one sync.', price: 9950, plan: 790, rec: true },
+  { id: 'integrated', name: 'Integrated Connect', tagline: 'Your workflows, automated.', price: 14950, plan: 990 }
 ];
 const BP_CONNECT_SYNC = ['Inventory', 'Orders', 'Fulfillments', 'Customers', 'Products'];
 const BP_CONNECT_B2B = ['Companies', 'Locations', 'Catalogs'];
 const BP_CONNECT_ROWS = [
   { l: 'Integrations', v: [BP_CONNECT_SYNC, BP_CONNECT_SYNC, [...BP_CONNECT_SYNC, 'Metafields']] },
   { l: 'B2B Enablement', v: ['Not included', BP_CONNECT_B2B, BP_CONNECT_B2B] },
-  { l: 'Workflows', v: ['Not included', 'Not included', 'Up to 5 custom workflows'] },
-  { l: 'Uncap Connect App', icon: '/BlueprintTemplate/assets/uncap-connect.svg', v: BP_CONNECTS.map((p) => '$' + p.plan + '/month') }
+  { l: 'Workflows', v: ['Not included', 'Not included', 'Custom workflows'] },
+  { l: 'Uncap Connect App', icon: '/BlueprintTemplate/assets/uncap-connect.svg', badge: 'Shopify App Marketplace', v: BP_CONNECTS.map((p) => '$' + p.plan + '/month') }
 ];
 const bpUsd = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const bpK = (n) => '$' + (n / 1000).toLocaleString('en-US') + 'k';
@@ -2701,9 +2701,9 @@ function BPInvestment() {
   // Connect); the admin pipeline sums them for the project value. The cards
   // show the split of whatever the client picked.
   const schedule = [
-    { n: '01', amount: '$40,475', due: 'Due at signup' },
-    { n: '02', amount: '$20,238', due: 'Due at design approval' },
-    { n: '03', amount: '$20,237', due: 'Due at project completion' }
+    { n: '01', amount: '$40,975', due: 'Due at signup' },
+    { n: '02', amount: '$20,488', due: 'Due at design approval' },
+    { n: '03', amount: '$20,487', due: 'Due at project completion' }
   ];
   const q = useBpPick();
   const first = Math.round(q.total / 2), second = Math.round(q.total / 4);
@@ -2860,7 +2860,7 @@ function BPCompareTable({ plans, rows, sel, pick, priceLabel, suffix, minWidth =
           })}
           {rows.map((r, ri) => (
             <React.Fragment key={ri}>
-              <span style={{ padding: '12px 18px 12px 0', borderBottom: '1px solid var(--line-1)', display: 'flex', alignItems: 'flex-start', gap: 6, fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 13, letterSpacing: '-0.005em', color: 'var(--fg-1)' }}>{r.icon && <img src={r.icon} alt="" width="18" height="18" loading="lazy" decoding="async" style={{ flex: '0 0 auto', marginTop: -1 }}/>}{r.l}</span>
+              <span style={{ padding: '12px 18px 12px 0', borderBottom: '1px solid var(--line-1)', display: 'flex', alignItems: 'flex-start', gap: 6, fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 13, letterSpacing: '-0.005em', color: 'var(--fg-1)' }}>{r.icon && <img src={r.icon} alt="" width="18" height="18" loading="lazy" decoding="async" style={{ flex: '0 0 auto', marginTop: -1 }}/>}<span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}>{r.l}{r.badge && <span style={{ padding: '5px 10px', background: '#FFFFFF', border: '1px solid var(--line-2)', borderRadius: 6, boxShadow: '0 1px 0 rgba(10,10,10,0.06)', fontFamily: 'var(--font-sans)', fontSize: 11, fontWeight: 600, letterSpacing: 0, color: 'var(--fg-1)', whiteSpace: 'nowrap' }}>{r.badge}</span>}</span></span>
               {plans.map((pl, i) => {
                 const on = sel === pl.id;
                 return <span key={pl.id} style={{ padding: '12px 18px', borderBottom: '1px solid var(--line-1)', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), background: on ? 'var(--uc-paper)' : 'transparent', color: on ? 'var(--fg-1)' : 'var(--fg-2)', fontWeight: on ? 500 : 400, fontFamily: 'var(--font-sans)', fontSize: 13.5, lineHeight: 1.45 }}>{Array.isArray(r.v[i]) ? <ul style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 3 }}>{r.v[i].map((x) => <li key={x}>{x}</li>)}</ul> : r.v[i]}</span>;
