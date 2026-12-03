@@ -2907,7 +2907,7 @@ function BPGrowth() {
     { l: 'Reporting & Insights', v: ['Quarterly', 'Monthly', 'Bi-weekly performance review'] },
     { l: 'Primary Focus', v: ['Stability & direction', 'Lower TCO, efficiency, controlled growth', 'Velocity, experimentation & scale'] },
     { l: 'Best For', v: ['Teams needing guidance, light execution, and a clear roadmap', 'Ops-led teams focused on efficiency, reliability, and measurable improvement', 'Teams requiring white-glove execution and weekly leadership involvement'] },
-    { l: 'Contract', v: ['Month-To-Month', 'Month-To-Month', 'Month-To-Month'] },
+    { l: 'Contract', v: ['12-month contract', '12-month contract', '12-month contract'] },
   ];
   const services = [
     { t: 'Revenue.', d: 'Upsells, cross-sells, bundles, and personalization raise order value, so the store does more with the same traffic.' },
@@ -2928,8 +2928,8 @@ function BPGrowth() {
         lineHeight: 1.5, color: 'var(--fg-2)'
       }}>
         Post-launch, we stay embedded as your growth team, turning a live store into a
-        compounding revenue operation. Retainers start the month after go-live, and run
-        month-to-month after the first quarter; move up or down as the season demands.
+        compounding revenue operation. Retainers start the month after go-live on a
+        12-month contract.
       </p>
       <div style={{ marginTop: 'clamp(32px, 4vw, 48px)', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
         {services.map((sv, i) => (
