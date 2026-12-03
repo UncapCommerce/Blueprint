@@ -1416,6 +1416,7 @@ const COMPANY_FIXES = [
   { flag: 'colead:northwest:v1', id: 'northwest', lead: 'jscott@northwest.ca' },
   { flag: 'bpexp:oherron:v1', id: 'oherron', expires: '2026-12-05' },
   { flag: 'bpexp:recycleaway:v1', id: 'recycleaway', expires: '2026-11-30' },
+  { flag: 'bpexp:metalfluids:v1', id: 'metalfluids', expires: '2026-12-31' },
 ];
 // The company record with `email` as its Client Lead: that contact is promoted
 // (or added) and the previous lead stays on as a regular contact.
