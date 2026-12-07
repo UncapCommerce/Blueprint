@@ -96,7 +96,7 @@ function BPIntro() {
   // Valid-through, client lead, and company address come from the app
   // (surfaced on window.__bpExpiresAt / window.__bpCompany by the Gate),
   // with static fallbacks until they're set there.
-  const bpExp = (typeof window !== 'undefined' && window.__bpExpiresAt) || '';
+  const bpExp = (typeof window !== 'undefined' && window.__bpExpiresAt) || '2026-12-11';
   const expMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(bpExp);
   const [expY, expM, expD] = expMatch ? [+expMatch[1], +expMatch[2], +expMatch[3]] : [2026, 9, 30];
   const validThrough = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][expM - 1] + ' ' + expD + ', ' + expY;
