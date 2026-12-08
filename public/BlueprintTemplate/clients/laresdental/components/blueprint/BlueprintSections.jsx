@@ -364,7 +364,7 @@ function BPSummary() {
         borderTop: '1px solid var(--line-1)', borderBottom: '1px solid var(--line-1)'
       }}>
         {[
-          { v: '20 weeks', l: 'Estimated timeline to launch on Shopify' },
+          { v: '16 weeks', l: 'Estimated timeline to launch on Shopify' },
           { v: 'Unified', l: 'B2B, B2C, POS and content in one system' },
           { v: 'Simplified', l: 'Sidekick-friendly system to self-manage your store' },
           { v: 'Integrated', l: bpSite().erp + ', systems and apps that talk to each other' }
@@ -717,7 +717,7 @@ function BPScope() {
 
 // ── 06 DELIVERY ─────────────────────────────────────────────────────────────
 const BP_GRID = 'minmax(0, 32px) minmax(0, 244px) minmax(0, 1fr) minmax(0, 58px)';
-const BP_WEEKS = 20;
+const BP_WEEKS = 16;
 const BP_GAP = 'clamp(12px, 1.6vw, 22px)';
 // faint week gridlines across the chart column
 const BP_GRIDLINES = 'repeating-linear-gradient(90deg, var(--line-1) 0, var(--line-1) 1px, transparent 1px, transparent calc(100% / ' + BP_WEEKS + '))';
@@ -769,20 +769,20 @@ function BPGanttRow({ task }) {
 
 function BPGantt() {
   const groups = [
-    { name: 'Foundation', range: 'WK 01–07', tasks: [
+    { name: 'Foundation', range: 'WK 01–06', tasks: [
       { n: '01', t: 'Onboarding & Kickoff',       tag: 'Setup',    s: 1, e: 2,  range: 'W1–2' },
-      { n: '02', t: 'Deep Dive Workshops',        tag: 'Strategy · Solutions · Design',   s: 1, e: 4,  range: 'W1–4' },
-      { n: '03', t: 'Experience Design',  tag: 'UX/UI Design · Web · Mobile',   s: 3, e: 6,  range: 'W3–6' },
-      { n: '04', t: 'Approval',                   tag: 'Tech Stack Review & Design Sign-off', s: 6, e: 7,  range: 'W6–7' }
+      { n: '02', t: 'Deep Dive Workshops',        tag: 'Strategy · Solutions · Design',   s: 1, e: 3,  range: 'W1–3' },
+      { n: '03', t: 'Experience Design',  tag: 'UX/UI Design · Web · Mobile',   s: 3, e: 5,  range: 'W3–5' },
+      { n: '04', t: 'Approval',                   tag: 'Tech Stack Review & Design Sign-off', s: 5, e: 6,  range: 'W5–6' }
     ] },
-    { name: 'Production', range: 'WK 07–17', tasks: [
-      { n: '05', t: 'Development',                tag: 'Build',    s: 7,  e: 15, range: 'W7–15' },
-      { n: '06', t: 'Data Migration',             tag: 'Migrate',  s: 11, e: 15, range: 'W11–15' },
-      { n: '07', t: 'Integration',                tag: 'Connect',  s: 11, e: 16, range: 'W11–16' },
-      { n: '08', t: 'QA & Testing',               tag: 'Verify',   s: 15, e: 17, range: 'W15–17' }
+    { name: 'Production', range: 'WK 06–14', tasks: [
+      { n: '05', t: 'Development',                tag: 'Build',    s: 6,  e: 12, range: 'W6–12' },
+      { n: '06', t: 'Data Migration',             tag: 'Migrate',  s: 9,  e: 12, range: 'W9–12' },
+      { n: '07', t: 'Integration',                tag: 'Connect',  s: 9,  e: 13, range: 'W9–13' },
+      { n: '08', t: 'QA & Testing',               tag: 'Verify',   s: 12, e: 14, range: 'W12–14' }
     ] },
-    { name: 'Audit', range: 'WK 17–20', tasks: [
-      { n: '09', t: 'Client UAT',                 tag: 'Go-live',  s: 17, e: 20, range: 'W17–20' }
+    { name: 'Audit', range: 'WK 14–16', tasks: [
+      { n: '09', t: 'Client UAT',                 tag: 'Go-live',  s: 14, e: 16, range: 'W14–16' }
     ] }
   ];
   return (
@@ -816,7 +816,7 @@ function BPGantt() {
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-3)'
       }}>
-        <span>WK 01 → WK 20 · ~5 Months</span>
+        <span>WK 01 → WK 16 · ~4 Months</span>
         <span>Overlapping phases · single team</span>
       </div>
     </div>
@@ -2094,9 +2094,9 @@ function BPAgentic() {
 // (window.__bpQuote, read by AdminToolbar.jsx) stay in step; the pick is
 // recorded with the signature.
 const BP_BUILDS = [
-  { id: 'core', name: 'Core', tagline: 'A clean, proven launch.', price: 48000 },
-  { id: 'advanced', name: 'Advanced', tagline: 'Senior-led, built to convert.', price: 72000, rec: true },
-  { id: 'premier', name: 'Premier', tagline: 'Fully tailored, white-glove.', price: 94000 }
+  { id: 'core', name: 'Core', tagline: 'A clean, proven launch.', price: 38000 },
+  { id: 'advanced', name: 'Advanced', tagline: 'Senior-led, built to convert.', price: 56000, rec: true },
+  { id: 'premier', name: 'Premier', tagline: 'Fully tailored, white-glove.', price: 84000 }
 ];
 const BP_BUILD_ROWS = [
   { l: 'Delivery team', v: ['Shared delivery team', 'Senior-led delivery', 'Dedicated Account Manager'] },
@@ -2108,8 +2108,8 @@ const BP_BUILD_ROWS = [
   { l: 'Launch warranty', v: ['30 days', '60 days', '90 days of hypercare'] }
 ];
 const BP_CONNECTS = [
-  { id: 'standard', name: 'Standard Connect', tagline: 'Your store and ERP, in sync.', price: 4950, plan: 390 },
-  { id: 'unified', name: 'Unified Connect', tagline: 'B2C and B2B on one sync.', price: 9950, plan: 790, rec: true },
+  { id: 'standard', name: 'Standard Connect', tagline: 'Your store and ERP, in sync.', price: 14950, plan: 390, rec: true },
+  { id: 'unified', name: 'Unified Connect', tagline: 'B2C and B2B on one sync.', price: 14950, plan: 790 },
   { id: 'integrated', name: 'Integrated Connect', tagline: 'Your workflows, automated.', price: 14950, plan: 990 }
 ];
 const BP_CONNECT_SYNC = ['Inventory', 'Orders', 'Fulfillments', 'Customers', 'Products'];
@@ -2476,16 +2476,16 @@ window.BPMigration = BPMigration;
 function BPDelivery() {
   const milestones = [
     { wk: 'WK 01', t: 'Kickoff + Blueprint start', s: 'Discovery, architecture, data model.' },
-    { wk: 'WK 04', t: 'Blueprint sign-off', s: 'Plan, prototype, and budget locked.' },
-    { wk: 'WK 08', t: 'Storefront alpha', s: 'Core theme + catalog in staging.' },
-    { wk: 'WK 12', t: 'Integrations live', s: 'ERP sync + B2B flows validated.' },
-    { wk: 'WK 15', t: 'Migration + QA', s: 'Data moved, redirects, full QA pass.' },
-    { wk: 'WK 20', t: 'Launch', s: 'Go live + 30-day support begins.' }
+    { wk: 'WK 03', t: 'Blueprint sign-off', s: 'Plan, prototype, and budget locked.' },
+    { wk: 'WK 06', t: 'Storefront alpha', s: 'Core theme + catalog in staging.' },
+    { wk: 'WK 10', t: 'Integrations live', s: 'ERP sync + B2B flows validated.' },
+    { wk: 'WK 12', t: 'Migration + QA', s: 'Data moved, redirects, full QA pass.' },
+    { wk: 'WK 16', t: 'Launch', s: 'Go live + 30-day support begins.' }
   ];
   return (
     <BPSection id="delivery" n="13" label="Delivery" paper tail="TIMELINE">
       <BPHeadline>
-        Twenty weeks,{' '}
+        Sixteen weeks,{' '}
         <BPSerif>phase by phase.</BPSerif>
       </BPHeadline>
 
@@ -2696,13 +2696,13 @@ function BPInvestment() {
     'Workflow automation across your systems',
     'Go live with a clean handoff'
   ];
-  // Amount literals are the recommended pair's split (Advanced + Unified
+  // Amount literals are the recommended pair's split (Advanced + Standard
   // Connect); the admin pipeline sums them for the project value. The cards
   // show the split of whatever the client picked.
   const schedule = [
-    { n: '01', amount: '$40,975', due: 'Due at signup' },
-    { n: '02', amount: '$20,488', due: 'Due at design approval' },
-    { n: '03', amount: '$20,487', due: 'Due at project completion' }
+    { n: '01', amount: '$35,475', due: 'Due at signup' },
+    { n: '02', amount: '$17,738', due: 'Due at design approval' },
+    { n: '03', amount: '$17,737', due: 'Due at project completion' }
   ];
   const q = useBpPick();
   const first = Math.round(q.total / 2), second = Math.round(q.total / 4);
@@ -3406,7 +3406,7 @@ function BPNext() {
   const steps = [
     { n: '01', t: 'Approve this Blueprint', d: 'Sign off on scope, timeline, and investment.' },
     { n: '02', t: 'Onboard within one week', d: 'Discovery session + access to systems.' },
-    { n: '03', t: 'Ship in 20 weeks', d: 'Launch live, then move into Growth.' }
+    { n: '03', t: 'Ship in 16 weeks', d: 'Launch live, then move into Growth.' }
   ];
   return (
     <BPSection id="next" n="20" label="Next" paper tail="LET'S GO">
