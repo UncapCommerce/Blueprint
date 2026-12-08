@@ -436,7 +436,7 @@ function BPWhereCell({ it, i }) {
 
 function BPWhere() {
   const items = [
-    { n: '01', t: 'Aging storefront', tag: 'Storefront', impact: 'High', pct: 82, d: 'Every change to the current storefront means custom code or paying the vendor.' },
+    { n: '01', t: 'No online storefront', tag: 'Storefront', impact: 'High', pct: 82, d: 'Customers can\u2019t browse or buy online; every order still runs through reps, phone, or email.' },
     { n: '02', t: 'Outdated experience', tag: 'Storefront', impact: 'High', pct: 82, d: 'Unfriendly shopping experience and no mobile optimization.' },
     { n: '03', t: 'Low optionality', tag: 'Systems', impact: 'Critical', pct: 94, d: 'No easy way to integrate, or to plug in modern commerce tools and solutions.' },
     { n: '04', t: 'No agentic optimisation', tag: 'AI', impact: 'High', pct: 78, d: 'No in-site technical components and integrations with AI discovery platforms.' }
@@ -2094,8 +2094,8 @@ function BPAgentic() {
 // (window.__bpQuote, read by AdminToolbar.jsx) stay in step; the pick is
 // recorded with the signature.
 const BP_BUILDS = [
-  { id: 'core', name: 'Core', tagline: 'A clean, proven launch.', price: 38000 },
-  { id: 'advanced', name: 'Advanced', tagline: 'Senior-led, built to convert.', price: 56000, rec: true },
+  { id: 'core', name: 'Core', tagline: 'A clean, proven launch.', price: 38000, rec: true },
+  { id: 'advanced', name: 'Advanced', tagline: 'Senior-led, built to convert.', price: 56000 },
   { id: 'premier', name: 'Premier', tagline: 'Fully tailored, white-glove.', price: 84000 }
 ];
 const BP_BUILD_ROWS = [
@@ -2108,8 +2108,8 @@ const BP_BUILD_ROWS = [
   { l: 'Launch warranty', v: ['30 days', '60 days', '90 days of hypercare'] }
 ];
 const BP_CONNECTS = [
-  { id: 'standard', name: 'Standard Connect', tagline: 'Your store and ERP, in sync.', price: 14950, plan: 390, rec: true },
-  { id: 'unified', name: 'Unified Connect', tagline: 'B2C and B2B on one sync.', price: 14950, plan: 790 },
+  { id: 'standard', name: 'Standard Connect', tagline: 'Your store and ERP, in sync.', price: 4950, plan: 390, rec: true },
+  { id: 'unified', name: 'Unified Connect', tagline: 'B2C and B2B on one sync.', price: 9950, plan: 790 },
   { id: 'integrated', name: 'Integrated Connect', tagline: 'Your workflows, automated.', price: 14950, plan: 990 }
 ];
 const BP_CONNECT_SYNC = ['Inventory', 'Orders', 'Fulfillments', 'Customers', 'Products'];
@@ -2120,13 +2120,15 @@ const BP_CONNECT_ROWS = [
   { l: 'Custom Connections', v: ['Not included', 'Not included', ['Customer Registrations', 'Pre-Orders', 'Metafields Workflows']] },
   { l: 'Uncap Connect App', icon: '/BlueprintTemplate/assets/uncap-connect.svg', badge: 'Shopify App Marketplace', v: BP_CONNECTS.map((p) => '$' + p.plan + '/month') }
 ];
+// Lares: one fixed integration setup fee, whichever Connect plan is picked.
+const BP_INTEGRATION_SETUP = 14950;
 const bpUsd = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const bpK = (n) => '$' + (n / 1000).toLocaleString('en-US') + 'k';
 const bpPick = { build: BP_BUILDS.find((p) => p.rec).id, connect: BP_CONNECTS.find((p) => p.rec).id };
 function bpQuote() {
   const build = BP_BUILDS.find((p) => p.id === bpPick.build);
   const connect = BP_CONNECTS.find((p) => p.id === bpPick.connect);
-  return { build, connect, total: build.price + connect.price, summary: build.name + ' Build + ' + connect.name };
+  return { build, connect, setup: BP_INTEGRATION_SETUP, total: build.price + BP_INTEGRATION_SETUP, summary: build.name + ' Build + ' + connect.name };
 }
 function bpPublishQuote() {
   const q = bpQuote();
@@ -2696,13 +2698,13 @@ function BPInvestment() {
     'Workflow automation across your systems',
     'Go live with a clean handoff'
   ];
-  // Amount literals are the recommended pair's split (Advanced + Standard
+  // Amount literals are the recommended pair's split (Core + Standard
   // Connect); the admin pipeline sums them for the project value. The cards
   // show the split of whatever the client picked.
   const schedule = [
-    { n: '01', amount: '$35,475', due: 'Due at signup' },
-    { n: '02', amount: '$17,738', due: 'Due at design approval' },
-    { n: '03', amount: '$17,737', due: 'Due at project completion' }
+    { n: '01', amount: '$26,475', due: 'Due at signup' },
+    { n: '02', amount: '$13,238', due: 'Due at design approval' },
+    { n: '03', amount: '$13,237', due: 'Due at project completion' }
   ];
   const q = useBpPick();
   const first = Math.round(q.total / 2), second = Math.round(q.total / 4);
@@ -2776,7 +2778,7 @@ function BPInvestment() {
         </div>
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>One-time setup</div>
-          <div style={{ marginTop: 6, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(34px, 3.6vw, 52px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-signal)', whiteSpace: 'nowrap' }}>{bpUsd(q.connect.price)}</div>
+          <div style={{ marginTop: 6, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(34px, 3.6vw, 52px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-signal)', whiteSpace: 'nowrap' }}>{bpUsd(q.setup)}</div>
           <div style={{ marginTop: 8, fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>{q.connect.name} · ${q.connect.plan}/mo app</div>
         </div>
       </div>
@@ -2786,7 +2788,7 @@ function BPInvestment() {
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 'clamp(16px, 1.8vw, 22px)' }}>
           <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>Payment schedule</span>
-          <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.06em', color: 'var(--uc-stone-300)', textAlign: 'right' }}>{q.build.name} {bpK(q.build.price)} + {q.connect.name} {bpUsd(q.connect.price)} = {bpUsd(q.total)}</span>
+          <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.06em', color: 'var(--uc-stone-300)', textAlign: 'right' }}>{q.build.name} {bpK(q.build.price)} + Integration setup {bpUsd(q.setup)} = {bpUsd(q.total)}</span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
           {schedule.map((s, i) => (
