@@ -436,10 +436,10 @@ function BPWhereCell({ it, i }) {
 
 function BPWhere() {
   const items = [
-    { n: '01', t: 'New storefront', tag: 'Storefront', impact: 'High', pct: 82, d: 'Today\u2019s site is informational only; customers can\u2019t browse or buy online yet.' },
-    { n: '02', t: 'Outdated experience', tag: 'Storefront', impact: 'High', pct: 82, d: 'Unfriendly shopping experience and no mobile optimization.' },
-    { n: '03', t: 'Low optionality', tag: 'Systems', impact: 'Critical', pct: 94, d: 'No easy way to integrate, or to plug in modern commerce tools and solutions.' },
-    { n: '04', t: 'No agentic optimisation', tag: 'AI', impact: 'High', pct: 78, d: 'No in-site technical components and integrations with AI discovery platforms.' }
+    { n: '01', t: 'New storefront', tag: 'Storefront', impact: 'High', pct: 82, d: 'Today\u2019s site is informational only; customers can\u2019t buy tires and wheels or book an install online.' },
+    { n: '02', t: 'Paper work orders', tag: 'Operations', impact: 'High', pct: 82, d: 'Work orders are written on paper and re-keyed into QuickBooks Desktop at the counter.' },
+    { n: '03', t: 'Disconnected systems', tag: 'Systems', impact: 'Critical', pct: 94, d: 'Cin7, QuickBooks Desktop, and the website don\u2019t share stock, customers, or orders.' },
+    { n: '04', t: 'Fitment locked in text', tag: 'Catalog', impact: 'High', pct: 78, d: 'Year/Make/Model fitment sits in product descriptions, so customers can\u2019t shop by vehicle.' }
   ];
   return (
     <BPSection id="where" n="02" label="Today" tail="CURRENT STATE">
@@ -1615,8 +1615,8 @@ function BPTechStack() {
     { name: 'Uncap Garage',                fn: 'Year / Make / Model fitment',         pri: 'start',  cost: '$90/mo' },
     { name: 'Cin7 Core integration',       fn: 'Products, inventory by location & orders', pri: 'start',  cost: '~$90/mo' },
     { name: 'Klaviyo Email',               fn: 'Email marketing & automation',        pri: 'launch', cost: 'From $20/mo' },
+    { name: 'Service booking app',         fn: 'Install, alignment & repair bookings by location', pri: 'launch', cost: 'TBD' },
     { name: 'JudgeMe',                     fn: 'Product reviews, store reviews, UGC & FAQs', pri: 'launch', cost: '$15/mo' },
-    { name: 'Matrixify',                   fn: 'Bulk import / export & migration',    pri: 'start',  cost: '$50/mo' }
   ];
   const priMeta = {
     start:  { l: 'Needed to start',  c: 'var(--uc-signal)', fg: 'var(--uc-black)' },
@@ -1644,8 +1644,8 @@ function BPTechStack() {
         {(() => {
           const layers = [
             { tier:'04', name:'Growth & Intelligence', note:'After launch', tools:[['Shopify Flow','launch'],['Shopify Knowledge Base','launch'],['Klaviyo Email','launch'],['JudgeMe','launch']] },
-            { tier:'03', name:'Experience & Engagement', note:'Customer-facing', tools:[['Shopify Search & Discovery','launch'],['Shopify Checkout Blocks','launch'],['Shopify Bundles','launch']] },
-            { tier:'02', name:'Data & Integration', note:'System of record', tools:[['Uncap Garage','start'],['Cin7 Core integration','start'],['Matrixify','start']] },
+            { tier:'03', name:'Experience & Engagement', note:'Customer-facing', tools:[['Shopify Search & Discovery','launch'],['Shopify Checkout Blocks','launch'],['Shopify Bundles','launch'],['Service booking app','launch']] },
+            { tier:'02', name:'Data & Integration', note:'System of record', tools:[['Uncap Garage','start'],['Cin7 Core integration','start']] },
             { tier:'01', name:'Commerce Core', note:'Foundation', tools:[['Shopify Advanced','start'],['Shopify POS Pro','start']], core:true }
           ];
           const chip = { start:{ bg:'var(--uc-signal)', fg:'var(--uc-black)' }, launch:{ bg:'#FF8B37', fg:'var(--uc-black)' }, future:{ bg:'transparent', fg:'var(--uc-stone-300)', outline:true } };
@@ -1725,9 +1725,9 @@ function BPTechStack() {
         {/* Footer total */}
         <div style={{ display:'grid', gridTemplateColumns:'minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1fr) 120px', gap:16, padding:'14px 18px', borderTop:'1px solid #2B2B2B', background:'#0F0F0F', alignItems:'center' }}>
           <span style={{ fontFamily:'var(--font-mono)', fontSize:10, fontWeight:700, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--uc-signal)' }}>Est. monthly</span>
-          <span style={{ fontFamily:'var(--font-serif)', fontSize:13, color:'var(--uc-stone-500)' }}>Platform + apps at launch</span>
+          <span style={{ fontFamily:'var(--font-serif)', fontSize:13, color:'var(--uc-stone-500)' }}>Platform + apps at launch, booking app to be selected</span>
           <span/>
-          <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:'clamp(18px,1.8vw,24px)', letterSpacing:'-0.03em', color:'var(--uc-paper)', textAlign:'right' }}>~$753/mo</span>
+          <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:'clamp(18px,1.8vw,24px)', letterSpacing:'-0.03em', color:'var(--uc-paper)', textAlign:'right' }}>~$703/mo</span>
         </div>
       </div>
       <div style={{ marginTop:16, display:'flex', gap:18, flexWrap:'wrap', fontFamily:'var(--font-mono)', fontSize:10, color:'var(--uc-stone-500)', letterSpacing:'0.06em' }}>
