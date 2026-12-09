@@ -46,9 +46,9 @@ async function attio(env, path, body) {
 
 const first = (arr) => (Array.isArray(arr) && arr.length ? arr[0] : null);
 
-// Everyone on the Attio "Shopify" list with the fields a text needs. Two
-// Attio calls per 500 people (list entries, then their person records),
-// cached in KV for ten minutes so opening the form stays instant.
+// Everyone on the Attio "Shopify" list with the fields a text needs: the list
+// entries, then their person records, cached in KV for ten minutes so opening
+// the form stays instant.
 export async function loadReceivers(env, fresh) {
   if (!fresh) {
     const cached = await env.BLUEPRINT_AUTH.get(RECEIVERS_KEY, 'json');
@@ -60,11 +60,20 @@ export async function loadReceivers(env, fresh) {
     for (const e of page) if (e.parent_record_id) ids.push(e.parent_record_id);
     if (page.length < 500) break;
   }
-  const people = [];
-  for (let i = 0; i < ids.length; i += 500) {
-    const chunk = ids.slice(i, i + 500);
-    people.push(...await attio(env, '/objects/people/records/query', { filter: { record_id: { $in: chunk } }, limit: 500 }));
-  }
+  // Attio caps how many ids one $in filter may carry (undocumented), so look
+  // people up in parallel batches and halve any batch Attio still refuses.
+  const lookup = async (chunk) => {
+    try {
+      return await attio(env, '/objects/people/records/query', { filter: { record_id: { $in: chunk } }, limit: chunk.length });
+    } catch (err) {
+      if (chunk.length < 2 || !/too many constraint/i.test(err.message)) throw err;
+      const half = Math.ceil(chunk.length / 2);
+      return (await Promise.all([lookup(chunk.slice(0, half)), lookup(chunk.slice(half))])).flat();
+    }
+  };
+  const chunks = [];
+  for (let i = 0; i < ids.length; i += 50) chunks.push(ids.slice(i, i + 50));
+  const people = (await Promise.all(chunks.map(lookup))).flat();
   const receivers = people.map((p) => {
     const v = p.values || {};
     const name = first(v.name);
