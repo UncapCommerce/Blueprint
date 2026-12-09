@@ -191,9 +191,6 @@ function BPIntro() {
   const validDays = Math.max(0, Math.floor((Date.UTC(expY, expM - 1, expD, 23, 59, 59) - Date.now()) / 86400000));
   const validSub = validDays === 1 ? '1 day' : validDays + ' days';
   const bpCo = (typeof window !== 'undefined' && window.__bpCompany) || null;
-  // Rollos: Matthew Leon leads for the client (Abdullah stays the Hub contact).
-  const leadName = 'Matthew Leon';
-  const leadSub = 'Client Lead';
   const coName = (bpCo && bpCo.name) || brandName();
   // Street (plus any suite) on the first line, then "City, ST ZIP" below; a US
   // country suffix is dropped. Handles comma, middot and newline separators.
@@ -300,7 +297,9 @@ function BPIntro() {
           }}>
             {[
               { k: 'Prepared by', v: 'Zach Francque', s: 'Director of Shopify Alliance' },
-              { k: 'Client lead',  v: leadName,  s: leadSub },
+              // Rollos: two client leads; Abdullah stays the Hub contact.
+              { k: 'Client lead',  v: 'Matthew Leon',  s: 'Client Lead' },
+              { k: 'Client lead',  v: 'Abdullah Malik',  s: 'E-Commerce Operations Coordinator' },
               { k: 'Company', v: coName, s: coAddr },
               { k: 'Valid through', v: validThrough,    s: validSub }
             ].map((c, i) => (
