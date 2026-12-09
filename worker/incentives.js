@@ -99,7 +99,7 @@ export async function sendTremendousReward(env, { id, amount, receiver }) {
     headers: { Authorization: `Bearer ${env.TREMENDOUS_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       external_id: id,
-      payment: { funding_source_id: env.TREMENDOUS_FUNDING_SOURCE || 'balance' },
+      payment: { funding_source_id: (env.TREMENDOUS_FUNDING_SOURCE || 'balance').trim() },
       reward: {
         campaign_id: env.TREMENDOUS_CAMPAIGN_ID,
         value: { denomination: amount, currency_code: 'USD' },
@@ -138,7 +138,8 @@ export async function tremendousSetup(env) {
     // so each id can be matched to the card it belongs to.
     fundingSources: (f.funding_sources || []).map((x) => {
       const m = x.meta || {};
-      return { id: x.id, method: x.method, label: [m.network || m.card_type || m.bank_name, m.last4 && '••' + m.last4, m.accountholder_name || m.account_holder_name, m.expired && 'expired'].filter(Boolean).join(' · ') };
+      const uses = Array.isArray(x.usage_permissions) ? 'uses: ' + x.usage_permissions.join('/') : '';
+      return { id: x.id, method: x.method, label: [m.network || m.card_type || m.bank_name, m.last4 && '••' + m.last4, m.accountholder_name || m.account_holder_name, m.expired && 'expired', x.status, uses].filter(Boolean).join(' · ') };
     }),
   };
 }
