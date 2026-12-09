@@ -110,9 +110,12 @@ export async function sendTremendousReward(env, { id, amount, receiver }) {
   });
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok) {
-    const msg = (data.errors && (data.errors.message || JSON.stringify(data.errors.payload || data.errors))) || `HTTP ${resp.status}`;
+    // errors.payload names the offending fields; the message alone is generic.
+    const e = data.errors || {};
+    const detail = e.payload ? ' ' + JSON.stringify(e.payload) : '';
+    const msg = (e.message || `HTTP ${resp.status}`) + detail;
     // Tremendous answered and refused: nothing was ordered, so a retry is safe.
-    throw Object.assign(new Error(`Tremendous: ${String(msg).slice(0, 300)}`), { refused: true });
+    throw Object.assign(new Error(`Tremendous: ${msg.slice(0, 600)}`), { refused: true });
   }
   const order = data.order || {};
   const reward = first(order.rewards) || {};
