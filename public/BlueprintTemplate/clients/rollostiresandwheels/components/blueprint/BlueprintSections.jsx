@@ -191,8 +191,9 @@ function BPIntro() {
   const validDays = Math.max(0, Math.floor((Date.UTC(expY, expM - 1, expD, 23, 59, 59) - Date.now()) / 86400000));
   const validSub = validDays === 1 ? '1 day' : validDays + ' days';
   const bpCo = (typeof window !== 'undefined' && window.__bpCompany) || null;
-  const leadName = (bpCo && bpCo.lead && bpCo.lead.name) || 'TBD';
-  const leadSub = (bpCo && bpCo.lead && bpCo.lead.title) || 'Client Lead';
+  // Rollos: Matthew Leon leads for the client (Abdullah stays the Hub contact).
+  const leadName = 'Matthew Leon';
+  const leadSub = 'Client Lead';
   const coName = (bpCo && bpCo.name) || brandName();
   // Street (plus any suite) on the first line, then "City, ST ZIP" below; a US
   // country suffix is dropped. Handles comma, middot and newline separators.
@@ -298,7 +299,7 @@ function BPIntro() {
             borderTop: '1px solid #1F1F1F'
           }}>
             {[
-              { k: 'Prepared by', v: 'Denis Dyli', s: 'CEO & Principal Architect' },
+              { k: 'Prepared by', v: 'Zach Francque', s: 'Director of Shopify Alliance' },
               { k: 'Client lead',  v: leadName,  s: leadSub },
               { k: 'Company', v: coName, s: coAddr },
               { k: 'Valid through', v: validThrough,    s: validSub }
