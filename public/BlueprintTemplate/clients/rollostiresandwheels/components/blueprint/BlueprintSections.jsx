@@ -2096,9 +2096,9 @@ function BPAgentic() {
 // (window.__bpQuote, read by AdminToolbar.jsx) stay in step; the pick is
 // recorded with the signature.
 const BP_BUILDS = [
-  { id: 'core', name: 'Good', tagline: 'A clean, proven launch.', price: 56000 },
-  { id: 'advanced', name: 'Better', tagline: 'Senior-led, built to convert.', price: 72000, rec: true },
-  { id: 'premier', name: 'Best', tagline: 'Fully tailored, white-glove.', price: 86000 }
+  { id: 'core', name: 'Core', tagline: 'A clean, proven launch.', price: 56000 },
+  { id: 'advanced', name: 'Advanced', tagline: 'Senior-led, built to convert.', price: 72000, rec: true },
+  { id: 'premier', name: 'Premier', tagline: 'Fully tailored, white-glove.', price: 86000 }
 ];
 const BP_BUILD_ROWS = [
   { l: 'Delivery team', v: ['Shared delivery team', 'Senior-led delivery', 'Dedicated Account Manager'] },
@@ -2698,7 +2698,7 @@ function BPInvestment() {
     'Workflow automation across your systems',
     'Go live with a clean handoff'
   ];
-  // Amount literals are the recommended pair's split (Better + Unified
+  // Amount literals are the recommended pair's split (Advanced + Unified
   // Connect); the admin pipeline sums them for the project value. The cards
   // show the split of whatever the client picked.
   const schedule = [
