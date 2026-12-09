@@ -139,7 +139,9 @@ export async function tremendousSetup(env) {
     fundingSources: (f.funding_sources || []).map((x) => {
       const m = x.meta || {};
       const uses = Array.isArray(x.usage_permissions) ? 'uses: ' + x.usage_permissions.join('/') : '';
-      return { id: x.id, method: x.method, label: [m.network || m.card_type || m.bank_name, m.last4 && '••' + m.last4, m.accountholder_name || m.account_holder_name, m.expired && 'expired', x.status, uses].filter(Boolean).join(' · ') };
+      const usd = (c) => '$' + (c / 100).toLocaleString('en-US');
+      const funds = [m.available_cents != null && 'available ' + usd(m.available_cents), m.pending_cents ? 'pending ' + usd(m.pending_cents) : ''];
+      return { id: x.id, method: x.method, label: [m.network || m.card_type || m.bank_name, m.last4 && '••' + m.last4, m.accountholder_name || m.account_holder_name, m.expired && 'expired', ...funds, x.status, uses].filter(Boolean).join(' · ') };
     }),
   };
 }
