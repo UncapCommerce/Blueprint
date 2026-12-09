@@ -1100,15 +1100,19 @@
     PENDING_APPROVAL: ['Pending approval', '#FFF4D6', '#7A5A00'], FAILED: ['Failed', '#FDE7E4', '#B3261E'],
   };
 
+  // Shown while setup is incomplete, and always to the Admin so the
+  // Tremendous campaign and payment-method ids stay one click away.
   function IncentiveSetup({ cfg, me }) {
     const [setup, setSetup] = useState(null);
     const [err, setErr] = useState('');
     const check = async () => { setErr(''); try { setSetup(await api('/api/admin/incentives/setup')); } catch (e) { setErr(e.message); } };
     return (
-      <div style={{ ...S.card, padding: 18, marginBottom: 20, borderColor: '#E9C46A', background: '#FFFBEA' }}>
-        <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 14, color: T.fg1 }}>Incentives aren&rsquo;t connected yet</div>
+      <div style={{ ...S.card, padding: 18, marginBottom: 20, ...(cfg.ready ? {} : { borderColor: '#E9C46A', background: '#FFFBEA' }) }}>
+        <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 14, color: T.fg1 }}>{cfg.ready ? 'Tremendous connected' : 'Incentives aren\u2019t connected yet'}</div>
         <div style={{ fontFamily: T.sans, fontSize: 13, color: T.fg2, marginTop: 6, lineHeight: 1.5 }}>
-          Missing in the Cloudflare dashboard: <b>{(cfg.missing || []).join(', ')}</b>.
+          {cfg.ready
+            ? <>Pays from <b>{cfg.fundingSource}</b>. To pay from another payment method, set its id as TREMENDOUS_FUNDING_SOURCE in the Cloudflare dashboard.</>
+            : <>Missing in the Cloudflare dashboard: <b>{(cfg.missing || []).join(', ')}</b>.</>}
         </div>
         {me.isSuper ? (
           <div style={{ marginTop: 12 }}>
@@ -1117,7 +1121,7 @@
             {setup ? (
               <div style={{ marginTop: 10, fontFamily: T.mono, fontSize: 12, color: T.fg2, lineHeight: 1.7, overflowWrap: 'anywhere' }}>
                 {setup.campaigns.map((c) => <div key={c.id}>Campaign · {c.name} · {c.id}</div>)}
-                {setup.fundingSources.map((f) => <div key={f.id}>Funding · {f.method} · {f.id}</div>)}
+                {setup.fundingSources.map((f) => <div key={f.id}>Payment method · {f.method} · {f.id}</div>)}
               </div>
             ) : null}
           </div>
@@ -1220,7 +1224,7 @@
     return (
       <Page>
         <PageHead eyebrow="Referrals" title="Incentives" action={me.canDelete ? <button type="button" style={{ ...S.btnLime, opacity: canSend ? 1 : 0.5 }} disabled={!canSend} onClick={() => setOpen(true)}>+ New incentive</button> : null}/>
-        {data && !cfg.ready ? <IncentiveSetup cfg={cfg} me={me}/> : null}
+        {data && (!cfg.ready || me.isSuper) ? <IncentiveSetup cfg={cfg} me={me}/> : null}
         {cfg.sandbox ? <div style={{ ...S.card, padding: '10px 14px', marginBottom: 16, fontFamily: T.mono, fontSize: 11, color: T.fg2 }}>SANDBOX · rewards go to Tremendous test mode, no money moves</div> : null}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 20 }}>
           {Object.keys(tiers).map((k) => (

@@ -30,7 +30,7 @@ export function incentivesConfig(env) {
   if (!env.TREMENDOUS_API_KEY) missing.push('TREMENDOUS_API_KEY');
   if (!env.TREMENDOUS_CAMPAIGN_ID) missing.push('TREMENDOUS_CAMPAIGN_ID');
   if (!env.ATTIO_API_KEY) missing.push('ATTIO_API_KEY');
-  return { ready: !missing.length, missing, sandbox: env.TREMENDOUS_SANDBOX === '1' };
+  return { ready: !missing.length, missing, sandbox: env.TREMENDOUS_SANDBOX === '1', fundingSource: env.TREMENDOUS_FUNDING_SOURCE || 'balance' };
 }
 
 async function attio(env, path, body) {
