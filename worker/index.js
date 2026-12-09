@@ -2854,7 +2854,12 @@ async function handleAdminIncentives(request, env) {
   const sess = await getAdminSession(request, env);
   if (!sess) return json(401, { ok: false, error: 'Not signed in' });
   const list = await env.BLUEPRINT_AUTH.list({ prefix: 'incentive:', limit: 100 });
-  const incentives = (await Promise.all(list.keys.map((k) => env.BLUEPRINT_AUTH.get(k.name, 'json')))).filter(Boolean);
+  const recs = await Promise.all(list.keys.map((k) => env.BLUEPRINT_AUTH.get(k.name, 'json')));
+  // Sends Tremendous refused moved no money; drop any left from before they
+  // stopped being recorded.
+  const refused = (r) => r && r.status === 'FAILED' && /^Tremendous:/.test(r.error || '');
+  await Promise.all(list.keys.filter((k, i) => refused(recs[i])).map((k) => env.BLUEPRINT_AUTH.delete(k.name)));
+  const incentives = recs.filter((r) => r && !refused(r));
   return json(200, { ok: true, incentives, tiers: INCENTIVE_TIERS, config: incentivesConfig(env) });
 }
 
@@ -2933,11 +2938,15 @@ async function handleAdminSendIncentive(request, env, ctx) {
     Object.assign(rec, await sendTremendousReward(env, { id, amount, receiver }));
     rec.status = rec.status || 'SENT';
   } catch (err) {
+    // Tremendous said no: nothing was ordered, so free the slot and keep no
+    // record (the form shows the error). A dropped connection may still have
+    // placed the order, so that case is recorded and stays locked.
+    if (err.refused) {
+      await env.BLUEPRINT_AUTH.delete(lockKey);
+      return json(502, { ok: false, error: err.message });
+    }
     rec.status = 'FAILED';
     rec.error = err.message;
-    // Only release the slot when Tremendous said no; a dropped connection may
-    // still have placed the order.
-    if (err.refused) await env.BLUEPRINT_AUTH.delete(lockKey);
   }
   await env.BLUEPRINT_AUTH.put(`incentive:${(9_999_999_999_999 - ts).toString(36).padStart(10, '0')}:${id}`, JSON.stringify(rec));
   await logActivity(env, ctx, { type: 'incentive', entity: 'blueprint', id: blueprintId, name: bpName, actor: sess.email, detail: `$${amount.toLocaleString('en-US')} ${label} incentive to ${receiver.name}${rec.status === 'FAILED' ? ' (failed)' : ''}` }, request);
