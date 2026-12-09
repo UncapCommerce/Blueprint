@@ -82,7 +82,7 @@ function bpSite() {
       location: str(about.location, d.about.location).toUpperCase(), manifesto: str(about.manifesto, d.about.manifesto), stats: pairs(about.stats, 3, d.about.stats) },
     blog: { tag: str(blog.tag, d.blog.tag).toUpperCase(), featured: str(blog.featured, d.blog.featured), articles: fill(list(blog.articles, 3, d.blog.articles), 3) },
     searchExample: str(s.searchExample, d.searchExample),
-    erp: str(s.erp, d.erp),
+    erp: 'Cin7 Core',
     platform: str(s.platform, d.platform)
   };
   return _site;
@@ -683,9 +683,10 @@ function BPScope() {
     { code: '02', t: 'Experience Design', d: 'Tailored, conversion-led UX/UI design for the whole customer journey, on web and mobile.' },
     { code: '03', t: 'Solution Architecture', d: 'A future-proof tech stack, systems, and integrations, engineered for scale and security.' },
     { code: '04', t: 'B2B Enablement',    d: 'Company profiles, catalogs, price lists, payment terms, and a seamless self-serve portal.' },
-    { code: '05', t: 'ERP Integration',   d: 'Real-time, two-way ERP sync of orders, customers, and inventory, native to Shopify Advanced.' },
+    { code: '05', t: 'Cin7 Integration',  d: 'Cin7 Core connected through its native Shopify integration, set up and tested by Uncap: products, inventory by location, and orders.' },
     { code: '06', t: 'Data Migration',    d: 'Products, customers, order history, and SEO redirects, migrated securely with zero loss.' },
-    { code: '07', t: 'Launch & Hypercare Support',  d: 'Rigorous QA, a proven go-live runbook, and 30 days of dedicated post-launch hypercare.', kind: 'base' }
+    { code: '07', t: 'Shopify POS',        d: 'Shopify POS replaces QuickBooks Desktop at the counter: in-store sales, one customer record, and stock by location across Houston stores.' },
+    { code: '08', t: 'Launch & Hypercare Support',  d: 'Rigorous QA, a proven go-live runbook, and 30 days of dedicated post-launch hypercare.', kind: 'base' }
   ];
   return (
     <BPSection id="scope" n="05" label="Scope of Work" tail="THE SYSTEM">
@@ -699,7 +700,7 @@ function BPScope() {
           fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)',
           lineHeight: 1.55, color: 'var(--fg-2)', textWrap: 'pretty'
         }}>
-          Seven workstreams, stacked into one Shopify Advanced system — from the storefront
+          Eight workstreams, stacked into one Shopify Advanced system — from the storefront
           down to the platform it ships on.
         </p>
       </div>
@@ -1605,13 +1606,14 @@ function BPContent() {
 function BPTechStack() {
   const rows = [
     { name: 'Shopify Advanced', fn: 'Commerce platform + B2B',   pri: 'start',  cost: '$399/mo' },
+    { name: 'Shopify POS Pro',             fn: 'In-store sales, per location',        pri: 'start',  cost: '$89/mo' },
     { name: 'Shopify Search & Discovery',  fn: 'Search, filters & recommendations',   pri: 'launch', cost: 'Free' },
     { name: 'Shopify Checkout Blocks',     fn: 'Thank-you & order status page blocks', pri: 'launch', cost: 'Free' },
     { name: 'Shopify Knowledge Base',      fn: 'Help center & self-service',          pri: 'launch', cost: 'Free' },
     { name: 'Shopify Flow',                fn: 'Workflow automation',                 pri: 'launch', cost: 'Free' },
     { name: 'Shopify Bundles',             fn: 'Bundled & grouped products',          pri: 'launch', cost: 'Free' },
     { name: 'Uncap Garage',                fn: 'Year / Make / Model fitment',         pri: 'start',  cost: '$90/mo' },
-    { name: 'ShipperHQ',                   fn: 'LTL & dimensional shipping rates',    pri: 'launch', cost: '$75/mo' },
+    { name: 'Cin7 Core integration',       fn: 'Products, inventory by location & orders', pri: 'start',  cost: '~$90/mo' },
     { name: 'Klaviyo Email',               fn: 'Email marketing & automation',        pri: 'launch', cost: 'From $20/mo' },
     { name: 'JudgeMe',                     fn: 'Product reviews, store reviews, UGC & FAQs', pri: 'launch', cost: '$15/mo' },
     { name: 'Matrixify',                   fn: 'Bulk import / export & migration',    pri: 'start',  cost: '$50/mo' }
@@ -1643,8 +1645,8 @@ function BPTechStack() {
           const layers = [
             { tier:'04', name:'Growth & Intelligence', note:'After launch', tools:[['Shopify Flow','launch'],['Shopify Knowledge Base','launch'],['Klaviyo Email','launch'],['JudgeMe','launch']] },
             { tier:'03', name:'Experience & Engagement', note:'Customer-facing', tools:[['Shopify Search & Discovery','launch'],['Shopify Checkout Blocks','launch'],['Shopify Bundles','launch']] },
-            { tier:'02', name:'Data & Integration', note:'System of record', tools:[['Uncap Garage','start'],['ShipperHQ','launch'],['Matrixify','start']] },
-            { tier:'01', name:'Commerce Core', note:'Foundation', tools:[['Shopify Advanced','start']], core:true }
+            { tier:'02', name:'Data & Integration', note:'System of record', tools:[['Uncap Garage','start'],['Cin7 Core integration','start'],['Matrixify','start']] },
+            { tier:'01', name:'Commerce Core', note:'Foundation', tools:[['Shopify Advanced','start'],['Shopify POS Pro','start']], core:true }
           ];
           const chip = { start:{ bg:'var(--uc-signal)', fg:'var(--uc-black)' }, launch:{ bg:'#FF8B37', fg:'var(--uc-black)' }, future:{ bg:'transparent', fg:'var(--uc-stone-300)', outline:true } };
           return (
@@ -1725,7 +1727,7 @@ function BPTechStack() {
           <span style={{ fontFamily:'var(--font-mono)', fontSize:10, fontWeight:700, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--uc-signal)' }}>Est. monthly</span>
           <span style={{ fontFamily:'var(--font-serif)', fontSize:13, color:'var(--uc-stone-500)' }}>Platform + apps at launch</span>
           <span/>
-          <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:'clamp(18px,1.8vw,24px)', letterSpacing:'-0.03em', color:'var(--uc-paper)', textAlign:'right' }}>~$649/mo</span>
+          <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:'clamp(18px,1.8vw,24px)', letterSpacing:'-0.03em', color:'var(--uc-paper)', textAlign:'right' }}>~$753/mo</span>
         </div>
       </div>
       <div style={{ marginTop:16, display:'flex', gap:18, flexWrap:'wrap', fontFamily:'var(--font-mono)', fontSize:10, color:'var(--uc-stone-500)', letterSpacing:'0.06em' }}>
@@ -2321,7 +2323,7 @@ function BPDelivery() {
     { wk: 'WK 01', t: 'Kickoff + Blueprint start', s: 'Discovery, architecture, data model.' },
     { wk: 'WK 02', t: 'Blueprint sign-off', s: 'Plan, prototype, and budget locked.' },
     { wk: 'WK 05', t: 'Storefront alpha', s: 'Core theme + catalog in staging.' },
-    { wk: 'WK 08', t: 'Integrations live', s: 'ERP sync + B2B flows validated.' },
+    { wk: 'WK 08', t: 'Integrations live', s: 'Cin7 sync + B2B flows validated.' },
     { wk: 'WK 10', t: 'Migration + QA', s: 'Data moved, redirects, full QA pass.' },
     { wk: 'WK 12', t: 'Launch', s: 'Go live + 30-day support begins.' }
   ];
@@ -2380,8 +2382,8 @@ function BPRiskAssessment() {
     { t: 'Data migration integrity', sev: 'Medium',
       d: 'Products, customers, and orders don\u2019t map cleanly off the legacy stack.',
       m: 'Dry-run into staging, reconcile counts, and spot-check edge cases before cutover.' },
-    { t: 'ERP integration complexity', sev: 'Medium',
-      d: 'Bidirectional ERP sync is the hardest dependency, and mismatches can block orders.',
+    { t: 'Cin7 integration and data', sev: 'Medium',
+      d: 'The Cin7 sync is the key dependency; gaps in Cin7 data or mapping can block orders.',
       m: 'Field-level mapping validated early, with sync checks before cutover.' },
     { t: 'Scope creep mid-build', sev: 'Low',
       d: 'New requests surface once the build is underway and pull at budget and timeline.',
@@ -2534,7 +2536,7 @@ function BPInvestment() {
     'Front and back-end Shopify development',
     'Essential integrations: payments, shipping, core tools',
     'Data migration: products, collections, pages, and blogs',
-    'Shopify-side ERP integration guidance',
+    'Cin7 Core integration setup and testing',
     'Enriched customer account experience',
     'Workflow automation across your systems',
     'Go live with a clean handoff'
