@@ -154,6 +154,18 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   `node scripts/new-blueprint.js` then add the registry row; the URL, portal
   link and signatures carry over. The sign/approve flow (`/api/auth/sign`,
   `window.UncapMSA`) is shared by every tier
+- **Incentives** (`/admin/incentives`, nav "Incentives"): Admin + Management
+  send a referral reward by TEXT only through Tremendous. Pick a blueprint
+  (server decides the tier: signed = $1,000, intro/unsigned = $50,
+  `INCENTIVE_TIERS`) and a receiver from the Attio "Shopify" people list
+  (`shopify_teams`, cached 10 min at `incentives:receivers`). Attio +
+  Tremendous calls live in `worker/incentives.js`; routes
+  `/api/admin/incentives{,/receivers,/setup,/send}` in `worker/index.js`.
+  KV: `incentive:<newest-first ts>:<id>` per send, `incsent:<bp>:<tier>:<receiver>`
+  blocks paying the same reward twice (released only when Tremendous refuses).
+  Config in the Cloudflare dashboard: `TREMENDOUS_API_KEY` (secret),
+  `TREMENDOUS_CAMPAIGN_ID`, optional `TREMENDOUS_FUNDING_SOURCE` (default
+  balance) and `TREMENDOUS_SANDBOX=1` for testflight
 - Google OAuth Client ID: `GOOGLE_CLIENT_ID_FALLBACK` constant in
   `worker/index.js` (a public value; hardcoded because `--keep-vars`
   means wrangler.toml var edits never reach the worker). A

@@ -150,6 +150,7 @@
     if (base[0] === 'estimate' && base[1]) return 'estimate-editor';
     if (base[0] === 'blueprint' && base[1]) return 'blueprint-editor';
     if (base[0] === 'products' || (base[0] === 'sales' && base[1] === 'items')) return 'sales-items';
+    if (base[0] === 'incentives') return 'incentives';
     if ((base[0] === 'settings' || base[0] === 'sales') && base[1] === 'template') return 'settings-template';
     if (base[0] === 'pipeline' || base[0] === 'sales') return 'sales';
     if (base[0] === 'discoveries') return 'discoveries';
@@ -343,6 +344,7 @@
       { id: 'home', l: 'Home', path: '/admin', match: ['home'] },
       { id: 'pipeline', l: 'Pipeline', path: '/admin/pipeline', match: ['sales', 'companies', 'discoveries', 'blueprints', 'company-profile', 'estimate-editor', 'blueprint-editor'] },
       { id: 'products', l: 'Products', path: '/admin/products', match: ['sales-items'] },
+      { id: 'incentives', l: 'Incentives', path: '/admin/incentives', match: ['incentives'] },
     ];
     // Settings opens from the gear by the profile; its tabs are the only
     // second row. Users is owner-only.
@@ -1084,6 +1086,177 @@
           </div>
         </div>
       </Modal>
+    );
+  }
+
+  // ── Incentives: referral rewards texted through Tremendous ───────────
+  // Pick a blueprint (signed pays $1,000, intro $50; the server decides) and a
+  // contact from the Attio "Shopify" list, then send. Admin + Management send;
+  // everyone approved sees the history.
+  const incMoney = (n) => '$' + (n || 0).toLocaleString('en-US');
+  const incPhone = (p) => (p ? p.slice(0, 2) + ' ••• ' + p.slice(-4) : 'No mobile');
+  const INC_STATUS = {
+    EXECUTED: ['Sent', '#E3F5E8', '#1E6B3A'], SENT: ['Sent', '#E3F5E8', '#1E6B3A'],
+    PENDING_APPROVAL: ['Pending approval', '#FFF4D6', '#7A5A00'], FAILED: ['Failed', '#FDE7E4', '#B3261E'],
+  };
+
+  function IncentiveSetup({ cfg, me }) {
+    const [setup, setSetup] = useState(null);
+    const [err, setErr] = useState('');
+    const check = async () => { setErr(''); try { setSetup(await api('/api/admin/incentives/setup')); } catch (e) { setErr(e.message); } };
+    return (
+      <div style={{ ...S.card, padding: 18, marginBottom: 20, borderColor: '#E9C46A', background: '#FFFBEA' }}>
+        <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 14, color: T.fg1 }}>Incentives aren&rsquo;t connected yet</div>
+        <div style={{ fontFamily: T.sans, fontSize: 13, color: T.fg2, marginTop: 6, lineHeight: 1.5 }}>
+          Missing in the Cloudflare dashboard: <b>{(cfg.missing || []).join(', ')}</b>.
+        </div>
+        {me.isSuper ? (
+          <div style={{ marginTop: 12 }}>
+            <button type="button" style={S.btnGhost} onClick={check}>Check Tremendous setup</button>
+            {err ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12, marginTop: 8 }}>{err}</div> : null}
+            {setup ? (
+              <div style={{ marginTop: 10, fontFamily: T.mono, fontSize: 12, color: T.fg2, lineHeight: 1.7, overflowWrap: 'anywhere' }}>
+                {setup.campaigns.map((c) => <div key={c.id}>Campaign · {c.name} · {c.id}</div>)}
+                {setup.fundingSources.map((f) => <div key={f.id}>Funding · {f.method} · {f.id}</div>)}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  function NewIncentive({ tiers, onClose, onSent }) {
+    const [bps, setBps] = useState(null);
+    const [people, setPeople] = useState(null);
+    const [loadErr, setLoadErr] = useState('');
+    const [bpId, setBpId] = useState('');
+    const [q, setQ] = useState('');
+    const [who, setWho] = useState(null);
+    const [busy, setBusy] = useState(false);
+    const [err, setErr] = useState('');
+    const loadPeople = (fresh) => api('/api/admin/incentives/receivers' + (fresh ? '?fresh=1' : '')).then((d) => setPeople(d.receivers)).catch((e) => { setLoadErr(e.message); setPeople([]); });
+    useEffect(() => {
+      api('/api/admin/blueprints').then((d) => setBps((d.blueprints || []).slice().sort((a, b) => (parseInt(b.num, 10) || 0) - (parseInt(a.num, 10) || 0))))
+        .catch((e) => { setLoadErr(e.message); setBps([]); });
+      loadPeople(false);
+    }, []);
+    const bp = (bps || []).find((b) => b.id === bpId);
+    const tier = bp ? (bp.signature ? 'signed' : 'intro') : '';
+    const amount = tier && tiers[tier] ? tiers[tier].amount : 0;
+    const needle = q.trim().toLowerCase();
+    const matches = (people || []).filter((p) => !needle || (p.name + ' ' + p.email + ' ' + p.title + ' ' + p.phone).toLowerCase().includes(needle)).slice(0, 60);
+    const send = async () => {
+      setBusy(true); setErr('');
+      try { await api('/api/admin/incentives/send', { method: 'POST', body: JSON.stringify({ blueprintId: bpId, receiverId: who.id }) }); onSent(); }
+      catch (e) { setErr(e.message); setBusy(false); }
+    };
+    return (
+      <Modal title="New incentive" sub="Delivered by text through Tremendous" onClose={onClose} width={560}>
+        <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 18 }}>
+          {loadErr ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{loadErr}</div> : null}
+          <div>
+            <label style={S.label}>1 · Blueprint</label>
+            <select style={S.input} value={bpId} onChange={(e) => setBpId(e.target.value)} disabled={!bps}>
+              <option value="">{bps ? 'Choose a blueprint' : 'Loading blueprints…'}</option>
+              {(bps || []).map((b) => <option key={b.id} value={b.id}>{(b.num ? b.num + ' · ' : '') + b.name + (b.signature ? ' · Signed' : ' · Intro')}</option>)}
+            </select>
+            {bp ? <div style={{ marginTop: 6, fontFamily: T.mono, fontSize: 11, color: T.fg3 }}>{tiers[tier].label} incentive · {incMoney(amount)}</div> : null}
+          </div>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
+              <label style={S.label}>2 · Receiver (Attio Shopify list)</label>
+              <button type="button" onClick={() => { setPeople(null); loadPeople(true); }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: T.mono, fontSize: 10, color: T.fg3, textDecoration: 'underline' }}>Refresh</button>
+            </div>
+            {who ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', border: `1px solid ${T.line}`, borderRadius: 6, background: T.cream }}>
+                <div style={{ flex: '1 1 auto', minWidth: 0 }}>
+                  <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 14, color: T.fg1 }}>{who.name}</div>
+                  <div style={{ fontFamily: T.mono, fontSize: 11, color: T.fg3 }}>{incPhone(who.phone)}{who.title ? ' · ' + who.title : ''}</div>
+                </div>
+                <button type="button" style={S.btnGhost} onClick={() => setWho(null)}>Change</button>
+              </div>
+            ) : (
+              <>
+                <input style={S.input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={people ? `Search ${people.length} contacts` : 'Loading contacts…'} disabled={!people}/>
+                <div style={{ marginTop: 6, maxHeight: 260, overflowY: 'auto', border: `1px solid ${T.line}`, borderRadius: 6 }}>
+                  {matches.length === 0 ? <div style={{ padding: 14, fontFamily: T.sans, fontSize: 13, color: T.fg3 }}>{people ? 'No matches.' : 'Loading…'}</div> : matches.map((p) => (
+                    <button key={p.id} type="button" disabled={!p.phone} onClick={() => setWho(p)} style={{ display: 'flex', width: '100%', textAlign: 'left', alignItems: 'center', gap: 10, minHeight: 44, padding: '8px 12px', border: 'none', borderBottom: `1px solid ${T.line}`, background: 'transparent', cursor: p.phone ? 'pointer' : 'not-allowed', opacity: p.phone ? 1 : 0.45 }}>
+                      <span style={{ flex: '1 1 auto', minWidth: 0 }}>
+                        <span style={{ display: 'block', fontFamily: T.sans, fontWeight: 600, fontSize: 13.5, color: T.fg1 }}>{p.name}</span>
+                        {p.title ? <span style={{ display: 'block', fontFamily: T.sans, fontSize: 12, color: T.fg3 }}>{p.title}</span> : null}
+                      </span>
+                      <span style={{ flexShrink: 0, fontFamily: T.mono, fontSize: 11, color: T.fg3 }}>{incPhone(p.phone)}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+          {bp && who ? (
+            <div style={{ padding: '12px 14px', borderRadius: 6, background: T.black, color: '#fff', fontFamily: T.sans, fontSize: 13.5, lineHeight: 1.5 }}>
+              Sends <b style={{ color: T.signal }}>{incMoney(amount)}</b> ({tiers[tier].label} incentive for {bp.name}) by text to <b>{who.name}</b> at {incPhone(who.phone)}.
+            </div>
+          ) : null}
+          {err ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{err}</div> : null}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" style={S.btnGhost} onClick={onClose}>Cancel</button>
+            <button type="button" style={{ ...S.btnLime, opacity: bp && who && !busy ? 1 : 0.5 }} disabled={!bp || !who || busy} onClick={send}>{busy ? 'Sending…' : bp && who ? 'Send ' + incMoney(amount) : 'Send'}</button>
+          </div>
+        </div>
+      </Modal>
+    );
+  }
+
+  function Incentives({ me }) {
+    const [data, setData] = useState(null);
+    const [open, setOpen] = useState(false);
+    const load = async () => { try { setData(await api('/api/admin/incentives')); } catch (e) { setData({ incentives: [], tiers: {}, config: { ready: false, missing: [] }, error: e.message }); } };
+    useEffect(() => { load(); }, []);
+    const cfg = (data && data.config) || {};
+    const tiers = (data && data.tiers) || {};
+    const list = (data && data.incentives) || [];
+    const canSend = me.canDelete && cfg.ready;
+    return (
+      <Page>
+        <PageHead eyebrow="Referrals" title="Incentives" action={me.canDelete ? <button type="button" style={{ ...S.btnLime, opacity: canSend ? 1 : 0.5 }} disabled={!canSend} onClick={() => setOpen(true)}>+ New incentive</button> : null}/>
+        {data && !cfg.ready ? <IncentiveSetup cfg={cfg} me={me}/> : null}
+        {cfg.sandbox ? <div style={{ ...S.card, padding: '10px 14px', marginBottom: 16, fontFamily: T.mono, fontSize: 11, color: T.fg2 }}>SANDBOX · rewards go to Tremendous test mode, no money moves</div> : null}
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 20 }}>
+          {Object.keys(tiers).map((k) => (
+            <div key={k} style={{ ...S.card, padding: '12px 16px', flex: '1 1 200px' }}>
+              <div style={S.eyebrow}>{tiers[k].label}</div>
+              <div style={{ marginTop: 6, fontFamily: T.hero, fontWeight: 800, fontSize: 24, letterSpacing: '-0.03em', color: T.fg1 }}>{incMoney(tiers[k].amount)}</div>
+            </div>
+          ))}
+        </div>
+        {data === null ? (
+          <div style={{ ...S.card, padding: 40, textAlign: 'center', color: T.fg3, fontFamily: T.sans, fontSize: 14 }}>Loading…</div>
+        ) : list.length === 0 ? (
+          <div style={{ ...S.card, padding: 40, textAlign: 'center', color: T.fg3, fontFamily: T.sans, fontSize: 14 }}>{data.error || 'No incentives sent yet.'}</div>
+        ) : (
+          <div style={{ ...S.card, overflow: 'hidden' }}>
+            {list.map((it, i) => {
+              const st = INC_STATUS[it.status] || [it.status || 'Sent', '#EEE', T.fg2];
+              return (
+                <div key={it.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 16px', padding: '13px 16px', borderBottom: i < list.length - 1 ? `1px solid ${T.line}` : 'none' }}>
+                  <div style={{ flex: '1 1 240px', minWidth: 0 }}>
+                    <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 14, color: T.fg1 }}>{it.receiver && it.receiver.name}</div>
+                    <div style={{ fontFamily: T.sans, fontSize: 12.5, color: T.fg3, marginTop: 2 }}>{it.blueprintName} · {incPhone(it.receiver && it.receiver.phone)}</div>
+                    {it.error ? <div style={{ fontFamily: T.mono, fontSize: 11, color: '#B3261E', marginTop: 4, overflowWrap: 'anywhere' }}>{it.error}</div> : null}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                    <span style={{ fontFamily: T.mono, fontSize: 13, fontWeight: 700, color: T.fg1 }}>{incMoney(it.amount)}</span>
+                    <span style={{ fontFamily: T.mono, fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', padding: '3px 8px', borderRadius: 999, background: st[1], color: st[2] }}>{st[0]}{it.sandbox ? ' · test' : ''}</span>
+                    <span style={{ fontFamily: T.mono, fontSize: 11, color: T.fg3 }}>{fmtDateShort(new Date(it.sentAt))} · {(it.sentBy || '').split('@')[0]}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {open ? <NewIncentive tiers={tiers} onClose={() => setOpen(false)} onSent={() => { setOpen(false); load(); }}/> : null}
+      </Page>
     );
   }
 
@@ -3235,6 +3408,7 @@
           : route === 'blueprint-editor' ? <BlueprintEditor id={routeBlueprintId()}/>
           : route === 'sales' ? <SalesPipeline me={me}/>
           : route === 'sales-items' ? <SalesItems me={me}/>
+          : route === 'incentives' ? <Incentives me={me}/>
           : route === 'companies' ? <Companies me={me}/>
           : route === 'discoveries' ? <Discoveries me={me}/>
           : route === 'blueprints' ? <Blueprints me={me}/>

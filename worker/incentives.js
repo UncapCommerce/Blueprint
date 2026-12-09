@@ -1,0 +1,127 @@
+// ── Incentives ──────────────────────────────────────────────────────────────
+// The team sends a referral reward for a blueprint to a contact on the Attio
+// "Shopify" list. Tremendous delivers it by text message only. The tier comes
+// from the blueprint itself: signed = $1,000, intro (unsigned) = $50. Routing,
+// auth and KV records live in index.js; this module only talks to Attio and
+// Tremendous.
+//
+// Config (Cloudflare dashboard, never wrangler.toml):
+//   TREMENDOUS_API_KEY        secret, required
+//   TREMENDOUS_CAMPAIGN_ID    var, required (the reward catalog + SMS copy)
+//   TREMENDOUS_FUNDING_SOURCE var, optional (defaults to the account balance)
+//   TREMENDOUS_SANDBOX        var, "1" sends to testflight.tremendous.com
+
+export const INCENTIVE_TIERS = {
+  signed: { amount: 1000, label: 'Signed Blueprint' },
+  intro: { amount: 50, label: 'Intro Blueprint' },
+};
+
+const ATTIO_API = 'https://api.attio.com/v2';
+const ATTIO_LIST = 'shopify_teams';
+const RECEIVERS_KEY = 'incentives:receivers';
+const RECEIVERS_TTL = 10 * 60;
+
+const tremendousBase = (env) => (env.TREMENDOUS_SANDBOX === '1'
+  ? 'https://testflight.tremendous.com/api/v2'
+  : 'https://www.tremendous.com/api/v2');
+
+export function incentivesConfig(env) {
+  const missing = [];
+  if (!env.TREMENDOUS_API_KEY) missing.push('TREMENDOUS_API_KEY');
+  if (!env.TREMENDOUS_CAMPAIGN_ID) missing.push('TREMENDOUS_CAMPAIGN_ID');
+  if (!env.ATTIO_API_KEY) missing.push('ATTIO_API_KEY');
+  return { ready: !missing.length, missing, sandbox: env.TREMENDOUS_SANDBOX === '1' };
+}
+
+async function attio(env, path, body) {
+  const resp = await fetch(ATTIO_API + path, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.ATTIO_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!resp.ok) throw new Error(`Attio ${path} failed (${resp.status}): ${(await resp.text().catch(() => '')).slice(0, 200)}`);
+  const data = await resp.json().catch(() => ({}));
+  return Array.isArray(data.data) ? data.data : [];
+}
+
+const first = (arr) => (Array.isArray(arr) && arr.length ? arr[0] : null);
+
+// Everyone on the Attio "Shopify" list with the fields a text needs. Two
+// Attio calls per 500 people (list entries, then their person records),
+// cached in KV for ten minutes so opening the form stays instant.
+export async function loadReceivers(env, fresh) {
+  if (!fresh) {
+    const cached = await env.BLUEPRINT_AUTH.get(RECEIVERS_KEY, 'json');
+    if (cached) return cached;
+  }
+  const ids = [];
+  for (let offset = 0; offset < 5000; offset += 500) {
+    const page = await attio(env, `/lists/${ATTIO_LIST}/entries/query`, { limit: 500, offset });
+    for (const e of page) if (e.parent_record_id) ids.push(e.parent_record_id);
+    if (page.length < 500) break;
+  }
+  const people = [];
+  for (let i = 0; i < ids.length; i += 500) {
+    const chunk = ids.slice(i, i + 500);
+    people.push(...await attio(env, '/objects/people/records/query', { filter: { record_id: { $in: chunk } }, limit: 500 }));
+  }
+  const receivers = people.map((p) => {
+    const v = p.values || {};
+    const name = first(v.name);
+    const phone = first(v.phone_numbers);
+    const email = first(v.email_addresses);
+    return {
+      id: p.id && p.id.record_id,
+      name: (name && (name.full_name || [name.first_name, name.last_name].filter(Boolean).join(' '))) || '',
+      phone: (phone && phone.phone_number) || '',
+      email: (email && email.email_address) || '',
+      title: ((first(v.job_title) || {}).value) || '',
+    };
+  }).filter((r) => r.id && r.name).sort((a, b) => a.name.localeCompare(b.name));
+  await env.BLUEPRINT_AUTH.put(RECEIVERS_KEY, JSON.stringify(receivers), { expirationTtl: RECEIVERS_TTL });
+  return receivers;
+}
+
+// One Tremendous order, one reward, delivered by text only. external_id is
+// our incentive id, so a retried request can't pay twice.
+export async function sendTremendousReward(env, { id, amount, receiver }) {
+  const resp = await fetch(`${tremendousBase(env)}/orders`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.TREMENDOUS_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      external_id: id,
+      payment: { funding_source_id: env.TREMENDOUS_FUNDING_SOURCE || 'balance' },
+      reward: {
+        campaign_id: env.TREMENDOUS_CAMPAIGN_ID,
+        value: { denomination: amount, currency_code: 'USD' },
+        recipient: { name: receiver.name, phone: receiver.phone },
+        delivery: { method: 'PHONE' },
+      },
+    }),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    const msg = (data.errors && (data.errors.message || JSON.stringify(data.errors.payload || data.errors))) || `HTTP ${resp.status}`;
+    // Tremendous answered and refused: nothing was ordered, so a retry is safe.
+    throw Object.assign(new Error(`Tremendous: ${String(msg).slice(0, 300)}`), { refused: true });
+  }
+  const order = data.order || {};
+  const reward = first(order.rewards) || {};
+  return { orderId: order.id || '', rewardId: reward.id || '', status: order.status || '' };
+}
+
+// Setup helper for the Admin: proves the key works and lists the campaign and
+// funding-source ids to pick from.
+export async function tremendousSetup(env) {
+  const get = async (path) => {
+    const resp = await fetch(`${tremendousBase(env)}${path}`, { headers: { Authorization: `Bearer ${env.TREMENDOUS_API_KEY}` } });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(`Tremendous ${path} failed (${resp.status})`);
+    return data;
+  };
+  const [c, f] = await Promise.all([get('/campaigns'), get('/funding_sources')]);
+  return {
+    campaigns: (c.campaigns || []).map((x) => ({ id: x.id, name: x.name })),
+    fundingSources: (f.funding_sources || []).map((x) => ({ id: x.id, method: x.method })),
+  };
+}

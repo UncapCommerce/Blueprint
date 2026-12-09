@@ -23,6 +23,7 @@ import { prefillAnswersFromDoc, prefillAnswersFromTranscript, b64ToBytes } from 
 import { QUESTION_CATALOG } from "./discovery-questions.js";
 import { buildBlueprintContent } from "./blueprint-content.js";
 import { buildBlueprintSite } from "./blueprint-site.js";
+import { INCENTIVE_TIERS, incentivesConfig, loadReceivers, sendTremendousReward, tremendousSetup } from "./incentives.js";
 
 const CODE_TTL_SECONDS       = 10 * 60;             // 10 minutes
 const SESSION_TTL_SECONDS    = 2 * 60 * 60;         // 2 hours (client blueprint sessions)
@@ -389,6 +390,18 @@ export default {
     }
     if (url.pathname === '/api/admin/attio/people' && request.method === 'GET') {
       return handleAdminAttioSearchPeople(request, env);
+    }
+    if (url.pathname === '/api/admin/incentives' && request.method === 'GET') {
+      return handleAdminIncentives(request, env);
+    }
+    if (url.pathname === '/api/admin/incentives/receivers' && request.method === 'GET') {
+      return handleAdminIncentiveReceivers(request, env);
+    }
+    if (url.pathname === '/api/admin/incentives/setup' && request.method === 'GET') {
+      return handleAdminIncentiveSetup(request, env);
+    }
+    if (url.pathname === '/api/admin/incentives/send' && request.method === 'POST') {
+      return handleAdminSendIncentive(request, env, ctx);
     }
     if (url.pathname === '/api/admin/attio/company-people' && request.method === 'GET') {
       return handleAdminAttioCompanyPeople(request, env);
@@ -2825,6 +2838,112 @@ async function handleAdminAttioSearchPeople(request, env) {
   })).filter((p) => p.attioId && p.email);
 
   return json(200, { ok: true, people });
+}
+
+// ── Incentives (Attio + Tremendous calls live in worker/incentives.js) ─────
+// KV: incentive:<newest-first ts>:<id> is one record per send, read by the
+// Incentives page; incsent:<blueprint>:<tier>:<receiver> marks a reward that
+// went out so the same one can't be paid twice.
+async function blueprintIsSigned(env, id) {
+  if (await env.BLUEPRINT_AUTH.get(`bpsigned:${id}`)) return true;
+  const list = await env.BLUEPRINT_AUTH.list({ prefix: `signature:${id}:`, limit: 1 });
+  return list.keys.length > 0;
+}
+
+async function handleAdminIncentives(request, env) {
+  const sess = await getAdminSession(request, env);
+  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
+  const list = await env.BLUEPRINT_AUTH.list({ prefix: 'incentive:', limit: 100 });
+  const incentives = (await Promise.all(list.keys.map((k) => env.BLUEPRINT_AUTH.get(k.name, 'json')))).filter(Boolean);
+  return json(200, { ok: true, incentives, tiers: INCENTIVE_TIERS, config: incentivesConfig(env) });
+}
+
+async function handleAdminIncentiveReceivers(request, env) {
+  const sess = await getAdminSession(request, env);
+  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
+  if (!env.ATTIO_API_KEY) return json(503, { ok: false, error: 'Attio isn\'t connected: add ATTIO_API_KEY in the Cloudflare dashboard.' });
+  try {
+    const receivers = await loadReceivers(env, new URL(request.url).searchParams.get('fresh') === '1');
+    return json(200, { ok: true, receivers });
+  } catch (err) {
+    return json(502, { ok: false, error: err.message });
+  }
+}
+
+// Admin-only: checks the Tremendous key and lists campaign and funding
+// source ids, so setup is a copy-paste.
+async function handleAdminIncentiveSetup(request, env) {
+  const sess = await getAdminSession(request, env);
+  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
+  if (!isSuperAdmin(sess.email)) return json(403, { ok: false, error: 'Admin only.' });
+  if (!env.TREMENDOUS_API_KEY) return json(503, { ok: false, error: 'Add TREMENDOUS_API_KEY in the Cloudflare dashboard first.' });
+  try {
+    return json(200, { ok: true, ...(await tremendousSetup(env)), config: incentivesConfig(env) });
+  } catch (err) {
+    return json(502, { ok: false, error: err.message });
+  }
+}
+
+async function handleAdminSendIncentive(request, env, ctx) {
+  const sess = await getAdminSession(request, env);
+  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
+  if (!sameOrigin(request)) return json(403, { ok: false, error: 'Bad origin' });
+  if (!(await adminCanDelete(env, sess.email))) return json(403, { ok: false, error: 'Only Admin or Management can send incentives.' });
+  const cfg = incentivesConfig(env);
+  if (!cfg.ready) return json(503, { ok: false, error: `Incentives aren't set up yet: add ${cfg.missing.join(', ')} in the Cloudflare dashboard.` });
+
+  let body;
+  try { body = await request.json(); } catch { return json(400, { ok: false, error: 'Invalid JSON' }); }
+  const blueprintId = normalizeBlueprintId((body.blueprintId || '').toString());
+  const receiverId = (body.receiverId || '').toString().slice(0, 64);
+  if (!blueprintId || !receiverId) return json(400, { ok: false, error: 'Pick a blueprint and a receiver.' });
+  const known = BLUEPRINT_REGISTRY.some((b) => b.id === blueprintId) || (await env.BLUEPRINT_AUTH.get(`bp:${blueprintId}`));
+  if (!known) return json(404, { ok: false, error: 'Blueprint not found.' });
+
+  // The tier and amount come from the server's view of the blueprint, never
+  // from the request.
+  let signed, receivers, bpName;
+  try {
+    [signed, receivers, bpName] = await Promise.all([blueprintIsSigned(env, blueprintId), loadReceivers(env), bpDisplayName(env, blueprintId)]);
+  } catch (err) {
+    return json(502, { ok: false, error: err.message });
+  }
+  const receiver = receivers.find((r) => r.id === receiverId);
+  if (!receiver) return json(404, { ok: false, error: 'That contact isn\'t on the Attio Shopify list.' });
+  if (!/^\+\d{8,15}$/.test(receiver.phone)) return json(400, { ok: false, error: `${receiver.name} has no mobile number in Attio.` });
+  const tier = signed ? 'signed' : 'intro';
+  const { amount, label } = INCENTIVE_TIERS[tier];
+
+  // Claim the blueprint + tier + receiver slot before paying, so a double
+  // click or a second teammate can't send the same reward twice.
+  const lockKey = `incsent:${blueprintId}:${tier}:${receiverId}`;
+  if (await env.BLUEPRINT_AUTH.get(lockKey)) {
+    return json(409, { ok: false, error: `${receiver.name} already received the ${label} incentive for ${bpName}.` });
+  }
+  const ts = Date.now();
+  const id = `inc_${ts.toString(36)}_${genRandSlug()}`;
+  await env.BLUEPRINT_AUTH.put(lockKey, id);
+
+  const rec = {
+    id, blueprintId, blueprintName: bpName, tier, amount,
+    receiver: { id: receiver.id, name: receiver.name, phone: receiver.phone },
+    sentBy: sess.email, sentAt: new Date(ts).toISOString(), sandbox: cfg.sandbox,
+  };
+  try {
+    Object.assign(rec, await sendTremendousReward(env, { id, amount, receiver }));
+    rec.status = rec.status || 'SENT';
+  } catch (err) {
+    rec.status = 'FAILED';
+    rec.error = err.message;
+    // Only release the slot when Tremendous said no; a dropped connection may
+    // still have placed the order.
+    if (err.refused) await env.BLUEPRINT_AUTH.delete(lockKey);
+  }
+  await env.BLUEPRINT_AUTH.put(`incentive:${(9_999_999_999_999 - ts).toString(36).padStart(10, '0')}:${id}`, JSON.stringify(rec));
+  await logActivity(env, ctx, { type: 'incentive', entity: 'blueprint', id: blueprintId, name: bpName, actor: sess.email, detail: `$${amount.toLocaleString('en-US')} ${label} incentive to ${receiver.name}${rec.status === 'FAILED' ? ' (failed)' : ''}` }, request);
+  return rec.status === 'FAILED'
+    ? json(502, { ok: false, error: rec.error, incentive: rec })
+    : json(200, { ok: true, incentive: rec });
 }
 
 // Everyone Attio associates with a company, for the new-discovery modal:
