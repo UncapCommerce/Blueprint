@@ -1603,7 +1603,6 @@ function BPContent() {
 
 // ── 07 TECH STACK ──────────────────────────────────────────────────────────
 function BPTechStack() {
-  const q = useBpPick();
   const rows = [
     { name: 'Shopify Advanced', fn: 'Commerce platform + B2B',   pri: 'start',  cost: '$399/mo' },
     { name: 'Shopify Search & Discovery',  fn: 'Search, filters & recommendations',   pri: 'launch', cost: 'Free' },
@@ -1611,8 +1610,6 @@ function BPTechStack() {
     { name: 'Shopify Knowledge Base',      fn: 'Help center & self-service',          pri: 'launch', cost: 'Free' },
     { name: 'Shopify Flow',                fn: 'Workflow automation',                 pri: 'launch', cost: 'Free' },
     { name: 'Shopify Bundles',             fn: 'Bundled & grouped products',          pri: 'launch', cost: 'Free' },
-    { name: 'Uncap Quotes',                fn: 'B2B quote management',                pri: 'start',  cost: '$90/mo' },
-    { name: 'Uncap Connect',               fn: 'ERP ↔ Shopify integration',           pri: 'start',  cost: '$' + q.connect.plan + '/mo' },
     { name: 'Uncap Garage',                fn: 'Year / Make / Model fitment',         pri: 'start',  cost: '$90/mo' },
     { name: 'ShipperHQ',                   fn: 'LTL & dimensional shipping rates',    pri: 'launch', cost: '$75/mo' },
     { name: 'Klaviyo Email',               fn: 'Email marketing & automation',        pri: 'launch', cost: 'From $20/mo' },
@@ -1645,8 +1642,8 @@ function BPTechStack() {
         {(() => {
           const layers = [
             { tier:'04', name:'Growth & Intelligence', note:'After launch', tools:[['Shopify Flow','launch'],['Shopify Knowledge Base','launch'],['Klaviyo Email','launch'],['JudgeMe','launch']] },
-            { tier:'03', name:'Experience & Engagement', note:'Customer-facing', tools:[['Shopify Search & Discovery','launch'],['Shopify Checkout Blocks','launch'],['Shopify Bundles','launch'],['Uncap Quotes','start']] },
-            { tier:'02', name:'Data & Integration', note:'System of record', tools:[['Uncap Connect','start'],['Uncap Garage','start'],['ShipperHQ','launch'],['Matrixify','start']] },
+            { tier:'03', name:'Experience & Engagement', note:'Customer-facing', tools:[['Shopify Search & Discovery','launch'],['Shopify Checkout Blocks','launch'],['Shopify Bundles','launch']] },
+            { tier:'02', name:'Data & Integration', note:'System of record', tools:[['Uncap Garage','start'],['ShipperHQ','launch'],['Matrixify','start']] },
             { tier:'01', name:'Commerce Core', note:'Foundation', tools:[['Shopify Advanced','start']], core:true }
           ];
           const chip = { start:{ bg:'var(--uc-signal)', fg:'var(--uc-black)' }, launch:{ bg:'#FF8B37', fg:'var(--uc-black)' }, future:{ bg:'transparent', fg:'var(--uc-stone-300)', outline:true } };
@@ -1726,9 +1723,9 @@ function BPTechStack() {
         {/* Footer total */}
         <div style={{ display:'grid', gridTemplateColumns:'minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1fr) 120px', gap:16, padding:'14px 18px', borderTop:'1px solid #2B2B2B', background:'#0F0F0F', alignItems:'center' }}>
           <span style={{ fontFamily:'var(--font-mono)', fontSize:10, fontWeight:700, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--uc-signal)' }}>Est. monthly</span>
-          <span style={{ fontFamily:'var(--font-serif)', fontSize:13, color:'var(--uc-stone-500)' }}>Platform + apps at launch, before one-time setup</span>
+          <span style={{ fontFamily:'var(--font-serif)', fontSize:13, color:'var(--uc-stone-500)' }}>Platform + apps at launch</span>
           <span/>
-          <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:'clamp(18px,1.8vw,24px)', letterSpacing:'-0.03em', color:'var(--uc-paper)', textAlign:'right' }}>{'~$' + (739 + q.connect.plan).toLocaleString('en-US') + '/mo'}</span>
+          <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:'clamp(18px,1.8vw,24px)', letterSpacing:'-0.03em', color:'var(--uc-paper)', textAlign:'right' }}>~$649/mo</span>
         </div>
       </div>
       <div style={{ marginTop:16, display:'flex', gap:18, flexWrap:'wrap', fontFamily:'var(--font-mono)', fontSize:10, color:'var(--uc-stone-500)', letterSpacing:'0.06em' }}>
@@ -1743,7 +1740,7 @@ function BPTechStack() {
   );
 }
 
-// ── Shared Shopify admin left navigation (used by both Uncap apps) ─────────
+// ── Shared Shopify admin left navigation (Uncap Garage) ─────────
 function ShopAdminNav({ activeApp }) {
   const pFont = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
   const I = (p) => <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink:0 }}>{p}</svg>;
@@ -1785,123 +1782,14 @@ function ShopAdminNav({ activeApp }) {
       <Group>Sales channels</Group>
       {channels.map(([l,ic]) => <NavItem key={l} label={l} icon={ic}/>)}
       <Group>Apps</Group>
-      {/* Uncap Quotes — expandable */}
-      <AppParent label="Uncap Quotes" glyph="▤" open={activeApp==='quotes'}/>
-      {activeApp==='quotes' && <>
-        <Child label="Requests"/>
-        <Child label="Quotes" active/>
-        <Child label="Accounts"/>
-        <Child label="Settings"/>
-      </>}
-      {/* Uncap Connect — expandable */}
-      <AppParent label="Uncap Connect" glyph="⌖" open={activeApp==='connect'}/>
-      {activeApp==='connect' && <>
+      {/* Uncap Garage — expandable */}
+      <AppParent label="Uncap Garage" glyph="⌖" open={activeApp==='garage'}/>
+      {activeApp==='garage' && <>
         <Child label="Overview" active/>
-        <Child label="Field mapping"/>
-        <Child label="Sync logs"/>
+        <Child label="Fitments"/>
+        <Child label="Products"/>
         <Child label="Settings"/>
       </>}
-    </div>
-  );
-}
-
-// ── Uncap Quotes — Quotes tab (Shopify-embedded app, Polaris) ──────────────
-function GfxQuotes() {
-  const pFont = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-  const tabs = [['All','22'],['Drafts','1'],['Sent','1'],['Viewed','3'],['Commented','4'],['Approved','5'],['Paid','7']];
-  const rows = [
-    { id:'Q-2087', dt:'2026-05-28', co:'Midwest Fabrication LLC', cu:'Dale Wojcik',     it:'509',  tot:'$2,406.06', exp:'2026-06-12', st:'Viewed',   cm:true },
-    { id:'Q-2086', dt:'2026-05-28', co:'Rust Belt Welding Supply', cu:'Stan Petryk',     it:'20',   tot:'$2,182.80', exp:'2026-06-15', st:'Draft' },
-    { id:'Q-2085', dt:'2026-05-27', co:'Great Lakes Industrial',  cu:'Sandra Liu',      it:'1230', tot:'$5,074.55', exp:'2026-06-22', st:'Approved' },
-    { id:'Q-2084', dt:'2026-05-27', co:'Allegheny Iron & Forge',  cu:'Carl Bregović',   it:'12',   tot:'$1,536.52', exp:'2026-06-20', st:'Viewed',   cm:true },
-    { id:'Q-2083', dt:'2026-05-27', co:'Harbor Steel Works',      cu:'Erik Lindqvist',  it:'4',    tot:'$1,060.25', exp:'2026-06-09', st:'Paid',     arch:true },
-    { id:'Q-2082', dt:'2026-05-08', co:'Cascade Machine Tooling', cu:'Jen Park',        it:'4',    tot:'$2,708.16', exp:'2026-05-20', st:'Expired',  arch:true },
-    { id:'Q-2081', dt:'2026-05-27', co:'Birch Run Manufacturing', cu:'Travis McCready', it:'259',  tot:'$1,244.44', exp:'2026-06-14', st:'Paid',     arch:true }
-  ];
-  const initials = (n) => n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
-  const StatusBadge = ({ st }) => {
-    const map = {
-      Viewed:   { bg:'#ECE6FF', fg:'#4A26A8', dot:'#7B57D6' },
-      Draft:    { bg:'#EBEBEB', fg:'#616161', dot:null },
-      Approved: { bg:'#CDFEE1', fg:'#014B40', dot:'#29845A' },
-      Paid:     { bg:'#F1F1F1', fg:'#616161', dot:'#8A8A8A' },
-      Expired:  { bg:'#FFF1E3', fg:'#5E3B00', dot:'#B98900' },
-      Declined: { bg:'#FDD9D6', fg:'#8E1F0B', dot:'#D72C0D' }
-    };
-    const t = map[st] || map.Draft;
-    return <span style={{ display:'inline-flex', alignItems:'center', gap:5, fontFamily:pFont, fontSize:11, fontWeight:600, color:t.fg, background:t.bg, borderRadius:8, padding:'2px 8px', whiteSpace:'nowrap' }}>{t.dot && <span style={{ width:6, height:6, borderRadius:999, background:t.dot }}/>}{st}</span>;
-  };
-  const gridCols = 'minmax(0,72px) minmax(0,84px) minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,46px) minmax(0,84px) minmax(0,84px) minmax(0,86px)';
-  return (
-    <div style={{ border:'1px solid var(--line-2)', borderRadius:12, overflow:'hidden', boxShadow:'0 24px 60px -32px rgba(10,10,10,0.45)' }}>
-      {/* Shopify admin top bar */}
-      <div style={{ display:'flex', alignItems:'center', gap:12, padding:'9px 14px', background:'#1A1A1A' }}>
-        <span style={{ display:'inline-flex', alignItems:'center', gap:7 }}>
-          <span style={{ width:20, height:20, borderRadius:5, background:'#95BF47', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:pFont, fontSize:12, fontWeight:800, color:'#1A1A1A' }}>S</span>
-          <span style={{ fontFamily:pFont, fontSize:11.5, fontWeight:600, color:'#E3E3E3' }}>{brandHandle()}-supply</span>
-        </span>
-        <span style={{ flex:1, maxWidth:360, margin:'0 auto', display:'flex', alignItems:'center', gap:7, background:'#303030', borderRadius:8, padding:'6px 11px' }}>
-          <span style={{ color:'#8A8A8A', fontSize:11 }}>⌕</span>
-          <span style={{ fontFamily:pFont, fontSize:11, color:'#8A8A8A' }}>Search</span>
-        </span>
-        <span style={{ width:22, height:22, borderRadius:999, background:'linear-gradient(135deg,#5C6AC4,#202E78)', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:pFont, fontSize:10, fontWeight:700, color:'#fff' }}>D</span>
-      </div>
-
-      <div style={{ display:'flex', background:'#F1F1F1' }}>
-        {/* Shopify left navigation */}
-        <ShopAdminNav activeApp="quotes"/>
-
-        {/* Polaris page */}
-        <div style={{ flex:1, minWidth:0, padding:'clamp(16px,2vw,24px)', display:'flex', flexDirection:'column', gap:14 }}>
-          {/* page header */}
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:14, flexWrap:'wrap' }}>
-            <span style={{ fontFamily:pFont, fontSize:'clamp(18px,1.8vw,22px)', fontWeight:700, color:'#1A1A1A', letterSpacing:'-0.01em' }}>Quotes</span>
-            <div style={{ display:'flex', gap:8 }}>
-              <span style={{ fontFamily:pFont, fontSize:12, fontWeight:600, color:'#303030', background:'#FFFFFF', border:'1px solid #E3E3E3', borderRadius:8, padding:'7px 13px', boxShadow:'0 1px 0 rgba(0,0,0,0.05)' }}>Export</span>
-              <span style={{ fontFamily:pFont, fontSize:12, fontWeight:600, color:'#FFFFFF', background:'#303030', borderRadius:8, padding:'7px 13px' }}>＋ Create quote</span>
-            </div>
-          </div>
-
-          {/* card: tabs + filters + table */}
-          <div style={{ background:'#FFFFFF', border:'1px solid #E3E3E3', borderRadius:12, boxShadow:'0 1px 0 rgba(0,0,0,0.05)', overflow:'hidden' }}>
-            {/* tabs */}
-            <div style={{ display:'flex', alignItems:'center', gap:2, padding:'8px 10px', borderBottom:'1px solid #F1F1F1', flexWrap:'wrap' }}>
-              {tabs.map(([l,c],i)=>(
-                <span key={l} style={{ display:'inline-flex', alignItems:'center', gap:5, fontFamily:pFont, fontSize:12, fontWeight: i===0?700:500, color: i===0?'#1A1A1A':'#616161', background: i===0?'#F1F1F1':'transparent', borderRadius:8, padding:'5px 10px' }}>{l}<span style={{ color:'#8A8A8A', fontWeight:400 }}>{c}</span></span>
-              ))}
-            </div>
-            {/* filter row */}
-            <div style={{ display:'flex', alignItems:'center', gap:8, padding:'10px 12px', borderBottom:'1px solid #F1F1F1' }}>
-              <span style={{ flex:1, maxWidth:300, display:'flex', alignItems:'center', gap:7, background:'#FFFFFF', border:'1px solid #E3E3E3', borderRadius:8, padding:'6px 11px' }}>
-                <span style={{ color:'#8A8A8A', fontSize:11 }}>⌕</span>
-                <span style={{ fontFamily:pFont, fontSize:12, color:'#8A8A8A' }}>Search quotes</span>
-              </span>
-              <span style={{ fontFamily:pFont, fontSize:11.5, fontWeight:600, color:'#303030', background:'#FFFFFF', border:'1px solid #E3E3E3', borderRadius:8, padding:'6px 11px' }}>⚲ Filter</span>
-              <span style={{ fontFamily:pFont, fontSize:11.5, fontWeight:600, color:'#303030', background:'#FFFFFF', border:'1px solid #E3E3E3', borderRadius:8, padding:'6px 11px' }}>⇅ Sort</span>
-            </div>
-            {/* table header */}
-            <div style={{ display:'grid', gridTemplateColumns:gridCols, gap:'clamp(6px,1vw,12px)', padding:'9px 16px', background:'#FAFAFA', borderBottom:'1px solid #E3E3E3' }}>
-              {[['Quote','left'],['Created','left'],['Company','left'],['Customer','left'],['Items','right'],['Total','right'],['Expires','left'],['Status','right']].map(([h,a],i)=>(<span key={i} style={{ fontFamily:pFont, fontSize:10.5, fontWeight:600, color:'#616161', textAlign:a }}>{h}</span>))}
-            </div>
-            {/* rows */}
-            {rows.map((r,i)=>(
-              <div key={r.id} style={{ display:'grid', gridTemplateColumns:gridCols, gap:'clamp(6px,1vw,12px)', padding:'10px 16px', borderBottom: i<rows.length-1?'1px solid #F1F1F1':'none', alignItems:'center', opacity: r.arch?0.62:1 }}>
-                <span style={{ fontFamily:pFont, fontSize:12, fontWeight:500, color:'#1A1A1A', display:'inline-flex', alignItems:'center', gap:5 }}>{r.id}{r.cm && <span style={{ color:'#8A8A8A', fontSize:11 }}>💬</span>}</span>
-                <span style={{ fontFamily:pFont, fontSize:11.5, color:'#8A8A8A', whiteSpace:'nowrap' }}>{r.dt}</span>
-                <span style={{ fontFamily:pFont, fontSize:12, fontWeight:500, color:'#1A1A1A', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{r.co}</span>
-                <span style={{ display:'inline-flex', alignItems:'center', gap:7, minWidth:0 }}>
-                  <span style={{ width:20, height:20, borderRadius:999, background:'#E0E7F5', color:'#3F5CA8', flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center', fontFamily:pFont, fontSize:8.5, fontWeight:700 }}>{initials(r.cu)}</span>
-                  <span style={{ fontFamily:pFont, fontSize:12, fontWeight:500, color:'#1A1A1A', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{r.cu}</span>
-                </span>
-                <span style={{ fontFamily:pFont, fontSize:12, color:'#303030', textAlign:'right' }}>{r.it}</span>
-                <span style={{ fontFamily:pFont, fontSize:12, fontWeight:600, color:'#1A1A1A', textAlign:'right' }}>{r.tot}</span>
-                <span style={{ fontFamily:pFont, fontSize:11.5, color:'#8A8A8A', whiteSpace:'nowrap' }}>{r.exp}</span>
-                <span style={{ justifySelf:'end' }}><StatusBadge st={r.st}/></span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
@@ -1911,7 +1799,6 @@ function BPB2B() {
   const caps = [
     { t: 'Company accounts & roles', d: 'Multi-buyer companies, permissions, and spend limits per seat.' },
     { t: 'Catalog & price lists', d: 'Customer-specific catalogs, contract pricing, and volume breaks.' },
-    { t: 'Quotes & approvals', d: 'Request, negotiate, and convert quotes to orders inside Shopify.' },
     { t: 'Payment terms', d: 'NET terms, PO numbers, and buyer-managed ship-to addresses at checkout.' },
     { t: 'Quick order & reorder', d: 'One-click reorders, saved lists, and fast repeat ordering.' },
     { t: 'Sales rep tools', d: 'Order on behalf of, account dashboards, and assisted selling.' }
@@ -1964,26 +1851,8 @@ function BPB2B() {
           ))}
         </div>
       </div>
-      {/* Uncap Quotes app — Quotes tab */}
-      <div style={{ marginTop:'clamp(44px, 5.5vw, 80px)' }}>
-        <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:'clamp(16px, 1.8vw, 22px)' }}>
-          <span aria-hidden="true" style={{ width:16, height:2, background:'var(--uc-signal)' }}/>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:11, fontWeight:700, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--fg-3)' }}>Uncap Quotes · Shopify admin</span>
-        </div>
-        <BPHeadline>
-          Quote management,{' '}
-          <BPSerif>start to signed.</BPSerif>
-        </BPHeadline>
-        <p style={{ marginTop:'clamp(16px, 2vw, 24px)', maxWidth:680, fontFamily:'var(--font-serif)', fontSize:'clamp(15px, 1.3vw, 18px)', lineHeight:1.5, color:'var(--fg-2)', textWrap:'pretty' }}>
-          Capture requests, build and send quotes, run approvals, negotiate line by line with threaded comments, collect payment against invoices, and collaborate with your team and buyers — every quote, end to end, inside Shopify.
-        </p>
-        <div style={{ marginTop:'clamp(24px, 3vw, 40px)' }}>
-          <GfxQuotes/>
-        </div>
-      </div>
-
       <div style={{ marginTop:20, fontFamily:'var(--font-mono)', fontSize:11, color:'var(--fg-3)', letterSpacing:'0.06em' }}>
-        ↳ Built on Shopify B2B (Advanced) · extended by Uncap products where needed
+        ↳ Built on native Shopify B2B (Advanced)
       </div>
     </BPSection>
   );
@@ -2089,9 +1958,8 @@ function BPAgentic() {
 }
 
 // ── 09 SYSTEM INTEGRATIONS ──────────────────────────────────────────────────
-// ── Packages: build + Uncap Connect setup ──────────────────────────────────
-// The client picks one build package (Investment) and one Uncap Connect setup
-// (Integration). The picks live in one shared store so both sections, the
+// ── Packages: build only (Rollos has no Uncap Connect setup) ──────────────────────────────────
+// The client picks one build package (Investment). The pick lives in one shared store so the
 // payment schedule, the signature modal and the sticky approve bar
 // (window.__bpQuote, read by AdminToolbar.jsx) stay in step; the pick is
 // recorded with the signature.
@@ -2109,26 +1977,12 @@ const BP_BUILD_ROWS = [
   { l: 'Training', v: ['Recorded walkthroughs', 'Live team training', 'Role-based training & playbooks'] },
   { l: 'Launch warranty', v: ['30 days', '60 days', '90 days of hypercare'] }
 ];
-const BP_CONNECTS = [
-  { id: 'standard', name: 'Standard Connect', tagline: 'Your store and ERP, in sync.', price: 4950, plan: 390 },
-  { id: 'unified', name: 'Unified Connect', tagline: 'B2C and B2B on one sync.', price: 9950, plan: 790, rec: true },
-  { id: 'integrated', name: 'Integrated Connect', tagline: 'Your workflows, automated.', price: 14950, plan: 990 }
-];
-const BP_CONNECT_SYNC = ['Inventory', 'Orders', 'Fulfillments', 'Customers', 'Products'];
-const BP_CONNECT_B2B = ['Companies', 'Locations', 'Catalogs'];
-const BP_CONNECT_ROWS = [
-  { l: 'Core Connections', v: [BP_CONNECT_SYNC, BP_CONNECT_SYNC, [...BP_CONNECT_SYNC, 'Metafields']] },
-  { l: 'B2B Connections', v: ['Not included', BP_CONNECT_B2B, BP_CONNECT_B2B] },
-  { l: 'Custom Connections', v: ['Not included', 'Not included', ['Customer Registrations', 'Pre-Orders', 'Metafields Workflows']] },
-  { l: 'Uncap Connect App', icon: '/BlueprintTemplate/assets/uncap-connect.svg', badge: 'Shopify App Marketplace', v: BP_CONNECTS.map((p) => '$' + p.plan + '/month') }
-];
 const bpUsd = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const bpK = (n) => '$' + (n / 1000).toLocaleString('en-US') + 'k';
-const bpPick = { build: BP_BUILDS.find((p) => p.rec).id, connect: BP_CONNECTS.find((p) => p.rec).id };
+const bpPick = { build: BP_BUILDS.find((p) => p.rec).id };
 function bpQuote() {
   const build = BP_BUILDS.find((p) => p.id === bpPick.build);
-  const connect = BP_CONNECTS.find((p) => p.id === bpPick.connect);
-  return { build, connect, total: build.price + connect.price, summary: build.name + ' Build + ' + connect.name };
+  return { build, total: build.price, summary: build.name + ' Build' };
 }
 function bpPublishQuote() {
   const q = bpQuote();
@@ -2203,19 +2057,29 @@ function BPPickCard({ p, i, on, pick, rows, dark, priceLabel, price }) {
 }
 
 function BPIntegrations() {
-  const q = useBpPick();
   const pFont = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-  const maps = [
-    { l:'Order',       d:'→', r:'Sales Order' },
-    { l:'Customer',    d:'→', r:'Account' },
-    { l:'Line items',  d:'→', r:'SO Lines' },
-    { l:'Inventory',   d:'←', r:'Stock on hand' },
-    { l:'Fulfillment', d:'←', r:'Item Fulfillment' }
+  const widget = [
+    { label:'Widget searches', value:'12,480', sub:'Year/Make/Model lookups on your storefront', tint:{ bg:'#e9f0fb', fg:'#3568ad' }, glyph:'⌕' },
+    { label:'Successful matches', value:'10,730', sub:'Searches that returned products', tint:{ bg:'#e3efe7', fg:'#2d6a4a' }, glyph:'✓' },
+    { label:'Match rate', value:'86%', sub:'Matches ÷ searches', tint:{ bg:'#e3efe7', fg:'#2d6a4a' }, glyph:'▮' }
   ];
-  const activity = [
-    ['Order #SO-48217 pushed to ' + bpSite().erp, '2 min ago'],
-    ['Inventory delta · 1,284 items reconciled', '9 min ago'],
-    ['Customer ACME Supply created in ' + bpSite().erp, '14 min ago']
+  const catalog = [
+    { label:'Fitments', value:'18,540', sub:'Year/Make/Model records', tint:{ bg:'#e9f0fb', fg:'#3568ad' }, glyph:'≣' },
+    { label:'Products mapped', value:'6,120', sub:'Products with ≥ 1 fitment', tint:{ bg:'#e3efe7', fg:'#2d6a4a' }, glyph:'⬦' },
+    { label:'Product links', value:'41,300', sub:'Product ↔ fitment mappings', tint:{ bg:'#f7f0d2', fg:'#8a6d18' }, glyph:'∞' },
+    { label:'Attributes', value:'3', sub:'Year, Make, Model', tint:{ bg:'#fbeadd', fg:'#b15f29' }, glyph:'Aa' }
+  ];
+  const steps = [
+    'Configure your attributes: Year, Make, and Model are on by default.',
+    'Create fitments and assign products to each.',
+    'Map products to vehicles so the storefront widget can match them.',
+    'Add the Fitment Selector block to your storefront from the theme editor.'
+  ];
+  const jobs = [
+    ['ALL-TERRAIN TIRE 275/65R18 · FORD F-150', 'Tags synced · 4h ago'],
+    ['20X9 BLACK ALLOY WHEEL 6X139.7 · CHEVY SILVERADO', 'Tags synced · 4h ago'],
+    ['ALL-SEASON TIRE 235/65R17 · TOYOTA RAV4', 'Tags synced · 1d ago'],
+    ['18X8 GUNMETAL WHEEL 5X114.3 · HONDA ACCORD', 'Tags synced · 1d ago']
   ];
   const Card = ({ children, pad=true }) => (
     <div style={{ background:'#FFFFFF', border:'1px solid #E3E3E3', borderRadius:12, boxShadow:'0 1px 0 rgba(0,0,0,0.05)', padding: pad ? '14px 16px' : 0 }}>{children}</div>
@@ -2224,15 +2088,27 @@ function BPIntegrations() {
     const t = tone==='success' ? { bg:'#CDFEE1', fg:'#014B40' } : tone==='attention' ? { bg:'#FFF1E3', fg:'#5E3B00' } : { bg:'#EBF5FA', fg:'#00527C' };
     return <span style={{ display:'inline-flex', alignItems:'center', gap:5, fontFamily:pFont, fontSize:11, fontWeight:600, color:t.fg, background:t.bg, borderRadius:8, padding:'2px 8px', whiteSpace:'nowrap' }}>{children}</span>;
   };
+  const Stat = ({ st }) => (
+    <Card>
+      <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:12 }}>
+        <span style={{ width:30, height:30, borderRadius:8, background:st.tint.bg, color:st.tint.fg, display:'flex', alignItems:'center', justifyContent:'center', fontFamily:pFont, fontSize:14, fontWeight:700 }}>{st.glyph}</span>
+        <span style={{ fontFamily:pFont, fontSize:12.5, fontWeight:600, color:'#1A1A1A' }}>{st.label}</span>
+      </div>
+      <div style={{ fontFamily:pFont, fontSize:'clamp(20px,2vw,26px)', fontWeight:700, letterSpacing:'-0.02em', color:'#1A1A1A', lineHeight:1.05 }}>{st.value}</div>
+      <div style={{ fontFamily:pFont, fontSize:11.5, color:'#6d7175', marginTop:5 }}>{st.sub}</div>
+    </Card>
+  );
+  const Pill = ({ children }) => <span style={{ fontFamily:pFont, fontSize:11, fontWeight:600, color:'#1d6b46', background:'#d9f0e0', padding:'2px 9px', borderRadius:999, whiteSpace:'nowrap' }}>{children}</span>;
   return (
-    <BPSection id="integrations" n="11" label="Integrated" tail="HOW IT CONNECTS">
+    <BPSection id="integrations" n="11" label="Fitments" tail="YEAR / MAKE / MODEL">
       <BPHeadline>
-        One operation,{' '}
-        <BPSerif>not five silos.</BPSerif>
+        Every tire and wheel,{' '}
+        <BPSerif>matched to the vehicle.</BPSerif>
       </BPHeadline>
       <p style={{ marginTop:'clamp(18px, 2.2vw, 26px)', maxWidth:640, fontFamily:'var(--font-serif)', fontSize:'clamp(15px, 1.3vw, 18px)', lineHeight:1.5, color:'var(--fg-2)' }}>
-        Uncap Connect runs as a Shopify-embedded app, a real-time, bidirectional {bpSite().erp} integration
-        with field-level mapping and a live sync log, managed right inside admin.
+        Uncap Garage runs as a Shopify-embedded app powering Year/Make/Model product fitments
+        across the whole website: the storefront selector, filtered collections, and per-product
+        compatibility all draw from one fitment catalog, with tags synced to every mapped product.
       </p>
 
       {/* Shopify-embedded app (Polaris) */}
@@ -2241,7 +2117,7 @@ function BPIntegrations() {
         <div style={{ display:'flex', alignItems:'center', gap:12, padding:'9px 14px', background:'#1A1A1A' }}>
           <span style={{ display:'inline-flex', alignItems:'center', gap:7 }}>
             <span style={{ width:20, height:20, borderRadius:5, background:'#95BF47', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:pFont, fontSize:12, fontWeight:800, color:'#1A1A1A' }}>S</span>
-            <span style={{ fontFamily:pFont, fontSize:11.5, fontWeight:600, color:'#E3E3E3' }}>{brandHandle()}-supply</span>
+            <span style={{ fontFamily:pFont, fontSize:11.5, fontWeight:600, color:'#E3E3E3' }}>{brandHandle()}</span>
           </span>
           <span style={{ flex:1, maxWidth:360, margin:'0 auto', display:'flex', alignItems:'center', gap:7, background:'#303030', borderRadius:8, padding:'6px 11px' }}>
             <span style={{ color:'#8A8A8A', fontSize:11 }}>⌕</span>
@@ -2253,7 +2129,7 @@ function BPIntegrations() {
         {/* admin nav + Polaris page */}
         <div style={{ display:'flex', background:'#F1F1F1' }}>
           {/* Shopify standard left navigation */}
-          <ShopAdminNav activeApp="connect"/>
+          <ShopAdminNav activeApp="garage"/>
 
           {/* Polaris page */}
           <div style={{ flex:1, minWidth:0, padding:'clamp(16px,2vw,24px)', display:'flex', flexDirection:'column', gap:14 }}>
@@ -2262,97 +2138,62 @@ function BPIntegrations() {
             <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
               <span style={{ fontFamily:pFont, fontSize:11.5, color:'#005BD3', fontWeight:600 }}>‹ Apps</span>
               <span style={{ display:'inline-flex', alignItems:'center', gap:10 }}>
-                <span style={{ fontFamily:pFont, fontSize:'clamp(18px,1.8vw,22px)', fontWeight:700, color:'#1A1A1A', letterSpacing:'-0.01em' }}>Uncap Connect</span>
-                <Badge tone="success"><span style={{ width:6, height:6, borderRadius:999, background:'#29845A' }}/>Connected</Badge>
+                <span style={{ fontFamily:pFont, fontSize:'clamp(18px,1.8vw,22px)', fontWeight:700, color:'#1A1A1A', letterSpacing:'-0.01em' }}>Uncap Garage</span>
+                <Badge tone="success"><span style={{ width:6, height:6, borderRadius:999, background:'#29845A' }}/>Live on storefront</Badge>
               </span>
-              <span style={{ fontFamily:pFont, fontSize:12.5, color:'#616161' }}>{bpSite().erp} integration</span>
+              <span style={{ fontFamily:pFont, fontSize:12.5, color:'#616161' }}>Year/Make/Model fitments</span>
             </div>
             <div style={{ display:'flex', gap:8 }}>
-              <span style={{ fontFamily:pFont, fontSize:12, fontWeight:600, color:'#303030', background:'#FFFFFF', border:'1px solid #E3E3E3', borderRadius:8, padding:'7px 13px', boxShadow:'0 1px 0 rgba(0,0,0,0.05)' }}>View logs</span>
-              <span style={{ fontFamily:pFont, fontSize:12, fontWeight:600, color:'#FFFFFF', background:'#303030', borderRadius:8, padding:'7px 13px' }}>Sync now</span>
+              <span style={{ fontFamily:pFont, fontSize:12, fontWeight:600, color:'#303030', background:'#FFFFFF', border:'1px solid #E3E3E3', borderRadius:8, padding:'7px 13px', boxShadow:'0 1px 0 rgba(0,0,0,0.05)' }}>Import fitments</span>
+              <span style={{ fontFamily:pFont, fontSize:12, fontWeight:600, color:'#FFFFFF', background:'#303030', borderRadius:8, padding:'7px 13px' }}>Resync tags</span>
             </div>
           </div>
 
-          {/* connection card */}
-          <Card>
-            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, flexWrap:'wrap' }}>
-              <div style={{ display:'flex', alignItems:'center', gap:11 }}>
-                <span style={{ width:34, height:34, borderRadius:8, background:'#101A2B', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:pFont, fontSize:13, fontWeight:800, color:'#9FB4FF' }}>SL</span>
-                <div style={{ display:'flex', flexDirection:'column', gap:2 }}>
-                  <span style={{ fontFamily:pFont, fontSize:13.5, fontWeight:700, color:'#1A1A1A' }}>{bpSite().erp}</span>
-                  <span style={{ fontFamily:pFont, fontSize:11.5, color:'#616161' }}>Account 4827-PROD · Last sync 2 min ago</span>
+          {/* widget metrics */}
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(3, minmax(0,1fr))', gap:12 }}>
+            {widget.map((st, i) => <Stat key={i} st={st}/>)}
+          </div>
+
+          {/* catalog */}
+          <div style={{ fontFamily:pFont, fontSize:13.5, fontWeight:700, color:'#1A1A1A', marginTop:2 }}>Catalog</div>
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(4, minmax(0,1fr))', gap:12 }}>
+            {catalog.map((st, i) => <Stat key={i} st={st}/>)}
+          </div>
+
+          {/* getting started + recent sync jobs */}
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(2, minmax(0,1fr))', gap:12, alignItems:'start' }}>
+            <Card pad={false}>
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10, padding:'13px 16px', borderBottom:'1px solid #E3E3E3' }}>
+                <span style={{ fontFamily:pFont, fontSize:13.5, fontWeight:700, color:'#1A1A1A' }}>Getting started</span>
+                <Pill>4 of 4 · All set</Pill>
+              </div>
+              {steps.map((t, i) => (
+                <div key={i} style={{ display:'flex', gap:10, alignItems:'flex-start', padding:'11px 16px', borderBottom: i<steps.length-1?'1px solid #F1F1F1':'none' }}>
+                  <span style={{ color:'#2d6a4a', fontFamily:pFont, fontSize:13, flexShrink:0 }}>✓</span>
+                  <span style={{ fontFamily:pFont, fontSize:12.5, color:'#303030', lineHeight:1.5 }}>{t}</span>
                 </div>
-              </div>
-              <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap' }}>
-                <Badge tone="info">Real-time</Badge>
-                <Badge tone="info">Bidirectional</Badge>
-                <span style={{ display:'inline-flex', border:'1px solid #E3E3E3', borderRadius:8, overflow:'hidden' }}>
-                  {['Real-time','Scheduled'].map((m,i)=>(<span key={m} style={{ fontFamily:pFont, fontSize:11, fontWeight:600, padding:'6px 11px', background:i===0?'#303030':'#FFFFFF', color:i===0?'#FFFFFF':'#616161' }}>{m}</span>))}
-                </span>
-              </div>
-            </div>
-          </Card>
-
-          {/* field mapping card */}
-          <Card pad={false}>
-            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10, padding:'13px 16px', borderBottom:'1px solid #E3E3E3' }}>
-              <span style={{ fontFamily:pFont, fontSize:13.5, fontWeight:700, color:'#1A1A1A' }}>Field mapping · Order ⇄ Sales Order</span>
-              <span style={{ fontFamily:pFont, fontSize:12, fontWeight:600, color:'#005BD3' }}>Edit</span>
-            </div>
-            {/* table header */}
-            <div style={{ display:'grid', gridTemplateColumns:'minmax(0,1.3fr) clamp(48px,6vw,72px) minmax(0,1.3fr) minmax(0,90px)', gap:'clamp(8px,1.2vw,16px)', padding:'8px 16px', background:'#FAFAFA', borderBottom:'1px solid #E3E3E3' }}>
-              {['Shopify','',bpSite().erp,'Status'].map((h,i)=>(<span key={i} style={{ fontFamily:pFont, fontSize:10.5, fontWeight:600, color:'#616161', textAlign:i===3?'right':'left' }}>{h}</span>))}
-            </div>
-            {maps.map((m,i)=>(
-              <div key={i} style={{ display:'grid', gridTemplateColumns:'minmax(0,1.3fr) clamp(48px,6vw,72px) minmax(0,1.3fr) minmax(0,90px)', gap:'clamp(8px,1.2vw,16px)', padding:'10px 16px', borderBottom: i<maps.length-1?'1px solid #F1F1F1':'none', alignItems:'center' }}>
-                <span style={{ fontFamily:pFont, fontSize:12.5, fontWeight:600, color:'#1A1A1A', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{m.l}</span>
-                <span style={{ fontFamily:pFont, fontSize:13, fontWeight:700, color: m.d==='←' ? '#B98900' : '#616161', textAlign:'center' }}>{m.d}</span>
-                <span style={{ fontFamily:pFont, fontSize:12.5, color:'#303030', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{m.r}</span>
-                <span style={{ justifySelf:'end' }}><Badge tone="success">Synced</Badge></span>
-              </div>
-            ))}
-          </Card>
-
-          {/* activity card */}
-          <Card pad={false}>
-            <div style={{ padding:'13px 16px', borderBottom:'1px solid #E3E3E3', fontFamily:pFont, fontSize:13.5, fontWeight:700, color:'#1A1A1A' }}>Recent activity</div>
-            {activity.map((a,i)=>(
-              <div key={i} style={{ display:'flex', alignItems:'center', gap:11, padding:'10px 16px', borderBottom: i<activity.length-1?'1px solid #F1F1F1':'none' }}>
-                <span style={{ width:7, height:7, borderRadius:999, background:'#29845A', flexShrink:0 }}/>
-                <span style={{ fontFamily:pFont, fontSize:12.5, color:'#303030', flex:1, minWidth:0, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{a[0]}</span>
-                <span style={{ fontFamily:pFont, fontSize:11.5, color:'#8A8A8A', whiteSpace:'nowrap' }}>{a[1]}</span>
-              </div>
-            ))}
-          </Card>
+              ))}
+            </Card>
+            <Card pad={false}>
+              <div style={{ padding:'13px 16px', borderBottom:'1px solid #E3E3E3', fontFamily:pFont, fontSize:13.5, fontWeight:700, color:'#1A1A1A' }}>Recent sync jobs</div>
+              {jobs.map((j, i) => (
+                <div key={i} style={{ display:'flex', alignItems:'center', gap:11, padding:'11px 16px', borderBottom: i<jobs.length-1?'1px solid #F1F1F1':'none' }}>
+                  <span style={{ width:7, height:7, borderRadius:999, background:'#29845A', flexShrink:0 }}/>
+                  <div style={{ flex:1, minWidth:0 }}>
+                    <div style={{ fontFamily:pFont, fontSize:12.5, fontWeight:600, color:'#1A1A1A', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{j[0]}</div>
+                    <div style={{ fontFamily:pFont, fontSize:11, color:'#6d7175', marginTop:1 }}>{j[1]}</div>
+                  </div>
+                  <Pill>completed</Pill>
+                </div>
+              ))}
+            </Card>
+          </div>
           </div>
         </div>
       </div>
 
       <div style={{ marginTop:20, fontFamily:'var(--font-mono)', fontSize:11, color:'var(--fg-3)', letterSpacing:'0.06em' }}>
-        ↳ Native Shopify-embedded app · field maps owned and versioned · no manual re-keying
-      </div>
-
-      {/* Uncap Connect setup: the client picks one */}
-      <div style={{ marginTop: 'clamp(44px, 5.4vw, 72px)' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 'clamp(16px, 4vw, 56px)', alignItems: 'end' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-              <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Uncap Connect setup</span>
-            </div>
-            <h3 style={{ margin: 0, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(30px, 3.6vw, 52px)', letterSpacing: '-0.04em', lineHeight: 0.95, color: 'var(--fg-1)' }}>
-              Pick your <BPSerif>connection.</BPSerif>
-            </h3>
-          </div>
-          <p style={{ margin: 0, maxWidth: 520, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)', lineHeight: 1.5, color: 'var(--fg-2)', textWrap: 'pretty' }}>
-            A one-time setup of Uncap Connect between Shopify and {bpErpName()}. Every package
-            runs the core connections; they differ on B2B connections and custom connections. Your pick carries into
-            the investment.
-          </p>
-        </div>
-        <div style={{ marginTop: 'clamp(18px, 2.4vw, 28px)' }}>
-          <BPCompareTable plans={BP_CONNECTS.map((p) => ({ ...p, name: p.name.replace(' Connect', ''), sub: p.tagline, price: bpUsd(p.price) }))} rows={BP_CONNECT_ROWS} sel={q.connect.id} pick={(id) => bpSetPick('connect', id)} priceLabel="One-time setup" minWidth={640}/>
-        </div>
+        ↳ Native Shopify-embedded app · one fitment catalog drives selector, collections, and PDP compatibility · tags synced automatically
       </div>
     </BPSection>
   );
@@ -2541,7 +2382,7 @@ function BPRiskAssessment() {
       m: 'Dry-run into staging, reconcile counts, and spot-check edge cases before cutover.' },
     { t: 'ERP integration complexity', sev: 'Medium',
       d: 'Bidirectional ERP sync is the hardest dependency, and mismatches can block orders.',
-      m: 'Field-level mapping validated early via Uncap Connect, with a live sync log.' },
+      m: 'Field-level mapping validated early, with sync checks before cutover.' },
     { t: 'Scope creep mid-build', sev: 'Low',
       d: 'New requests surface once the build is underway and pull at budget and timeline.',
       m: 'Fixed scope up front, with a pre-approved buffer allowance for out-of-scope asks.' }
@@ -2698,13 +2539,13 @@ function BPInvestment() {
     'Workflow automation across your systems',
     'Go live with a clean handoff'
   ];
-  // Amount literals are the recommended pair's split (Advanced + Unified
+  // Amount literals are the recommended pair's split (Advanced build
   // Connect); the admin pipeline sums them for the project value. The cards
   // show the split of whatever the client picked.
   const schedule = [
-    { n: '01', amount: '$40,975', due: 'Due at signup' },
-    { n: '02', amount: '$20,488', due: 'Due at design approval' },
-    { n: '03', amount: '$20,487', due: 'Due at project completion' }
+    { n: '01', amount: '$36,000', due: 'Due at signup' },
+    { n: '02', amount: '$18,000', due: 'Due at design approval' },
+    { n: '03', amount: '$18,000', due: 'Due at project completion' }
   ];
   const q = useBpPick();
   const first = Math.round(q.total / 2), second = Math.round(q.total / 4);
@@ -2744,51 +2585,12 @@ function BPInvestment() {
         </ul>
       </div>
 
-      {/* Uncap Connect setup: the pick from the Integration section, switchable here */}
-      <div style={{
-        marginTop: 16, padding: 'clamp(22px, 2.6vw, 32px)',
-        border: '1px solid #1F1F1F', borderRadius: 12, background: '#0F0F0F',
-        display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, auto)',
-        gap: 'clamp(20px, 4vw, 48px)', alignItems: 'center'
-      }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-            <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>Uncap Connect setup</span>
-          </div>
-          <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(20px, 2vw, 28px)', letterSpacing: '-0.03em', lineHeight: 1.05, color: 'var(--uc-paper)' }}>{bpSite().erp === 'ERP' ? 'Your ERP' : bpSite().erp}, wired into the storefront.</div>
-          <p style={{ margin: '10px 0 0', maxWidth: 560, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14px, 1.2vw, 16px)', lineHeight: 1.5, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>
-            Bidirectional sync via Uncap Connect: orders, customers, inventory, and fulfillment
-            flowing between Shopify and your ERP in real time, with no manual re-keying.
-          </p>
-          <div role="group" aria-label="Uncap Connect setup" style={{ marginTop: 16, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {BP_CONNECTS.map((p) => {
-              const on = q.connect.id === p.id;
-              return (
-                <button key={p.id} type="button" aria-pressed={on} onClick={() => bpSetPick('connect', p.id)} style={{
-                  all: 'unset', boxSizing: 'border-box', cursor: 'pointer', minHeight: 40, padding: '0 14px',
-                  display: 'inline-flex', alignItems: 'center', borderRadius: 999,
-                  border: '1px solid ' + (on ? 'var(--uc-signal)' : '#2B2B2B'), background: on ? 'var(--uc-signal)' : 'transparent',
-                  fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase',
-                  color: on ? 'var(--uc-black)' : 'var(--uc-stone-300)'
-                }}>{p.name}</button>
-              );
-            })}
-          </div>
-        </div>
-        <div style={{ textAlign: 'right' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>One-time setup</div>
-          <div style={{ marginTop: 6, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(34px, 3.6vw, 52px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-signal)', whiteSpace: 'nowrap' }}>{bpUsd(q.connect.price)}</div>
-          <div style={{ marginTop: 8, fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>{q.connect.name} · ${q.connect.plan}/mo app</div>
-        </div>
-      </div>
-
       {/* Payment schedule */}
       <div style={{ marginTop: 'clamp(28px, 3.2vw, 44px)' }}>
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 'clamp(16px, 1.8vw, 22px)' }}>
           <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>Payment schedule</span>
-          <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.06em', color: 'var(--uc-stone-300)', textAlign: 'right' }}>{q.build.name} {bpK(q.build.price)} + {q.connect.name} {bpUsd(q.connect.price)} = {bpUsd(q.total)}</span>
+          <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.06em', color: 'var(--uc-stone-300)', textAlign: 'right' }}>{q.build.name} build = {bpUsd(q.total)}</span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
           {schedule.map((s, i) => (
@@ -2837,7 +2639,7 @@ function BPInvestment() {
 
 // ── 11 GROWTH ───────────────────────────────────────────────────────────────
 // Compare-and-pick table: plans across the top, rows of what each includes,
-// the price, and a Choose row. Used by Growth retainers and Uncap Connect.
+// the price, and a Choose row. Used by Growth retainers.
 function BPCompareTable({ plans, rows, sel, pick, priceLabel, suffix, minWidth = 780 }) {
   const check = (
     <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -3463,7 +3265,7 @@ function BPNav() {
     { id: 'techstack',   n: '08', l: 'Architecture' },
     { id: 'b2b',         n: '09', l: 'Unified' },
     { id: 'agentic',     n: '10', l: 'Agentic' },
-    { id: 'integrations',n: '11', l: 'Integrated' },
+    { id: 'integrations',n: '11', l: 'Fitments' },
     { id: 'migration',   n: '12', l: 'Migration' },
     { id: 'delivery',    n: '13', l: 'Delivery' },
     { id: 'risks',       n: '14', l: 'Risks' },
