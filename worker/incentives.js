@@ -131,6 +131,11 @@ export async function tremendousSetup(env) {
   const [c, f] = await Promise.all([get('/campaigns'), get('/funding_sources')]);
   return {
     campaigns: (c.campaigns || []).map((x) => ({ id: x.id, name: x.name })),
-    fundingSources: (f.funding_sources || []).map((x) => ({ id: x.id, method: x.method })),
+    // meta carries what the dashboard shows (card network, last 4, name),
+    // so each id can be matched to the card it belongs to.
+    fundingSources: (f.funding_sources || []).map((x) => {
+      const m = x.meta || {};
+      return { id: x.id, method: x.method, label: [m.network || m.card_type || m.bank_name, m.last4 && '••' + m.last4, m.accountholder_name || m.account_holder_name, m.expired && 'expired'].filter(Boolean).join(' · ') };
+    }),
   };
 }

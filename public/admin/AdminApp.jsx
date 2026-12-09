@@ -1121,7 +1121,7 @@
             {setup ? (
               <div style={{ marginTop: 10, fontFamily: T.mono, fontSize: 12, color: T.fg2, lineHeight: 1.7, overflowWrap: 'anywhere' }}>
                 {setup.campaigns.map((c) => <div key={c.id}>Campaign · {c.name} · {c.id}</div>)}
-                {setup.fundingSources.map((f) => <div key={f.id}>Payment method · {f.method} · {f.id}</div>)}
+                {setup.fundingSources.map((f) => <div key={f.id}>Payment method · {f.method}{f.label ? ' · ' + f.label : ''} · {f.id}</div>)}
               </div>
             ) : null}
           </div>
