@@ -285,8 +285,8 @@ function BPIntro() {
               fontSize: 'clamp(20px, 2.2vw, 32px)', lineHeight: 1.25,
               letterSpacing: '-0.015em', color: 'var(--uc-paper)', textWrap: 'pretty'
             }}>
-              A plan to replatform {brandName()}&rsquo;s commerce operations to Shopify, consolidate
-              the tech stack, and build an exceptional experience for growth.
+              A plan to integrate {brandName()}&rsquo;s NetSuite with Shopify and set up the Shopify
+              cart, checkout and payments for a full transactional website.
             </div>
           </div>
 
