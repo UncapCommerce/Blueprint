@@ -1013,17 +1013,14 @@ function BPInvestmentCard({ p }) {
 
 function BPInvestment() {
   const work = [
-    'Tech stack architecture, scoped up front',
-    'Shopify theme-based design, configured and branded for ' + brandName(),
-    'Front and back-end Shopify development',
-    'Essential integrations: payments, shipping, core tools',
-    'Data migration: products, customers, orders, content',
-    'Shopify-side ERP integration guidance',
-    'Full B2B enablement: companies, catalogs, checkout',
-    'Enriched customer account experience',
-    'Workflow automation across your systems',
-    'SEO and GEO, so you launch findable',
-    'Go live, a clean handoff, and a 30-day warranty'
+    'Shopping cart setup',
+    'Price display and cart rules',
+    'Checkout setup',
+    'Shipping estimate setup',
+    'Payment solutions',
+    'Customer account portal',
+    'Testing and a clean handoff',
+    '30-day warranty'
   ];
   const schedule = [
     { n: '01', amount: '$57,000', due: 'Due at signup' },
@@ -1044,18 +1041,18 @@ function BPInvestment() {
         {/* LEFT — identity + price */}
         <div style={{ padding: 'clamp(28px, 3.4vw, 52px)', display: 'flex', flexDirection: 'column', gap: 'clamp(18px, 2vw, 26px)' }}>
           <div>
-            <h3 style={{ margin: 0, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(40px, 5vw, 76px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-paper)' }}>Shopify <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, fontSize: '0.62em', letterSpacing: '-0.02em' }}>Replatforming</span></h3>
-            <div style={{ marginTop: 'clamp(14px, 1.6vw, 20px)', fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 'clamp(17px, 1.6vw, 24px)', lineHeight: 1.25, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>Your store and your integrated systems, working as one.</div>
+            <h3 style={{ margin: 0, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(40px, 5vw, 76px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-paper)' }}>Shopify<br/><span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, fontSize: '0.62em', letterSpacing: '-0.02em' }}>Cart Setup</span></h3>
+            <div style={{ marginTop: 'clamp(14px, 1.6vw, 20px)', fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 'clamp(17px, 1.6vw, 24px)', lineHeight: 1.25, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>Your cart, checkout and payments, ready to take orders.</div>
           </div>
           <p style={{ margin: 0, maxWidth: 460, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14.5px, 1.2vw, 17px)', lineHeight: 1.55, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>
-            A modern unified B2C/B2B storefront on Shopify Plus with a tech stack and customer
-            experience: everything {brandName()} needs to launch and scale.
+            Shopify cart, checkout, shipping and payments set up for a full transactional
+            website, plus a customer account portal so {brandName()} buyers can order on their own.
           </p>
 
           {/* price — standout box */}
           <div style={{ padding: 'clamp(18px, 2vw, 26px) clamp(20px, 2.2vw, 28px)', background: 'var(--uc-signal)', borderRadius: 12, boxShadow: '0 22px 60px -26px rgba(232,255,82,0.45)' }}>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--uc-black)' }}>Fixed price</div>
-            <div style={{ marginTop: 4, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(52px, 6vw, 88px)', letterSpacing: '-0.05em', lineHeight: 0.85, color: 'var(--uc-black)' }}>$86k</div>
+            <div style={{ marginTop: 4, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(52px, 6vw, 88px)', letterSpacing: '-0.05em', lineHeight: 0.85, color: 'var(--uc-black)' }}>$18k</div>
           </div>
 
           {/* walk away */}
