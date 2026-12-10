@@ -155,13 +155,16 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   link and signatures carry over. The sign/approve flow (`/api/auth/sign`,
   `window.UncapMSA`) is shared by every tier
 - **Incentives** (`/admin/incentives`, nav "Incentives"): Admin + Management
-  send a referral reward by TEXT only through Tremendous. Pick a blueprint,
+  create a referral reward through Tremendous as a LINK (delivery method
+  LINK, nothing is texted or emailed); the team copies the link from the
+  page and sends it by hand (`/link` fetches it later if the order was still
+  pending approval). Pick a blueprint,
   an incentive type (`INCENTIVE_TYPES`: AE Deal Signed $1,000, SE Deal Signed
   $250, AE Lead Referred $50, SE Lead Referred $50; the server only allows the
   signed types on a signed blueprint) and a receiver from the Attio "Shopify" people list
   (`shopify_teams`, cached 10 min at `incentives:receivers`). Attio +
   Tremendous calls live in `worker/incentives.js`; routes
-  `/api/admin/incentives{,/receivers,/setup,/send}` in `worker/index.js`.
+  `/api/admin/incentives{,/receivers,/setup,/send,/link,/remove}` in `worker/index.js`.
   KV: `incentive:<newest-first ts>:<id>` per send, `incsent:<bp>:<type>:<receiver>`
   blocks paying the same reward twice (released only when Tremendous refuses).
   Config in the Cloudflare dashboard: `TREMENDOUS_API_KEY` (secret),

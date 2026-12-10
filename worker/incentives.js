@@ -1,8 +1,8 @@
 // ── Incentives ──────────────────────────────────────────────────────────────
 // The team sends a referral reward for a blueprint to a contact on the Attio
-// "Shopify" list. Tremendous delivers it by text message only. Routing, auth
-// and KV records live in index.js; this module only talks to Attio and
-// Tremendous.
+// "Shopify" list. Tremendous returns a reward link the team sends by hand (no
+// text or email goes out). Routing, auth and KV records live in index.js;
+// this module only talks to Attio and Tremendous.
 //
 // Config (Cloudflare dashboard, never wrangler.toml):
 //   TREMENDOUS_API_KEY        secret, required
@@ -94,8 +94,9 @@ export async function loadReceivers(env, fresh) {
   return receivers;
 }
 
-// One Tremendous order, one reward, delivered by text only. external_id is
-// our incentive id, so a retried request can't pay twice.
+// One Tremendous order, one reward, delivered as a link we hand out
+// ourselves. external_id is our incentive id, so a retried request can't pay
+// twice.
 export async function sendTremendousReward(env, { id, amount, receiver }) {
   const resp = await fetch(`${tremendousBase(env)}/orders`, {
     method: 'POST',
@@ -106,8 +107,8 @@ export async function sendTremendousReward(env, { id, amount, receiver }) {
       reward: {
         campaign_id: env.TREMENDOUS_CAMPAIGN_ID,
         value: { denomination: amount, currency_code: 'USD' },
-        recipient: { name: receiver.name, phone: receiver.phone },
-        delivery: { method: 'PHONE' },
+        recipient: { name: receiver.name, ...(receiver.email ? { email: receiver.email } : {}) },
+        delivery: { method: 'LINK' },
       },
     }),
   });
@@ -122,7 +123,20 @@ export async function sendTremendousReward(env, { id, amount, receiver }) {
   }
   const order = data.order || {};
   const reward = first(order.rewards) || {};
-  return { orderId: order.id || '', rewardId: reward.id || '', status: order.status || '' };
+  const link = (reward.delivery && reward.delivery.link) || (reward.id ? await tremendousRewardLink(env, reward.id).catch(() => '') : '');
+  return { orderId: order.id || '', rewardId: reward.id || '', status: order.status || '', link };
+}
+
+// The redeem link for a LINK reward. Empty until the order is approved when
+// the account needs approvals; the page can ask again later.
+export async function tremendousRewardLink(env, rewardId) {
+  const resp = await fetch(`${tremendousBase(env)}/rewards/${encodeURIComponent(rewardId)}/generate_link`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.TREMENDOUS_API_KEY}` },
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(`Tremendous: ${(data.errors && data.errors.message) || 'link not ready (' + resp.status + ')'}`);
+  return (data.reward && data.reward.link) || '';
 }
 
 // Setup helper for the Admin: proves the key works and lists the campaign and

@@ -1091,12 +1091,25 @@
 
   // ── Incentives: referral rewards texted through Tremendous ───────────
   // Pick a blueprint, an incentive type (signed types need a signed blueprint;
-  // the server checks) and a contact from the Attio "Shopify" list, then send. Admin + Management send;
+  // the server checks) and a contact from the Attio "Shopify" list. Tremendous
+  // returns a reward link the team copies and sends by hand. Admin + Management send;
   // everyone approved sees the history.
   const incMoney = (n) => '$' + (n || 0).toLocaleString('en-US');
-  const incPhone = (p) => (p ? p.slice(0, 2) + ' ••• ' + p.slice(-4) : 'No mobile');
+  const incPhone = (p) => (p ? p.slice(0, 2) + ' ••• ' + p.slice(-4) : '');
+  const incCopy = (text) => { const ask = () => window.prompt('Copy the reward link:', text); try { navigator.clipboard.writeText(text).catch(ask); } catch (_) { ask(); } };
+
+  // The reward link with a one-tap copy.
+  function IncentiveLink({ link }) {
+    const [copied, setCopied] = useState(false);
+    return (
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <input readOnly value={link} onFocus={(e) => e.target.select()} style={{ ...S.input, flex: '1 1 220px', fontFamily: T.mono, fontSize: 16 }}/>
+        <button type="button" style={S.btnLime} onClick={() => { incCopy(link); setCopied(true); }}>{copied ? 'Copied' : 'Copy link'}</button>
+      </div>
+    );
+  }
   const INC_STATUS = {
-    EXECUTED: ['Sent', '#E3F5E8', '#1E6B3A'], SENT: ['Sent', '#E3F5E8', '#1E6B3A'],
+    EXECUTED: ['Ready', '#E3F5E8', '#1E6B3A'], SENT: ['Ready', '#E3F5E8', '#1E6B3A'],
     PENDING_APPROVAL: ['Pending approval', '#FFF4D6', '#7A5A00'], FAILED: ['Failed', '#FDE7E4', '#B3261E'],
   };
 
@@ -1137,6 +1150,7 @@
     const [who, setWho] = useState(null);
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
+    const [done, setDone] = useState(null);
     const loadPeople = (fresh) => api('/api/admin/incentives/receivers' + (fresh ? '?fresh=1' : '')).then((d) => setPeople(d.receivers)).catch((e) => { setLoadErr(e.message); setPeople([]); });
     useEffect(() => {
       api('/api/admin/blueprints').then((d) => setBps((d.blueprints || []).slice().sort((a, b) => (parseInt(b.num, 10) || 0) - (parseInt(a.num, 10) || 0))))
@@ -1152,11 +1166,21 @@
     const matches = (people || []).filter((p) => !needle || (p.name + ' ' + p.email + ' ' + p.title + ' ' + p.phone).toLowerCase().includes(needle)).slice(0, 60);
     const send = async () => {
       setBusy(true); setErr('');
-      try { await api('/api/admin/incentives/send', { method: 'POST', body: JSON.stringify({ blueprintId: bpId, type, receiverId: who.id }) }); onSent(); }
-      catch (e) { setErr(e.message); setBusy(false); }
+      try { setDone((await api('/api/admin/incentives/send', { method: 'POST', body: JSON.stringify({ blueprintId: bpId, type, receiverId: who.id }) })).incentive); }
+      catch (e) { setErr(e.message); }
+      setBusy(false);
     };
     return (
-      <Modal title="New incentive" sub="Delivered by text through Tremendous" onClose={onClose} width={560}>
+      <Modal title="New incentive" sub="Creates a Tremendous reward link" onClose={done ? onSent : onClose} width={560}>
+        {done ? (
+          <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ fontFamily: T.sans, fontSize: 14, color: T.fg1, lineHeight: 1.5 }}>
+              <b>{incMoney(done.amount)} {done.label}</b> for {done.receiver.name} is ready. Copy the link and send it to them.
+            </div>
+            {done.link ? <IncentiveLink link={done.link}/> : <div style={{ fontFamily: T.sans, fontSize: 13, color: T.fg2 }}>Tremendous hasn&rsquo;t issued the link yet (the order may need approval there). Use Get link on its row once it&rsquo;s approved.</div>}
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}><button type="button" style={S.btnGhost} onClick={onSent}>Done</button></div>
+          </div>
+        ) : (
         <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 18 }}>
           {loadErr ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{loadErr}</div> : null}
           <div>
@@ -1189,7 +1213,7 @@
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', border: `1px solid ${T.line}`, borderRadius: 6, background: T.cream }}>
                 <div style={{ flex: '1 1 auto', minWidth: 0 }}>
                   <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 14, color: T.fg1 }}>{who.name}</div>
-                  <div style={{ fontFamily: T.mono, fontSize: 11, color: T.fg3 }}>{incPhone(who.phone)}{who.title ? ' · ' + who.title : ''}</div>
+                  <div style={{ fontFamily: T.mono, fontSize: 11, color: T.fg3 }}>{[incPhone(who.phone) || who.email, who.title].filter(Boolean).join(' · ')}</div>
                 </div>
                 <button type="button" style={S.btnGhost} onClick={() => setWho(null)}>Change</button>
               </div>
@@ -1198,12 +1222,12 @@
                 <input style={S.input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={people ? `Search ${people.length} contacts` : 'Loading contacts…'} disabled={!people}/>
                 <div style={{ marginTop: 6, maxHeight: 260, overflowY: 'auto', border: `1px solid ${T.line}`, borderRadius: 6 }}>
                   {matches.length === 0 ? <div style={{ padding: 14, fontFamily: T.sans, fontSize: 13, color: T.fg3 }}>{people ? 'No matches.' : 'Loading…'}</div> : matches.map((p) => (
-                    <button key={p.id} type="button" disabled={!p.phone} onClick={() => setWho(p)} style={{ display: 'flex', width: '100%', textAlign: 'left', alignItems: 'center', gap: 10, minHeight: 44, padding: '8px 12px', border: 'none', borderBottom: `1px solid ${T.line}`, background: 'transparent', cursor: p.phone ? 'pointer' : 'not-allowed', opacity: p.phone ? 1 : 0.45 }}>
+                    <button key={p.id} type="button" onClick={() => setWho(p)} style={{ display: 'flex', width: '100%', textAlign: 'left', alignItems: 'center', gap: 10, minHeight: 44, padding: '8px 12px', border: 'none', borderBottom: `1px solid ${T.line}`, background: 'transparent', cursor: 'pointer' }}>
                       <span style={{ flex: '1 1 auto', minWidth: 0 }}>
                         <span style={{ display: 'block', fontFamily: T.sans, fontWeight: 600, fontSize: 13.5, color: T.fg1 }}>{p.name}</span>
                         {p.title ? <span style={{ display: 'block', fontFamily: T.sans, fontSize: 12, color: T.fg3 }}>{p.title}</span> : null}
                       </span>
-                      <span style={{ flexShrink: 0, fontFamily: T.mono, fontSize: 11, color: T.fg3 }}>{incPhone(p.phone)}</span>
+                      <span style={{ flexShrink: 0, maxWidth: '45%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: T.mono, fontSize: 11, color: T.fg3 }}>{incPhone(p.phone) || p.email}</span>
                     </button>
                   ))}
                 </div>
@@ -1212,15 +1236,16 @@
           </div>
           {bp && kind && who ? (
             <div style={{ padding: '12px 14px', borderRadius: 6, background: T.black, color: '#fff', fontFamily: T.sans, fontSize: 13.5, lineHeight: 1.5 }}>
-              Sends <b style={{ color: T.signal }}>{incMoney(amount)}</b> ({kind.label} for {bp.name}) by text to <b>{who.name}</b> at {incPhone(who.phone)}.
+              Creates a <b style={{ color: T.signal }}>{incMoney(amount)}</b> reward link ({kind.label} for {bp.name}) for <b>{who.name}</b>. Nothing is sent; you share the link.
             </div>
           ) : null}
           {err ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{err}</div> : null}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
             <button type="button" style={S.btnGhost} onClick={onClose}>Cancel</button>
-            <button type="button" style={{ ...S.btnLime, opacity: bp && kind && who && !busy ? 1 : 0.5 }} disabled={!bp || !kind || !who || busy} onClick={send}>{busy ? 'Sending…' : bp && kind && who ? 'Send ' + incMoney(amount) : 'Send'}</button>
+            <button type="button" style={{ ...S.btnLime, opacity: bp && kind && who && !busy ? 1 : 0.5 }} disabled={!bp || !kind || !who || busy} onClick={send}>{busy ? 'Creating…' : bp && kind && who ? 'Create ' + incMoney(amount) + ' link' : 'Create link'}</button>
           </div>
         </div>
+        )}
       </Modal>
     );
   }
@@ -1238,6 +1263,15 @@
       if (!window.confirm(`Remove the ${incMoney(it.amount)} incentive to ${it.receiver && it.receiver.name} from this list?\n\nThis does not cancel the reward. Cancel it in Tremendous first if needed.`)) return;
       try { await api('/api/admin/incentives/remove', { method: 'POST', body: JSON.stringify({ id: it.id }) }); load(); }
       catch (e) { window.alert(e.message); }
+    };
+    const [copied, setCopied] = useState('');
+    const copyLink = async (it) => {
+      let link = it.link;
+      if (!link) {
+        try { link = (await api('/api/admin/incentives/link', { method: 'POST', body: JSON.stringify({ id: it.id }) })).link; load(); }
+        catch (e) { window.alert(e.message); return; }
+      }
+      incCopy(link); setCopied(it.id);
     };
     return (
       <Page>
@@ -1264,13 +1298,14 @@
                 <div key={it.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 16px', padding: '13px 16px', borderBottom: i < list.length - 1 ? `1px solid ${T.line}` : 'none' }}>
                   <div style={{ flex: '1 1 240px', minWidth: 0 }}>
                     <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 14, color: T.fg1 }}>{it.receiver && it.receiver.name}</div>
-                    <div style={{ fontFamily: T.sans, fontSize: 12.5, color: T.fg3, marginTop: 2 }}>{it.label ? it.label + ' · ' : ''}{it.blueprintName} · {incPhone(it.receiver && it.receiver.phone)}</div>
+                    <div style={{ fontFamily: T.sans, fontSize: 12.5, color: T.fg3, marginTop: 2 }}>{it.label ? it.label + ' · ' : ''}{it.blueprintName}</div>
                     {it.error ? <div style={{ fontFamily: T.mono, fontSize: 11, color: '#B3261E', marginTop: 4, overflowWrap: 'anywhere' }}>{it.error}</div> : null}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                     <span style={{ fontFamily: T.mono, fontSize: 13, fontWeight: 700, color: T.fg1 }}>{incMoney(it.amount)}</span>
                     <span style={{ fontFamily: T.mono, fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', padding: '3px 8px', borderRadius: 999, background: st[1], color: st[2] }}>{st[0]}{it.sandbox ? ' · test' : ''}</span>
                     <span style={{ fontFamily: T.mono, fontSize: 11, color: T.fg3 }}>{fmtDateShort(new Date(it.sentAt))} · {(it.sentBy || '').split('@')[0]}</span>
+                    {it.link || (it.rewardId && me.canDelete) ? <button type="button" onClick={() => copyLink(it)} style={{ ...S.btnLime, padding: '8px 11px', fontSize: 12, minHeight: 36 }}>{copied === it.id ? 'Copied' : it.link ? 'Copy link' : 'Get link'}</button> : null}
                     {me.isSuper ? <button type="button" onClick={() => remove(it)} style={{ ...S.btnGhost, padding: '8px 11px', fontSize: 12, minHeight: 36 }}>Remove</button> : null}
                   </div>
                 </div>

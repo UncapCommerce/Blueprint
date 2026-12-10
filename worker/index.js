@@ -23,7 +23,7 @@ import { prefillAnswersFromDoc, prefillAnswersFromTranscript, b64ToBytes } from 
 import { QUESTION_CATALOG } from "./discovery-questions.js";
 import { buildBlueprintContent } from "./blueprint-content.js";
 import { buildBlueprintSite } from "./blueprint-site.js";
-import { INCENTIVE_TYPES, incentivesConfig, loadReceivers, sendTremendousReward, tremendousSetup } from "./incentives.js";
+import { INCENTIVE_TYPES, incentivesConfig, loadReceivers, sendTremendousReward, tremendousRewardLink, tremendousSetup } from "./incentives.js";
 
 const CODE_TTL_SECONDS       = 10 * 60;             // 10 minutes
 const SESSION_TTL_SECONDS    = 2 * 60 * 60;         // 2 hours (client blueprint sessions)
@@ -399,6 +399,9 @@ export default {
     }
     if (url.pathname === '/api/admin/incentives/setup' && request.method === 'GET') {
       return handleAdminIncentiveSetup(request, env);
+    }
+    if (url.pathname === '/api/admin/incentives/link' && request.method === 'POST') {
+      return handleAdminIncentiveLink(request, env);
     }
     if (url.pathname === '/api/admin/incentives/remove' && request.method === 'POST') {
       return handleAdminRemoveIncentive(request, env);
@@ -2900,19 +2903,47 @@ async function handleAdminRemoveIncentive(request, env) {
   if (!sess) return json(401, { ok: false, error: 'Not signed in' });
   if (!sameOrigin(request)) return json(403, { ok: false, error: 'Bad origin' });
   if (!isSuperAdmin(sess.email)) return json(403, { ok: false, error: 'Admin only.' });
-  let body;
-  try { body = await request.json(); } catch { return json(400, { ok: false, error: 'Invalid JSON' }); }
-  const id = (body.id || '').toString();
-  if (!/^inc_[a-z0-9_]+$/i.test(id)) return json(400, { ok: false, error: 'Bad id' });
-  const list = await env.BLUEPRINT_AUTH.list({ prefix: 'incentive:', limit: 100 });
-  const key = list.keys.map((k) => k.name).find((n) => n.endsWith(':' + id));
-  if (!key) return json(404, { ok: false, error: 'Not found' });
-  const rec = await env.BLUEPRINT_AUTH.get(key, 'json');
+  const found = await findIncentive(request, env);
+  if (found.error) return found.error;
+  const { key, rec } = found;
   await Promise.all([
     env.BLUEPRINT_AUTH.delete(key),
     rec && rec.receiver ? env.BLUEPRINT_AUTH.delete(`incsent:${rec.blueprintId}:${rec.type || rec.tier}:${rec.receiver.id}`) : null,
   ]);
   return json(200, { ok: true });
+}
+
+// The incentive record named by { id } in the request body.
+async function findIncentive(request, env) {
+  let body;
+  try { body = await request.json(); } catch { return { error: json(400, { ok: false, error: 'Invalid JSON' }) }; }
+  const id = (body.id || '').toString();
+  if (!/^inc_[a-z0-9_]+$/i.test(id)) return { error: json(400, { ok: false, error: 'Bad id' }) };
+  const list = await env.BLUEPRINT_AUTH.list({ prefix: 'incentive:', limit: 100 });
+  const key = list.keys.map((k) => k.name).find((n) => n.endsWith(':' + id));
+  if (!key) return { error: json(404, { ok: false, error: 'Not found' }) };
+  return { key, rec: await env.BLUEPRINT_AUTH.get(key, 'json') };
+}
+
+// Fetches a reward's redeem link that wasn't ready at send time (e.g. the
+// order waited for approval in Tremendous) and keeps it on the record.
+async function handleAdminIncentiveLink(request, env) {
+  const sess = await getAdminSession(request, env);
+  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
+  if (!sameOrigin(request)) return json(403, { ok: false, error: 'Bad origin' });
+  if (!(await adminCanDelete(env, sess.email))) return json(403, { ok: false, error: 'Only Admin or Management can open reward links.' });
+  const found = await findIncentive(request, env);
+  if (found.error) return found.error;
+  const { key, rec } = found;
+  if (!rec || !rec.rewardId) return json(400, { ok: false, error: 'This incentive has no Tremendous reward.' });
+  try {
+    rec.link = await tremendousRewardLink(env, rec.rewardId);
+  } catch (err) {
+    return json(502, { ok: false, error: err.message });
+  }
+  if (!rec.link) return json(502, { ok: false, error: 'Tremendous has no link for this reward yet.' });
+  await env.BLUEPRINT_AUTH.put(key, JSON.stringify(rec));
+  return json(200, { ok: true, link: rec.link });
 }
 
 async function handleAdminSendIncentive(request, env, ctx) {
@@ -2943,7 +2974,6 @@ async function handleAdminSendIncentive(request, env, ctx) {
   }
   const receiver = receivers.find((r) => r.id === receiverId);
   if (!receiver) return json(404, { ok: false, error: 'That contact isn\'t on the Attio Shopify list.' });
-  if (!/^\+\d{8,15}$/.test(receiver.phone)) return json(400, { ok: false, error: `${receiver.name} has no mobile number in Attio.` });
   if (kind.signed && !signed) return json(400, { ok: false, error: `${kind.label} needs a signed blueprint, and ${bpName} isn't signed yet.` });
   const { amount, label } = kind;
 
