@@ -636,9 +636,9 @@ function BPB2B() {
     { t: 'Quick order & reorder', d: 'One-click reorders, saved lists, and fast repeat ordering.' },
     { t: 'Sales rep tools', d: 'Order on behalf of, account dashboards, and assisted selling.' }
   ];
-  const channels = ['Storefront', 'B2B Portal', 'Point of Sale', 'Sales Reps'];
+  const channels = [bpSite().erp];
   return (
-    <BPSection id="b2b" n="03" label="Unified" paper tail="ONE OPERATION">
+    <BPSection id="b2b" n="03" label="Connections" paper tail="ONE OPERATION">
       <BPHeadline>
         One experience{' '}
         <BPSerif>across every channel.</BPSerif>
@@ -658,15 +658,15 @@ function BPB2B() {
           </div>
           {/* connectors */}
           <svg viewBox="0 0 60 200" preserveAspectRatio="none" style={{ width:'clamp(36px,5vw,60px)', height:'100%', alignSelf:'stretch' }}>
-            {[28, 76, 124, 172].map((y, i) => (
-              <path key={i} d={`M0 ${y} C 30 ${y}, 30 100, 60 100`} fill="none" stroke="var(--uc-stone-500)" strokeWidth="1.4"/>
-            ))}
+            {channels.map((c, i) => {
+              const y = (200 * (i + 0.5)) / channels.length;
+              return <path key={i} d={`M0 ${y} C 30 ${y}, 30 100, 60 100`} fill="none" stroke="var(--uc-stone-500)" strokeWidth="1.4"/>;
+            })}
             <circle cx="58" cy="100" r="3" fill="var(--uc-signal)" stroke="var(--uc-black)" strokeWidth="1"/>
           </svg>
-          {/* one core */}
+          {/* Uncap Connect */}
           <div style={{ width:'clamp(78px,9vw,116px)', aspectRatio:'1/1', borderRadius:999, background:'var(--uc-black)', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:2, boxShadow:'0 0 0 6px rgba(232,255,82,0.14)' }}>
-            <span style={{ fontFamily:'var(--font-hero)', fontWeight:700, fontSize:'clamp(15px,1.6vw,20px)', letterSpacing:'-0.03em', color:'var(--uc-paper)' }}>One</span>
-            <span style={{ fontFamily:'var(--font-mono)', fontSize:8, letterSpacing:'0.16em', color:'var(--uc-signal)' }}>SHOPIFY CORE</span>
+            <img src="/BlueprintTemplate/assets/uncap-connect.svg" alt="Uncap Connect" width="48" height="48" loading="lazy" decoding="async" style={{ width:'44%', height:'auto', filter:'invert(1)' }}/>
           </div>
         </div>
 
@@ -683,9 +683,6 @@ function BPB2B() {
             </div>
           ))}
         </div>
-      </div>
-      <div style={{ marginTop:20, fontFamily:'var(--font-mono)', fontSize:11, color:'var(--fg-3)', letterSpacing:'0.06em' }}>
-        ↳ Built on Shopify B2B (Plus) · extended by Uncap products where needed
       </div>
     </BPSection>
   );
@@ -1572,7 +1569,7 @@ function BPNav() {
     { id: 'intro',       n: '00', l: 'Intro' },
     { id: 'summary',     n: '01', l: 'Summary' },
     { id: 'scope',       n: '02', l: 'Scope' },
-    { id: 'b2b',         n: '03', l: 'Unified' },
+    { id: 'b2b',         n: '03', l: 'Connections' },
     { id: 'integrations',n: '04', l: 'Integration' },
     { id: 'delivery',    n: '05', l: 'Delivery' },
     { id: 'investment',  n: '06', l: 'Investment' },
