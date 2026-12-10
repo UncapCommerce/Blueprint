@@ -389,7 +389,7 @@ function BPBuildLayer({ L }) {
   const fg = base ? 'var(--uc-paper)' : 'var(--fg-1)';
   const sub = base ? 'var(--uc-stone-300)' : 'var(--fg-2)';
   const faint = base ? 'var(--uc-stone-500)' : 'var(--fg-3)';
-  const edge = base ? 'var(--uc-black)' : 'var(--line-2)';
+  const edge = base ? '#2B2B2B' : 'var(--line-2)';
   return (
     <div
       onMouseEnter={() => setHover(true)}
@@ -401,7 +401,7 @@ function BPBuildLayer({ L }) {
         gridTemplateColumns: 'minmax(0, 44px) minmax(0, 1fr)',
         gap: 'clamp(12px, 1.4vw, 20px)', alignItems: 'center',
         padding: 'clamp(18px, 2vw, 24px) clamp(20px, 2.2vw, 28px)',
-        background: base ? 'var(--uc-black)' : 'var(--uc-paper)',
+        background: base ? '#111111' : 'var(--uc-paper)',
         color: fg,
         border: '1px solid ' + edge,
         borderRadius: 6,
@@ -433,7 +433,7 @@ function BPBuildLayer({ L }) {
         <span style={{
           fontFamily: 'var(--font-serif)', fontSize: 14, lineHeight: 1.45,
           color: sub, textWrap: 'pretty',
-          display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical',
+          display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical',
           overflow: 'hidden', minHeight: '2.9em'
         }}>{L.d}</span>
       </div>
@@ -448,16 +448,16 @@ function BPScope() {
     { code: '03', t: 'Launch & Hypercare Support',  d: 'QA, a go-live runbook, and 30-day post-launch care.', kind: 'base' }
   ];
   return (
-    <BPSection id="scope" n="02" label="Scope of Work" tail="THE SYSTEM">
+    <BPSection id="scope" n="02" label="Scope of Work" dark grid tail="THE SYSTEM">
       <div style={{ maxWidth: 720 }}>
-        <BPHeadline>
+        <BPHeadline dark>
           What&rsquo;s in{' '}
           <BPSerif>the build.</BPSerif>
         </BPHeadline>
         <p style={{
           marginTop: 'clamp(18px, 2.2vw, 26px)', maxWidth: 600,
           fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)',
-          lineHeight: 1.55, color: 'var(--fg-2)', textWrap: 'pretty'
+          lineHeight: 1.55, color: 'var(--uc-stone-300)', textWrap: 'pretty'
         }}>
           Three workstreams, stacked into one Shopify Plus system, from the storefront
           down to the platform it ships on.
@@ -583,145 +583,6 @@ function BPGantt() {
   );
 }
 
-// ── 07 TECH STACK ──────────────────────────────────────────────────────────
-function BPTechStack() {
-  const rows = [
-    { name: 'Shopify', fn: 'Commerce platform + B2B',            pri: 'start',  cost: '$2,300/mo' },
-    { name: 'Shopify Search & Discovery',  fn: 'Search, filters & recommendations',   pri: 'launch', cost: 'Free' },
-    { name: 'Shopify Checkout Blocks',     fn: 'Checkout customizations',             pri: 'launch', cost: 'Free' },
-    { name: 'Shopify Knowledge Base',      fn: 'Help center & self-service',          pri: 'launch', cost: 'Free' },
-    { name: 'Shopify Flow',                fn: 'Workflow automation',                 pri: 'launch', cost: 'Free' },
-    { name: 'Shopify Bundles',             fn: 'Bundled & grouped products',          pri: 'launch', cost: 'Free' },
-    { name: 'Shopify Forms',               fn: 'Sign-up & lead capture forms',        pri: 'launch', cost: 'Free' },
-    { name: 'Uncap Connect',               fn: 'ERP ↔ Shopify integration',           pri: 'start',  cost: '$390/mo' },
-    { name: 'Akeneo',                      fn: 'Product information management (PIM)', pri: 'start', cost: '–' },
-    { name: 'Yotpo',                       fn: 'Product reviews',                     pri: 'launch', cost: '–' },
-    { name: 'Matrixify',                   fn: 'Bulk import / export & migration',    pri: 'start',  cost: '$50/mo' }
-  ];
-  const priMeta = {
-    start:  { l: 'Needed to start',  c: 'var(--uc-signal)', fg: 'var(--uc-black)' },
-    launch: { l: 'Needed on launch', c: '#FF8B37',          fg: 'var(--uc-black)' },
-    future: { l: 'Future phase',     c: 'transparent',      fg: 'var(--fg-3)', outline: true }
-  };
-  return (
-    <BPSection id="techstack" n="03" label="Architecture" dark grid tail="WHAT IT RUNS ON">
-      <BPHeadline dark>
-        A stack chosen for{' '}
-        <BPSerif>longevity.</BPSerif>
-      </BPHeadline>
-
-      <p style={{ marginTop:'clamp(16px, 2vw, 22px)', maxWidth:760, fontFamily:'var(--font-serif)', fontSize:'clamp(15px, 1.3vw, 18px)', lineHeight:1.55, color:'var(--uc-stone-300)' }}>
-        Streamlining operations and omni-channel marketing matter as much as the storefront itself. We wire up the critical integrations, through Shopify apps or connection bridges, so everything syncs in real time. The platforms we manage include, but aren&rsquo;t limited to:
-      </p>
-
-      {/* ── Architecture diagram: the stack as layered tiers ── */}
-      <div style={{ marginTop:'clamp(28px, 3.5vw, 44px)' }}>
-        <div style={{ display:'flex', alignItems:'baseline', justifyContent:'space-between', marginBottom:18, flexWrap:'wrap', gap:8 }}>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:11, fontWeight:700, letterSpacing:'0.14em', textTransform:'uppercase', color:'var(--uc-stone-500)' }}>How it fits together</span>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:10, color:'var(--uc-stone-500)', letterSpacing:'0.04em' }}>Shopify Plus at the core · everything else swappable</span>
-        </div>
-
-        {(() => {
-          const layers = [
-            { tier:'04', name:'Growth & Intelligence', note:'After launch', tools:[['Shopify Flow','launch'],['Shopify Knowledge Base','launch'],['Shopify Forms','launch'],['Yotpo','launch']] },
-            { tier:'03', name:'Experience & Engagement', note:'Customer-facing', tools:[['Shopify Search & Discovery','launch'],['Shopify Checkout Blocks','launch'],['Shopify Bundles','launch']] },
-            { tier:'02', name:'Data & Integration', note:'System of record', tools:[['Uncap Connect','start'],['Akeneo','start'],['Matrixify','start']] },
-            { tier:'01', name:'Commerce Core', note:'Foundation', tools:[['Shopify','start']], core:true }
-          ];
-          const chip = { start:{ bg:'var(--uc-signal)', fg:'var(--uc-black)' }, launch:{ bg:'#FF8B37', fg:'var(--uc-black)' }, future:{ bg:'transparent', fg:'var(--uc-stone-300)', outline:true } };
-          return (
-            <div style={{ display:'flex', gap:'clamp(12px, 1.6vw, 20px)' }}>
-              {/* flow rail */}
-              <div style={{ flexShrink:0, width:'clamp(30px, 3.4vw, 44px)', display:'flex', flexDirection:'column', alignItems:'center', position:'relative' }}>
-                <span style={{ fontFamily:'var(--font-mono)', fontSize:8, fontWeight:700, letterSpacing:'0.1em', color:'var(--uc-stone-500)', writingMode:'vertical-rl', transform:'rotate(180deg)', whiteSpace:'nowrap', marginBottom:8 }}>USER-FACING</span>
-                <div style={{ flex:1, width:1, background:'linear-gradient(var(--uc-signal), #FF8B37, #2B2B2B)' }}/>
-                <span style={{ marginTop:8, color:'var(--uc-stone-500)', fontSize:11 }}>▾</span>
-                <span style={{ fontFamily:'var(--font-mono)', fontSize:8, fontWeight:700, letterSpacing:'0.1em', color:'var(--uc-stone-500)', writingMode:'vertical-rl', transform:'rotate(180deg)', whiteSpace:'nowrap', marginTop:8 }}>FOUNDATION</span>
-              </div>
-
-              {/* tiers */}
-              <div style={{ flex:1, display:'flex', flexDirection:'column', gap:10 }}>
-                {layers.map((L) => (
-                  <div key={L.tier} style={{
-                    display:'flex', flexWrap:'wrap', gap:'12px clamp(14px,2vw,28px)', alignItems:'center',
-                    padding:'clamp(14px,1.8vw,20px) clamp(16px,2vw,24px)',
-                    background: L.core ? 'var(--uc-paper)' : '#121212',
-                    border:'1px solid ' + (L.core ? 'var(--uc-paper)' : '#1F1F1F'),
-                    borderRadius:6, position:'relative', overflow:'hidden'
-                  }}>
-                    {L.core && <span aria-hidden="true" style={{ position:'absolute', left:0, top:0, bottom:0, width:4, background:'var(--uc-signal)' }}/>}
-                    <div style={{ flex:'1 1 240px', display:'flex', alignItems:'center', gap:13, minWidth:0 }}>
-                      <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:'clamp(26px,3vw,40px)', letterSpacing:'-0.04em', lineHeight:0.9, flexShrink:0, color: L.core ? 'var(--fg-3)' : 'var(--uc-stone-500)' }}>{L.tier}</span>
-                      <div style={{ display:'flex', flexDirection:'column', gap:3, minWidth:0 }}>
-                        <span style={{ fontFamily:'var(--font-hero)', fontWeight:700, fontSize:'clamp(15px,1.5vw,20px)', letterSpacing:'-0.025em', whiteSpace:'nowrap', color: L.core ? 'var(--uc-black)' : 'var(--uc-paper)' }}>{L.name}</span>
-                        <span style={{ fontFamily:'var(--font-mono)', fontSize:8.5, fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase', color: L.core ? 'var(--fg-3)' : 'var(--uc-stone-500)' }}>{L.note}</span>
-                      </div>
-                    </div>
-                    <div style={{ flex:'1 1 300px', display:'flex', gap:8, flexWrap:'wrap', justifyContent:'flex-end' }}>
-                      {L.tools.map(([t,p]) => {
-                        const c = chip[p];
-                        return (
-                          <span key={t} style={{
-                            padding:'6px 12px', borderRadius:5,
-                            background: c.outline ? 'transparent' : c.bg,
-                            border: c.outline ? '1px solid #2B2B2B' : 'none',
-                            fontFamily:'var(--font-display)', fontWeight:700, fontSize:'clamp(12px,1.2vw,15px)', letterSpacing:'-0.01em',
-                            color: c.outline ? c.fg : c.fg, whiteSpace:'nowrap'
-                          }}>{t}</span>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          );
-        })()}
-      </div>
-
-      <div style={{ marginTop:'clamp(28px, 3.5vw, 44px)', background:'#15120D', border:'1px solid #241F18', borderRadius:12, padding:'clamp(18px, 2.4vw, 32px)' }}>
-      <div style={{ border:'1px solid #1F1F1F', borderRadius:6, overflow:'hidden' }}>
-        {/* Header */}
-        <div style={{ display:'grid', gridTemplateColumns:'minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1fr) 120px', gap:16, padding:'12px 18px', background:'#0F0F0F', borderBottom:'1px solid #1F1F1F', fontFamily:'var(--font-mono)', fontSize:10, fontWeight:700, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--uc-stone-500)' }}>
-          <span>Name</span><span>Functionality</span><span style={{ textAlign:'center' }}>Priority</span><span style={{ textAlign:'right' }}>Cost</span>
-        </div>
-        {/* Rows */}
-        {rows.map((r, i) => {
-          const m = priMeta[r.pri];
-          return (
-            <div key={i} style={{ display:'grid', gridTemplateColumns:'minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1fr) 120px', gap:16, padding:'14px 18px', borderBottom: i < rows.length-1 ? '1px solid #1F1F1F' : 'none', alignItems:'center' }}>
-              <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:'clamp(14px,1.3vw,17px)', letterSpacing:'-0.012em', color:'var(--uc-paper)' }}>{r.name}</span>
-              <span style={{ fontFamily:'var(--font-serif)', fontSize:14, color:'var(--uc-stone-300)' }}>{r.fn}</span>
-              <span style={{ justifySelf:'center' }}>
-                <span style={{ display:'inline-flex', alignItems:'center', gap:7, padding:'4px 10px', borderRadius:999, background: m.outline ? 'transparent' : m.c, border: m.outline ? '1px solid #2B2B2B' : 'none', fontFamily:'var(--font-mono)', fontSize:9.5, fontWeight:700, letterSpacing:'0.06em', textTransform:'uppercase', color: m.outline ? 'var(--uc-stone-300)' : m.fg, textAlign:'center' }}>
-                  {!m.outline && <span style={{ width:5, height:5, borderRadius:999, background:'var(--uc-black)' }}/>}
-                  {m.l}
-                </span>
-              </span>
-              <span style={{ fontFamily:'var(--font-mono)', fontSize:13, fontWeight:700, color:'var(--uc-paper)', textAlign:'right' }}>{r.cost}</span>
-            </div>
-          );
-        })}
-        {/* Footer total */}
-        <div style={{ display:'grid', gridTemplateColumns:'minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,0.6fr) minmax(120px,auto)', gap:16, padding:'14px 18px', borderTop:'1px solid #2B2B2B', background:'#0F0F0F', alignItems:'center' }}>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:10, fontWeight:700, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--uc-signal)' }}>Est. monthly</span>
-          <span style={{ fontFamily:'var(--font-serif)', fontSize:13, color:'var(--uc-stone-500)' }}>Platform + apps, before ERP integration</span>
-          <span/>
-          <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:'clamp(18px,1.8vw,24px)', letterSpacing:'-0.03em', color:'var(--uc-paper)', textAlign:'right', whiteSpace:'nowrap' }}>~$2,740/mo</span>
-        </div>
-      </div>
-      <div style={{ marginTop:16, display:'flex', gap:18, flexWrap:'wrap', fontFamily:'var(--font-mono)', fontSize:10, color:'var(--uc-stone-500)', letterSpacing:'0.06em' }}>
-        <span style={{ display:'inline-flex', alignItems:'center', gap:6 }}><span style={{ width:8,height:8,borderRadius:999,background:'var(--uc-signal)' }}/>NEEDED TO START</span>
-        <span style={{ display:'inline-flex', alignItems:'center', gap:6 }}><span style={{ width:8,height:8,borderRadius:999,background:'#FF8B37' }}/>NEEDED ON LAUNCH</span>
-        <span style={{ display:'inline-flex', alignItems:'center', gap:6 }}><span style={{ width:8,height:8,borderRadius:999,border:'1px solid #2B2B2B' }}/>FUTURE PHASE</span>
-        <span style={{ marginLeft:'auto' }}>↳ Swappable to your existing vendors</span>
-      </div>
-      </div>
-
-    </BPSection>
-  );
-}
-
 // ── Shopify admin left navigation (with the Uncap Connect app) ─────────────
 function ShopAdminNav({ activeApp }) {
   const pFont = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
@@ -787,7 +648,7 @@ function BPB2B() {
   ];
   const channels = ['Storefront', 'B2B Portal', 'Point of Sale', 'Sales Reps'];
   return (
-    <BPSection id="b2b" n="04" label="Unified" paper tail="ONE OPERATION">
+    <BPSection id="b2b" n="03" label="Unified" paper tail="ONE OPERATION">
       <BPHeadline>
         One experience{' '}
         <BPSerif>across every channel.</BPSerif>
@@ -867,7 +728,7 @@ function BPIntegrations() {
     return <span style={{ display:'inline-flex', alignItems:'center', gap:5, fontFamily:pFont, fontSize:11, fontWeight:600, color:t.fg, background:t.bg, borderRadius:8, padding:'2px 8px', whiteSpace:'nowrap' }}>{children}</span>;
   };
   return (
-    <BPSection id="integrations" n="05" label="Integrated" tail="HOW IT CONNECTS">
+    <BPSection id="integrations" n="04" label="Integrated" tail="HOW IT CONNECTS">
       <BPHeadline>
         One operation,{' '}
         <BPSerif>not five silos.</BPSerif>
@@ -989,7 +850,7 @@ function BPDelivery() {
     { wk: 'WK 20', t: 'Launch', s: 'Go live + 30-day support begins.' }
   ];
   return (
-    <BPSection id="delivery" n="06" label="Delivery" paper tail="TIMELINE">
+    <BPSection id="delivery" n="05" label="Delivery" paper tail="TIMELINE">
       <BPHeadline>
         Twenty weeks,{' '}
         <BPSerif>phase by phase.</BPSerif>
@@ -1051,7 +912,7 @@ function BPRiskAssessment() {
       m: 'Fixed scope up front, with a pre-approved buffer allowance for out-of-scope asks.' }
   ];
   return (
-    <BPSection id="risks" n="07" label="Risks" tail="EYES OPEN">
+    <BPSection id="risks" n="06" label="Risks" tail="EYES OPEN">
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end' }}>
         <BPHeadline>
           Named upfront,{' '}
@@ -1099,7 +960,7 @@ function BPTeam() {
     { n: 'Vishal Ranpariya', r: 'CTO, Partner', img: '/BlueprintTemplate/assets/team-vishal.webp' }
   ];
   return (
-    <BPSection id="team" n="09" label="Team" tail="WHO DOES THE WORK">
+    <BPSection id="team" n="08" label="Team" tail="WHO DOES THE WORK">
       <BPHeadline>
         Senior from{' '}
         <BPSerif>day one.</BPSerif>
@@ -1211,7 +1072,7 @@ function BPInvestment() {
     { n: '03', amount: '$28,500', due: 'Due at project completion' }
   ];
   return (
-    <BPSection id="investment" n="08" label="Investment" dark tail="FIXED · NO SURPRISES">
+    <BPSection id="investment" n="07" label="Investment" dark tail="FIXED · NO SURPRISES">
       {/* One package — split panel */}
       <div style={{
         position: 'relative', overflow: 'hidden',
@@ -1345,7 +1206,7 @@ function BPWhy() {
   ];
   const clients = ['blueroot','canon','e3sparkplugs','eea','farmers','garrison','genuinescooter','industryrailway','kbs','microfiberwholesale','pawstruck','phoenixmecano','sanitaire','signwarehouse','thermosoft','ulegroup','vermontwoods','vosges','weldingstore','warehouselighting'];
   return (
-    <BPSection id="why" n="10" label="Uncap" dark tail="THE CASE">
+    <BPSection id="why" n="09" label="Uncap" dark tail="THE CASE">
       <BPHeadline dark>
         Uncap Commerce.{' '}
         <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, color: 'var(--uc-stone-300)' }}>Unified.</span>
@@ -1450,7 +1311,7 @@ function BPProof() {
   );
   const initials = (n) => n.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
   return (
-    <BPSection id="proof" n="11" label="Proof" paper tail="ON THE RECORD">
+    <BPSection id="proof" n="10" label="Proof" paper tail="ON THE RECORD">
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end' }}>
         <BPHeadline>
           Don&rsquo;t take{' '}
@@ -1779,7 +1640,7 @@ function BPNext() {
     { n: '03', t: 'Ship in 20 weeks', d: 'Launch live, then move into Growth.' }
   ];
   return (
-    <BPSection id="next" n="12" label="Next" paper tail="LET'S GO">
+    <BPSection id="next" n="11" label="Next" paper tail="LET'S GO">
       <BPHeadline>
         Three steps{' '}
         <BPSerif>to start.</BPSerif>
@@ -1823,16 +1684,15 @@ function BPNav() {
     { id: 'intro',       n: '00', l: 'Intro' },
     { id: 'summary',     n: '01', l: 'Summary' },
     { id: 'scope',       n: '02', l: 'Scope' },
-    { id: 'techstack',   n: '03', l: 'Architecture' },
-    { id: 'b2b',         n: '04', l: 'Unified' },
-    { id: 'integrations',n: '05', l: 'Integrated' },
-    { id: 'delivery',    n: '06', l: 'Delivery' },
-    { id: 'risks',       n: '07', l: 'Risks' },
-    { id: 'investment',  n: '08', l: 'Investment' },
-    { id: 'team',        n: '09', l: 'Team' },
-    { id: 'why',         n: '10', l: 'Uncap' },
-    { id: 'proof',       n: '11', l: 'Proof' },
-    { id: 'next',        n: '12', l: 'Next' }
+    { id: 'b2b',         n: '03', l: 'Unified' },
+    { id: 'integrations',n: '04', l: 'Integrated' },
+    { id: 'delivery',    n: '05', l: 'Delivery' },
+    { id: 'risks',       n: '06', l: 'Risks' },
+    { id: 'investment',  n: '07', l: 'Investment' },
+    { id: 'team',        n: '08', l: 'Team' },
+    { id: 'why',         n: '09', l: 'Uncap' },
+    { id: 'proof',       n: '10', l: 'Proof' },
+    { id: 'next',        n: '11', l: 'Next' }
   ];
   const [active, setActive] = React.useState('intro');
   // Collapsible: the floating nav opens by default on every load; the
@@ -1931,7 +1791,6 @@ window.BPNav = BPNav;
 window.BPIntro = BPIntro;
 window.BPSummary = BPSummary;
 window.BPScope = BPScope;
-window.BPTechStack = BPTechStack;
 window.BPB2B = BPB2B;
 window.BPIntegrations = BPIntegrations;
 window.BPGantt = BPGantt;
