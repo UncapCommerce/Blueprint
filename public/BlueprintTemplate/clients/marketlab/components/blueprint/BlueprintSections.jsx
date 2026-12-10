@@ -602,9 +602,9 @@ function ShopAdminNav({ activeApp }) {
   const Child = ({ label, active }) => (
     <div style={{ display:'flex', alignItems:'center', padding:'5px 9px 5px 33px', borderRadius:8, fontFamily:pFont, fontSize:12, fontWeight: active?700:500, color: active?'#1A1A1A':'#4A4A4A', background: active?'#FFFFFF':'transparent', boxShadow: active?'0 1px 0 rgba(0,0,0,0.06)':'none' }}>{label}</div>
   );
-  const AppParent = ({ label, glyph, open, active }) => (
+  const AppParent = ({ label, icon, open, active }) => (
     <div style={{ display:'flex', alignItems:'center', gap:9, padding:'6px 9px', borderRadius:8, fontFamily:pFont, fontSize:12, fontWeight: (open||active)?700:500, color: (open||active)?'#1A1A1A':'#4A4A4A', background: active?'#FFFFFF':'transparent', boxShadow: active?'0 1px 0 rgba(0,0,0,0.06)':'none' }}>
-      <span style={{ width:15, height:15, borderRadius:4, background:'#1A1A1A', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:pFont, fontSize:9, fontWeight:800, color:'#95BF47', flexShrink:0 }}>{glyph}</span>
+      <span style={{ width:15, height:15, borderRadius:4, background:'#1A1A1A', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}><img src={icon} alt="" width="12" height="12" loading="lazy" decoding="async" style={{ filter:'invert(1)' }}/></span>
       <span style={{ flex:1, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{label}</span>
       <span style={{ color:'#8A8A8A', fontSize:10 }}>{open ? '▾' : '›'}</span>
     </div>
@@ -616,7 +616,7 @@ function ShopAdminNav({ activeApp }) {
       {channels.map(([l,ic]) => <NavItem key={l} label={l} icon={ic}/>)}
       <Group>Apps</Group>
       {/* Uncap Connect — expandable */}
-      <AppParent label="Uncap Connect" glyph="⌖" open={activeApp==='connect'}/>
+      <AppParent label="Uncap Connect" icon="/BlueprintTemplate/assets/uncap-connect.svg" open={activeApp==='connect'}/>
       {activeApp==='connect' && <>
         <Child label="Overview" active/>
         <Child label="Field mapping"/>
@@ -812,7 +812,7 @@ function BPIntegrations() {
           <Card>
             <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, flexWrap:'wrap' }}>
               <div style={{ display:'flex', alignItems:'center', gap:11 }}>
-                <span style={{ width:34, height:34, borderRadius:8, background:'#101A2B', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:pFont, fontSize:13, fontWeight:800, color:'#9FB4FF' }}>NS</span>
+                <span style={{ width:34, height:34, borderRadius:8, background:'#101A2B', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}><img src="/BlueprintTemplate/assets/uncap-connect.svg" alt="Uncap Connect" width="22" height="22" loading="lazy" decoding="async" style={{ filter:'invert(1)' }}/></span>
                 <div style={{ display:'flex', flexDirection:'column', gap:2 }}>
                   <span style={{ fontFamily:pFont, fontSize:13.5, fontWeight:700, color:'#1A1A1A' }}>{bpSite().erp}</span>
                   <span style={{ fontFamily:pFont, fontSize:11.5, color:'#616161' }}>Account 4827-PROD · Last sync 2 min ago</span>
