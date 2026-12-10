@@ -443,7 +443,7 @@ function BPBuildLayer({ L }) {
 
 function BPScope() {
   const layers = [
-    { code: '01', t: 'Shopify Checkout Enablement', d: 'Cart, shipping, and payments setup.' },
+    { code: '01', t: 'Checkout Enablement', d: 'Shopify cart, shipping, and payments setup for a full transactional website.' },
     { code: '02', t: 'Shopify NetSuite Integration', d: 'Items, orders, customers, fulfillments, companies, catalogs, and locations.' },
     { code: '03', t: 'Launch & Hypercare Support',  d: 'QA, a go-live runbook, and 30-day post-launch care.', kind: 'base' }
   ];
