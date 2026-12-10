@@ -597,7 +597,6 @@ function BPTechStack() {
     { name: 'Shopify Flow',                fn: 'Workflow automation',                 pri: 'launch', cost: 'Free' },
     { name: 'Shopify Bundles',             fn: 'Bundled & grouped products',          pri: 'launch', cost: 'Free' },
     { name: 'Shopify Forms',               fn: 'Sign-up & lead capture forms',        pri: 'launch', cost: 'Free' },
-    { name: 'Uncap Quotes',                fn: 'B2B quote management',                pri: 'start',  cost: '$90/mo' },
     { name: 'Uncap Connect',               fn: 'ERP ↔ Shopify integration',           pri: 'start',  cost: '$390/mo' },
     { name: 'Akeneo',                      fn: 'Product information management (PIM)', pri: 'start', cost: '–' },
     { name: 'Yotpo',                       fn: 'Product reviews',                     pri: 'launch', cost: '–' },
@@ -616,7 +615,7 @@ function BPTechStack() {
       </BPHeadline>
 
       <p style={{ marginTop:'clamp(16px, 2vw, 22px)', maxWidth:760, fontFamily:'var(--font-serif)', fontSize:'clamp(15px, 1.3vw, 18px)', lineHeight:1.55, color:'var(--uc-stone-300)' }}>
-        Streamlining operations and omni-channel marketing matter as much as the storefront itself. We wire up the critical integrations — through Shopify apps or connection bridges — so everything syncs in real time. The platforms we manage include, but aren&rsquo;t limited to:
+        Streamlining operations and omni-channel marketing matter as much as the storefront itself. We wire up the critical integrations, through Shopify apps or connection bridges, so everything syncs in real time. The platforms we manage include, but aren&rsquo;t limited to:
       </p>
 
       {/* ── Architecture diagram: the stack as layered tiers ── */}
@@ -629,7 +628,7 @@ function BPTechStack() {
         {(() => {
           const layers = [
             { tier:'04', name:'Growth & Intelligence', note:'After launch', tools:[['Shopify Flow','launch'],['Shopify Knowledge Base','launch'],['Shopify Forms','launch'],['Yotpo','launch']] },
-            { tier:'03', name:'Experience & Engagement', note:'Customer-facing', tools:[['Shopify Search & Discovery','launch'],['Shopify Checkout Blocks','launch'],['Shopify Bundles','launch'],['Uncap Quotes','start']] },
+            { tier:'03', name:'Experience & Engagement', note:'Customer-facing', tools:[['Shopify Search & Discovery','launch'],['Shopify Checkout Blocks','launch'],['Shopify Bundles','launch']] },
             { tier:'02', name:'Data & Integration', note:'System of record', tools:[['Uncap Connect','start'],['Akeneo','start'],['Matrixify','start']] },
             { tier:'01', name:'Commerce Core', note:'Foundation', tools:[['Shopify','start']], core:true }
           ];
@@ -712,7 +711,7 @@ function BPTechStack() {
           <span style={{ fontFamily:'var(--font-mono)', fontSize:10, fontWeight:700, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--uc-signal)' }}>Est. monthly</span>
           <span style={{ fontFamily:'var(--font-serif)', fontSize:13, color:'var(--uc-stone-500)' }}>Platform + apps, before ERP integration</span>
           <span/>
-          <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:'clamp(18px,1.8vw,24px)', letterSpacing:'-0.03em', color:'var(--uc-paper)', textAlign:'right', whiteSpace:'nowrap' }}>~$2,830/mo</span>
+          <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:'clamp(18px,1.8vw,24px)', letterSpacing:'-0.03em', color:'var(--uc-paper)', textAlign:'right', whiteSpace:'nowrap' }}>~$2,740/mo</span>
         </div>
       </div>
       <div style={{ marginTop:16, display:'flex', gap:18, flexWrap:'wrap', fontFamily:'var(--font-mono)', fontSize:10, color:'var(--uc-stone-500)', letterSpacing:'0.06em' }}>
@@ -727,7 +726,7 @@ function BPTechStack() {
   );
 }
 
-// ── Shared Shopify admin left navigation (used by both Uncap apps) ─────────
+// ── Shopify admin left navigation (with the Uncap Connect app) ─────────────
 function ShopAdminNav({ activeApp }) {
   const pFont = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
   const I = (p) => <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink:0 }}>{p}</svg>;
@@ -769,14 +768,6 @@ function ShopAdminNav({ activeApp }) {
       <Group>Sales channels</Group>
       {channels.map(([l,ic]) => <NavItem key={l} label={l} icon={ic}/>)}
       <Group>Apps</Group>
-      {/* Uncap Quotes — expandable */}
-      <AppParent label="Uncap Quotes" glyph="▤" open={activeApp==='quotes'}/>
-      {activeApp==='quotes' && <>
-        <Child label="Requests"/>
-        <Child label="Quotes" active/>
-        <Child label="Accounts"/>
-        <Child label="Settings"/>
-      </>}
       {/* Uncap Connect — expandable */}
       <AppParent label="Uncap Connect" glyph="⌖" open={activeApp==='connect'}/>
       {activeApp==='connect' && <>
