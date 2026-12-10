@@ -703,11 +703,12 @@ function BPB2B() {
 
 // ── 09 SYSTEM INTEGRATIONS ──────────────────────────────────────────────────
 // ── Uncap Connect plans (from Template v4) ──────────────────────────────────
-// The same three setups as the Template, shown in the Integrated section.
+// The Template's three plans, shown for comparison only (no setup fee, no
+// pick, none recommended).
 const BP_CONNECTS = [
-  { id: 'standard', name: 'Standard Connect', tagline: 'Your store and ERP, in sync.', price: 4950, plan: 390 },
-  { id: 'unified', name: 'Unified Connect', tagline: 'B2C and B2B on one sync.', price: 9950, plan: 790, rec: true },
-  { id: 'integrated', name: 'Integrated Connect', tagline: 'Your workflows, automated.', price: 14950, plan: 990 }
+  { id: 'standard', name: 'Standard', tagline: 'Your store and ERP, in sync.', plan: 390 },
+  { id: 'unified', name: 'Unified', tagline: 'B2C and B2B on one sync.', plan: 790 },
+  { id: 'integrated', name: 'Integrated', tagline: 'Your workflows, automated.', plan: 990 }
 ];
 const BP_CONNECT_SYNC = ['Inventory', 'Orders', 'Fulfillments', 'Customers', 'Products'];
 const BP_CONNECT_B2B = ['Companies', 'Locations', 'Catalogs'];
@@ -717,53 +718,26 @@ const BP_CONNECT_ROWS = [
   { l: 'Custom Connections', v: ['Not included', 'Not included', ['Customer Registrations', 'Pre-Orders', 'Metafields Workflows']] },
   { l: 'Uncap Connect App', icon: '/BlueprintTemplate/assets/uncap-connect.svg', badge: 'Shopify App Marketplace', v: BP_CONNECTS.map((p) => '$' + p.plan + '/month') }
 ];
-const bpUsd = (n) => '$' + Math.round(n).toLocaleString('en-US');
-
-function BPCompareTable({ plans, rows, sel, pick, priceLabel, suffix, minWidth = 780 }) {
-  const check = (
-    <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
-  );
+function BPCompareTable({ plans, rows, minWidth = 780 }) {
   return (
     <div style={{ overflowX: 'auto' }}>
-      <div style={{ minWidth, paddingTop: 22 }}>
+      <div style={{ minWidth }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.1fr) repeat(3, minmax(0,1fr))', borderTop: '1px solid var(--line-2)' }}>
           <span style={{ padding: '16px 18px 14px 0', borderBottom: '1px solid var(--line-2)', display: 'flex', alignItems: 'flex-end', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Compare</span>
-          {plans.map((pl) => {
-            const on = sel === pl.id;
-            return (
-              <span key={pl.id} onClick={() => pick(pl.id)} style={{ display: 'flex', flexDirection: 'column', gap: 6, justifyContent: 'flex-end', cursor: 'pointer', position: 'relative', zIndex: on ? 1 : 0, padding: on ? '20px 18px 14px' : '16px 18px 14px', marginTop: on ? -18 : 0, borderBottom: '1px solid var(--line-2)', borderTop: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRadius: on ? '10px 10px 0 0' : 0, background: on ? 'var(--uc-paper)' : 'transparent', boxShadow: on ? '0 -3px 0 var(--uc-signal) inset' : 'none' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(19px, 1.9vw, 26px)', letterSpacing: '-0.035em', color: 'var(--fg-1)' }}>{pl.name}</span>
-                  {pl.rec ? <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', background: 'var(--uc-signal)', color: 'var(--uc-black)', borderRadius: 999, padding: '3px 7px' }}>Recommended</span> : null}
-                </span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--fg-3)' }}>{pl.sub}</span>
-              </span>
-            );
-          })}
+          {plans.map((pl) => (
+            <span key={pl.id} style={{ display: 'flex', flexDirection: 'column', gap: 6, justifyContent: 'flex-end', padding: '16px 18px 14px', borderBottom: '1px solid var(--line-2)' }}>
+              <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(19px, 1.9vw, 26px)', letterSpacing: '-0.035em', color: 'var(--fg-1)' }}>{pl.name}</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--fg-3)' }}>{pl.sub}</span>
+            </span>
+          ))}
           {rows.map((r, ri) => (
             <React.Fragment key={ri}>
               <span style={{ padding: '12px 18px 12px 0', borderBottom: '1px solid var(--line-1)', display: 'flex', alignItems: 'flex-start', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 13, letterSpacing: '-0.005em', color: 'var(--fg-1)' }}><span style={r.badge ? { display: 'inline-flex', alignItems: 'center', gap: 9, padding: '8px 12px 8px 10px', background: '#FFFFFF', border: '1px solid var(--line-2)', borderRadius: 8, boxShadow: '0 1px 0 rgba(10,10,10,0.06)' } : { display: 'flex', alignItems: 'flex-start', gap: 6 }}>{r.icon && <img src={r.icon} alt="" width={r.badge ? 24 : 18} height={r.badge ? 24 : 18} loading="lazy" decoding="async" style={{ flex: '0 0 auto' }}/>}<span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>{r.l}{r.badge && <span style={{ fontFamily: 'var(--font-sans)', fontSize: 11, fontWeight: 500, letterSpacing: 0, color: 'var(--fg-3)', whiteSpace: 'nowrap' }}>{r.badge}</span>}</span></span></span>
-              {plans.map((pl, i) => {
-                const on = sel === pl.id;
-                return <span key={pl.id} style={{ padding: '12px 18px', borderBottom: '1px solid var(--line-1)', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), background: on ? 'var(--uc-paper)' : 'transparent', color: on ? 'var(--fg-1)' : 'var(--fg-2)', fontWeight: on ? 500 : 400, fontFamily: 'var(--font-sans)', fontSize: 13.5, lineHeight: 1.45, ...(r.badge ? { display: 'flex', alignItems: 'center' } : {}) }}>{Array.isArray(r.v[i]) ? <ul style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 3 }}>{r.v[i].map((x) => <li key={x}>{x}</li>)}</ul> : r.v[i]}</span>;
-              })}
+              {plans.map((pl, i) => (
+                <span key={pl.id} style={{ padding: '12px 18px', borderBottom: '1px solid var(--line-1)', color: 'var(--fg-2)', fontFamily: 'var(--font-sans)', fontSize: 13.5, lineHeight: 1.45, ...(r.badge ? { display: 'flex', alignItems: 'center' } : {}) }}>{Array.isArray(r.v[i]) ? <ul style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 3 }}>{r.v[i].map((x) => <li key={x}>{x}</li>)}</ul> : r.v[i]}</span>
+              ))}
             </React.Fragment>
           ))}
-          <span style={{ padding: '18px 18px 8px 0', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)', display: 'flex', alignItems: 'center' }}>{priceLabel}</span>
-          {plans.map((pl) => {
-            const on = sel === pl.id;
-            return <span key={pl.id} style={{ padding: '18px 18px 8px', fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(22px, 2.3vw, 30px)', letterSpacing: '-0.04em', color: 'var(--fg-1)', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), background: on ? 'var(--uc-paper)' : 'transparent' }}>{pl.price}{suffix && <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 500, letterSpacing: 0, color: 'var(--fg-3)' }}>{suffix}</span>}</span>;
-          })}
-          <span/>
-          {plans.map((pl) => {
-            const on = sel === pl.id;
-            return (
-              <span key={pl.id} onClick={() => pick(pl.id)} style={{ padding: '4px 18px 20px', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderBottom: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRadius: on ? '0 0 10px 10px' : 0, background: on ? 'var(--uc-paper)' : 'transparent' }}>
-                <span style={{ flex: '0 0 auto', width: 20, height: 20, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid ' + (on ? 'var(--uc-black)' : 'var(--uc-stone-500)'), background: on ? 'var(--uc-signal)' : 'transparent', color: on ? 'var(--uc-black)' : 'transparent' }}>{check}</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-2)' }}>{on ? 'Selected' : 'Choose'}</span>
-              </span>
-            );
-          })}
         </div>
       </div>
     </div>
@@ -771,7 +745,6 @@ function BPCompareTable({ plans, rows, sel, pick, priceLabel, suffix, minWidth =
 }
 
 function BPIntegrations() {
-  const [connect, setConnect] = React.useState(BP_CONNECTS.find((p) => p.rec).id);
   const pFont = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
   const maps = [
     { l:'Orders',       d:'→', r:'Sales Orders' },
@@ -912,19 +885,19 @@ function BPIntegrations() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
               <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Uncap Connect setup</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Uncap Connect plans</span>
             </div>
             <h3 style={{ margin: 0, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(30px, 3.6vw, 52px)', letterSpacing: '-0.04em', lineHeight: 0.95, color: 'var(--fg-1)' }}>
-              Pick your <BPSerif>connection.</BPSerif>
+              Three ways <BPSerif>to connect.</BPSerif>
             </h3>
           </div>
           <p style={{ margin: 0, maxWidth: 520, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)', lineHeight: 1.5, color: 'var(--fg-2)', textWrap: 'pretty' }}>
-            A one-time setup of Uncap Connect between Shopify and {bpSite().erp === 'ERP' ? 'your ERP' : bpSite().erp}. Every package
+            Uncap Connect links Shopify and {bpSite().erp === 'ERP' ? 'your ERP' : bpSite().erp}. Every plan
             runs the core connections; they differ on B2B connections and custom connections.
           </p>
         </div>
         <div style={{ marginTop: 'clamp(18px, 2.4vw, 28px)' }}>
-          <BPCompareTable plans={BP_CONNECTS.map((p) => ({ ...p, name: p.name.replace(' Connect', ''), sub: p.tagline, price: bpUsd(p.price) }))} rows={BP_CONNECT_ROWS} sel={connect} pick={setConnect} priceLabel="One-time setup" minWidth={640}/>
+          <BPCompareTable plans={BP_CONNECTS.map((p) => ({ ...p, sub: p.tagline }))} rows={BP_CONNECT_ROWS} minWidth={640}/>
         </div>
       </div>
     </BPSection>
