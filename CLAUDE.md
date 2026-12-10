@@ -171,7 +171,7 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   everyone else). Blueprint/lead rewards pay once per blueprint-or-lead +
   type + contact. Attio, Quo and
   Tremendous calls live in `worker/incentives.js`; routes
-  `/api/admin/incentives{,/contacts,/leads,/phone,/chat,/message,/reward,/link,/remove,/setup}`
+  `/api/admin/incentives{,/contacts,/leads,/phone,/chat,/chat/delete,/message,/reward,/link,/remove,/setup}`
   in `worker/index.js`. KV: `incchat:<attio id>` per chat (list metadata
   carries name/phone/last line so the inbox is one `list()`),
   `incentive:<newest-first ts>:<id>` per reward (with `chatId`),

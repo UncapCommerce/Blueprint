@@ -406,6 +406,9 @@ export default {
     if (url.pathname === '/api/admin/incentives/chat' && (request.method === 'GET' || request.method === 'POST')) {
       return request.method === 'GET' ? handleAdminIncentiveChat(request, env) : handleAdminIncentiveOpenChat(request, env);
     }
+    if (url.pathname === '/api/admin/incentives/chat/delete' && request.method === 'POST') {
+      return handleAdminIncentiveDeleteChat(request, env);
+    }
     if (url.pathname === '/api/admin/incentives/message' && request.method === 'POST') {
       return handleAdminIncentiveMessage(request, env);
     }
@@ -3005,6 +3008,29 @@ async function handleAdminIncentiveChat(request, env) {
   const last = masked[masked.length - 1];
   if (last && last.at && last.at !== chat.updatedAt) await saveChat(env, chat, last);
   return json(200, { ok: true, chat, rewards, messages: seesAll ? messages : masked });
+}
+
+// Admin-only: drops a chat with its reward records and their pay-once locks
+// (e.g. a test). Texts stay in Quo and rewards stay live in Tremendous.
+async function handleAdminIncentiveDeleteChat(request, env) {
+  const sess = await getAdminSession(request, env);
+  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
+  if (!sameOrigin(request)) return json(403, { ok: false, error: 'Bad origin' });
+  if (!isSuperAdmin(sess.email)) return json(403, { ok: false, error: 'Admin only.' });
+  let body;
+  try { body = await request.json(); } catch { return json(400, { ok: false, error: 'Invalid JSON' }); }
+  const id = (body.id || '').toString();
+  if (!ATTIO_ID_RE.test(id)) return json(400, { ok: false, error: 'Bad chat' });
+  const list = await env.BLUEPRINT_AUTH.list({ prefix: 'incentive:', limit: 1000 });
+  const recs = await Promise.all(list.keys.map((k) => env.BLUEPRINT_AUTH.get(k.name, 'json')));
+  const del = [chatKey(id)];
+  recs.forEach((r, i) => {
+    if (!r || (r.chatId || (r.receiver && r.receiver.id)) !== id) return;
+    del.push(list.keys[i].name);
+    if (r.blueprintId || r.leadId) del.push(`incsent:${r.blueprintId || r.leadId}:${r.type}:${id}`);
+  });
+  await Promise.all(del.map((k) => env.BLUEPRINT_AUTH.delete(k)));
+  return json(200, { ok: true });
 }
 
 async function handleAdminIncentiveMessage(request, env) {

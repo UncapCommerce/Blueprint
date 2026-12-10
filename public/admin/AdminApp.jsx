@@ -1370,7 +1370,7 @@
     );
   }
 
-  function IncentiveChat({ id, types, onBack, onChanged }) {
+  function IncentiveChat({ id, types, me, onBack, onChanged, onDeleted }) {
     const isMobile = useIsMobile();
     const [data, setData] = useState(null);
     const [draft, setDraft] = useState('');
@@ -1399,6 +1399,11 @@
       catch (e) { setErr(e.message); }
       setBusy(false);
     };
+    const remove = async () => {
+      if (!window.confirm(`Delete the chat with ${data.chat.contact.name} and its reward history?\n\nTexts stay in Quo and sent rewards stay live in Tremendous (cancel there if needed).`)) return;
+      try { await api('/api/admin/incentives/chat/delete', { method: 'POST', body: JSON.stringify({ id }) }); onDeleted(); }
+      catch (e) { window.alert(e.message); }
+    };
     if (!data) return <div style={{ padding: 40, textAlign: 'center', color: T.fg3, fontFamily: T.sans, fontSize: 14 }}>Loading…</div>;
     if (!data.chat) return <div style={{ padding: 40, textAlign: 'center', color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{data.error}</div>;
     const c = data.chat.contact;
@@ -1406,10 +1411,11 @@
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderBottom: `1px solid ${T.line}` }}>
           {isMobile ? <button type="button" aria-label="Back to chats" onClick={onBack} style={{ ...S.btnGhost, padding: '8px 12px', minHeight: 40 }}>←</button> : null}
-          <div style={{ minWidth: 0 }}>
+          <div style={{ minWidth: 0, flex: '1 1 auto' }}>
             <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 15, color: T.fg1 }}>{c.name}{c.company ? <span style={{ fontWeight: 500, color: T.fg3 }}> · {c.company}</span> : null}</div>
             <div style={{ fontFamily: T.mono, fontSize: 11, color: T.fg3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{[c.phone, c.title].filter(Boolean).join(' · ')}</div>
           </div>
+          {me.isSuper ? <button type="button" onClick={remove} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 40, fontSize: 12, flexShrink: 0 }}>Delete</button> : null}
         </div>
         <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 8, background: T.cream }}>
           {data.error ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{data.error}</div> : null}
@@ -1475,7 +1481,7 @@
       </div>
     );
     const pane = chatId
-      ? <IncentiveChat id={chatId} types={(data && data.types) || {}} onBack={() => go('')} onChanged={load}/>
+      ? <IncentiveChat id={chatId} types={(data && data.types) || {}} me={me} onBack={() => go('')} onChanged={load} onDeleted={() => { go(''); load(); }}/>
       : <div style={{ margin: 'auto', padding: 40, textAlign: 'center', color: T.fg3, fontFamily: T.sans, fontSize: 14 }}>Pick a chat, or start one with + New incentive.</div>;
     return (
       <Page>
