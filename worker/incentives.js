@@ -238,7 +238,10 @@ export async function sendTremendousReward(env, { id, amount, receiver }) {
       reward: {
         campaign_id: env.TREMENDOUS_CAMPAIGN_ID,
         value: { denomination: amount, currency_code: 'USD' },
-        recipient: { name: receiver.name, ...(receiver.email ? { email: receiver.email } : {}) },
+        // Name and mobile only: a contact's email never goes to Tremendous.
+        // (A contact with no name in Attio shows as its email, so that case
+        // goes out under a generic name.)
+        recipient: { name: /@/.test(receiver.name) ? 'Uncap Partner' : receiver.name, ...(receiver.phone ? { phone: receiver.phone } : {}) },
         delivery: { method: 'LINK' },
       },
     }),
