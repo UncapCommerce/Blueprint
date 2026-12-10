@@ -529,20 +529,11 @@ function BPGanttRow({ task }) {
 
 function BPGantt() {
   const groups = [
-    { name: 'Foundation', range: 'WK 01–02', tasks: [
-      { n: '01', t: 'Onboarding & Kickoff',       tag: 'Setup',    s: 1, e: 1,  range: 'W1' },
-      { n: '02', t: 'Deep Dive Workshops',        tag: 'Strategy · Solutions · Design',   s: 1, e: 2,  range: 'W1–2' },
-      { n: '03', t: 'Experience Design',  tag: 'UX/UI Design · Web · Mobile',   s: 2, e: 2,  range: 'W2' },
-      { n: '04', t: 'Approval',                   tag: 'Tech Stack Review & Design Sign-off', s: 2, e: 2,  range: 'W2' }
-    ] },
-    { name: 'Production', range: 'WK 03–05', tasks: [
-      { n: '05', t: 'Development',                tag: 'Build',    s: 3,  e: 5, range: 'W3–5' },
-      { n: '06', t: 'Data Migration',             tag: 'Migrate',  s: 3,  e: 5, range: 'W3–5' },
-      { n: '07', t: 'Integration',                tag: 'Connect',  s: 3,  e: 5, range: 'W3–5' },
-      { n: '08', t: 'QA & Testing',               tag: 'Verify',   s: 5, e: 5, range: 'W5' }
-    ] },
-    { name: 'Audit', range: 'WK 06', tasks: [
-      { n: '09', t: 'Client UAT',                 tag: 'Go-live',  s: 6, e: 6, range: 'W6' }
+    { name: 'Production', range: 'WK 01–06', tasks: [
+      { n: '01', t: 'Onboarding & Kickoff',       tag: 'Setup',              s: 1, e: 1, range: 'W1' },
+      { n: '02', t: 'Deep Dive Workshop',         tag: 'Strategy · Solutions', s: 2, e: 2, range: 'W2' },
+      { n: '03', t: 'NetSuite Integration',       tag: 'Connect',            s: 3, e: 5, range: 'W3–5' },
+      { n: '04', t: 'Shopping Cart Setup',        tag: 'Checkout',           s: 6, e: 6, range: 'W6' }
     ] }
   ];
   return (
@@ -577,7 +568,7 @@ function BPGantt() {
         fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-3)'
       }}>
         <span>WK 01 → WK 06 · 6 Weeks</span>
-        <span>Overlapping phases · single team</span>
+        <span>One phase · single team</span>
       </div>
     </div>
   );
@@ -905,19 +896,11 @@ function BPIntegrations() {
 }
 
 function BPDelivery() {
-  const milestones = [
-    { wk: 'WK 01', t: 'Kickoff + Blueprint start', s: 'Discovery, architecture, data model.' },
-    { wk: 'WK 02', t: 'Blueprint sign-off', s: 'Plan, prototype, and budget locked.' },
-    { wk: 'WK 03', t: 'Storefront alpha', s: 'Core theme + catalog in staging.' },
-    { wk: 'WK 04', t: 'Integrations live', s: 'ERP sync + B2B flows validated.' },
-    { wk: 'WK 05', t: 'Migration + QA', s: 'Data moved, redirects, full QA pass.' },
-    { wk: 'WK 06', t: 'Launch', s: 'Go live + 30-day support begins.' }
-  ];
   return (
     <BPSection id="delivery" n="05" label="Delivery" paper tail="TIMELINE">
       <BPHeadline>
         Six weeks,{' '}
-        <BPSerif>phase by phase.</BPSerif>
+        <BPSerif>step by step.</BPSerif>
       </BPHeadline>
 
       {/* Gantt timeline */}
