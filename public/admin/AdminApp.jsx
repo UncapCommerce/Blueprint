@@ -1152,14 +1152,24 @@
     const [phone, setPhone] = useState('');
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
+    const [searching, setSearching] = useState(false);
+    // Only the newest query may paint results (older, slower replies are
+    // dropped), and each query's results are remembered so backspacing is
+    // instant. The previous list stays up while the next one loads.
+    const seq = useRef(0);
+    const cache = useRef(new Map());
     useEffect(() => {
-      const text = q.trim();
-      if (text.length < 2) { setFound(null); return undefined; }
+      const text = q.trim().toLowerCase();
+      const n = ++seq.current;
+      if (text.length < 2) { setFound(null); setSearching(false); return undefined; }
+      if (cache.current.has(text)) { setFound(cache.current.get(text)); setSearching(false); return undefined; }
+      setSearching(true);
       const t = setTimeout(() => {
         api('/api/admin/incentives/contacts?q=' + encodeURIComponent(text))
-          .then((d) => { setFound(d.contacts); setErr(''); })
-          .catch((e) => { setErr(e.message); setFound([]); });
-      }, 300);
+          .then((d) => { cache.current.set(text, d.contacts); if (n === seq.current) { setFound(d.contacts); setErr(''); } })
+          .catch((e) => { if (n === seq.current) setErr(e.message); })
+          .finally(() => { if (n === seq.current) setSearching(false); });
+      }, 250);
       return () => clearTimeout(t);
     }, [q]);
     const open = async (c) => {
@@ -1195,13 +1205,16 @@
             </>
           ) : (
             <>
-              <input style={S.input} autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search Attio by name, email or phone"/>
+              <div style={{ position: 'relative' }}>
+                <input style={{ ...S.input, paddingRight: 96 }} autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search Attio by name, email or phone"/>
+                {searching ? <span style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontFamily: T.mono, fontSize: 11, color: T.fg3 }}>Searching…</span> : null}
+              </div>
               {err ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{err}</div> : null}
               <div style={{ maxHeight: 320, overflowY: 'auto', border: `1px solid ${T.line}`, borderRadius: 6 }}>
                 {!found ? (
-                  <div style={{ padding: 14, fontFamily: T.sans, fontSize: 13, color: T.fg3 }}>Type at least 2 letters.</div>
+                  <div style={{ padding: 14, fontFamily: T.sans, fontSize: 13, color: T.fg3 }}>{searching ? 'Searching Attio…' : 'Type at least 2 letters.'}</div>
                 ) : found.length === 0 ? (
-                  <div style={{ padding: 14, fontFamily: T.sans, fontSize: 13, color: T.fg3 }}>No contacts match.</div>
+                  <div style={{ padding: 14, fontFamily: T.sans, fontSize: 13, color: T.fg3 }}>{searching ? 'Searching Attio…' : 'No contacts match.'}</div>
                 ) : found.map((c) => (
                   <button key={c.id} type="button" disabled={busy} onClick={() => pick(c)} style={{ display: 'flex', width: '100%', textAlign: 'left', alignItems: 'center', gap: 10, minHeight: 48, padding: '8px 12px', border: 'none', borderBottom: `1px solid ${T.line}`, background: 'transparent', cursor: 'pointer' }}>
                     <span style={{ flex: '1 1 auto', minWidth: 0 }}>

@@ -133,25 +133,26 @@ export function normalizePhone(raw) {
 }
 
 // Every Attio person (not one list) matching the typed text, by name, email
-// or phone. Attio's filter dialects differ per attribute type, so the first
-// shape Attio accepts wins.
+// or phone. Name and email use the sub-field filters already proven in the
+// Attio people search; phone has two candidate shapes, and the one Attio
+// accepts is remembered for the life of the isolate so later searches make
+// a single call.
+let phoneShape = 0;
 export async function searchContacts(env, q) {
   const text = (q || '').toString().trim().slice(0, 80);
   if (text.length < 2) return [];
   const digits = text.replace(/\D/g, '');
+  const isPhone = digits.length >= 4 && /^[\d\s()+.-]+$/.test(text);
   const shapes = text.includes('@')
     ? [{ email_addresses: { email_address: { $contains: text } } }]
-    : digits.length >= 4 && /^[\d\s()+.-]+$/.test(text)
-      ? [{ phone_numbers: { phone_number: { $contains: digits } } }, { phone_numbers: { original_phone_number: { $contains: digits } } }]
-      : [
-        { $or: [{ name: { full_name: { $contains: text } } }, { email_addresses: { email_address: { $contains: text } } }] },
-        { name: { full_name: { $contains: text } } },
-        { $or: [{ name: { first_name: { $contains: text } } }, { name: { last_name: { $contains: text } } }] },
-      ];
+    : isPhone
+      ? [{ phone_numbers: { phone_number: { $contains: digits } } }, { phone_numbers: { original_phone_number: { $contains: digits } } }].slice(phoneShape)
+      : [{ name: { full_name: { $contains: text } } }];
   let lastErr;
-  for (const filter of shapes) {
+  for (let i = 0; i < shapes.length; i++) {
     try {
-      const people = await attio(env, '/objects/people/records/query', { filter, limit: 25 });
+      const people = await attio(env, '/objects/people/records/query', { filter: shapes[i], limit: 20 });
+      if (isPhone) phoneShape += i;
       return withCompanies(env, (people || []).map(toContact).filter((c) => c.id && c.name).sort((a, b) => a.name.localeCompare(b.name)));
     } catch (err) {
       if (err.status !== 400) throw err;
