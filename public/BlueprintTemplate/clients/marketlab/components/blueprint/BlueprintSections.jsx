@@ -90,11 +90,6 @@ function bpSite() {
   };
   return _site;
 }
-const P = (i) => bpSite().products[i];
-function bundlePrice() {
-  const n = [0, 1, 2].map((i) => parseFloat(String(P(i).price).replace(/[^0-9.]/g, '')));
-  return n.every((x) => x > 0) ? '$' + Math.round(n.reduce((a, b) => a + b, 0) * 0.92).toLocaleString('en-US') : 'Quote';
-}
 
 // ── Section shell ─────────────────────────────────────────────────────────
 function BPSection({ id, n, label, dark, paper, children, tail, grid, vec = 'bgVector1' }) {
@@ -388,240 +383,6 @@ function BPSummary() {
   );
 }
 
-// ── 02 WHERE WE ARE ─────────────────────────────────────────────────────────
-function BPWhereCell({ it, i }) {
-  const [h, setH] = React.useState(false);
-  const col2 = i % 2 === 1;
-  return (
-    <div
-      onMouseEnter={() => setH(true)}
-      onMouseLeave={() => setH(false)}
-      style={{
-        position: 'relative',
-        padding: 'clamp(26px, 3.4vw, 48px) clamp(8px, 2vw, 40px) clamp(26px, 3.4vw, 44px)',
-        paddingLeft: col2 ? 'clamp(24px, 3vw, 48px)' : 0,
-        paddingRight: col2 ? 0 : 'clamp(24px, 3vw, 48px)',
-        borderBottom: '1px solid var(--line-1)',
-        borderLeft: col2 ? '1px solid var(--line-1)' : 'none',
-        display: 'flex', flexDirection: 'column', gap: 'clamp(14px, 1.8vw, 22px)'
-      }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 14 }}>
-        <span style={{
-          fontFamily: 'var(--font-serif)', fontWeight: 400, fontStyle: 'italic',
-          fontSize: 'clamp(34px, 4.2vw, 64px)', letterSpacing: '-0.03em', lineHeight: 0.9,
-          color: h ? 'var(--fg-1)' : 'var(--uc-stone-300)', transition: 'color .3s var(--ease-out)'
-        }}>{it.n}</span>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>{it.tag}</span>
-      </div>
-      <div>
-        <div style={{
-          fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(22px, 2.4vw, 34px)',
-          letterSpacing: '-0.035em', lineHeight: 1.0, color: 'var(--fg-1)',
-          transform: h ? 'translateX(6px)' : 'none', transition: 'transform .3s var(--ease-out)'
-        }}>{it.t}</div>
-        <div style={{ marginTop: 12, maxWidth: 380, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14px, 1.2vw, 16px)', lineHeight: 1.5, color: 'var(--fg-2)', textWrap: 'pretty' }}>{it.d}</div>
-      </div>
-      {/* severity meter */}
-      <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Impact if ignored</span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'var(--font-mono)', fontSize: 9.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--uc-error)' }}>
-            <span style={{ width: 6, height: 6, borderRadius: 999, background: 'var(--uc-error)' }}/>{it.impact}
-          </span>
-        </div>
-        <div style={{ position: 'relative', height: 3, background: 'var(--line-1)', borderRadius: 999, overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: (h ? it.pct : Math.max(8, it.pct - 22)) + '%', background: 'var(--uc-error)', borderRadius: 999, transition: 'width .6s var(--ease-out)', boxShadow: h ? '0 0 10px -1px rgba(181,50,43,0.55)' : 'none' }}/>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function BPWhere() {
-  const items = [
-    { n: '01', t: 'Complex platform', tag: 'Platform', impact: 'High', pct: 82, d: 'Optimizely is complex and difficult to run, and expensive to license and maintain.' },
-    { n: '02', t: 'Outdated experience', tag: 'Storefront', impact: 'High', pct: 82, d: 'Unfriendly shopping experience and no mobile optimization.' },
-    { n: '03', t: 'Limited optionality', tag: 'Systems', impact: 'Critical', pct: 94, d: 'No easy way to integrate, or to plug in modern commerce tools and solutions.' },
-    { n: '04', t: 'No agentic optimisation', tag: 'AI', impact: 'High', pct: 78, d: 'No in-site technical components and integrations with AI discovery platforms.' }
-  ];
-  return (
-    <BPSection id="where" n="02" label="Today" tail="CURRENT STATE">
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end' }}>
-        <BPHeadline size="clamp(40px, 6vw, 96px)">
-          Today&rsquo;s stack,{' '}
-          <BPSerif>honestly assessed.</BPSerif>
-        </BPHeadline>
-        <p style={{ margin: 0, maxWidth: 380, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)', lineHeight: 1.5, color: 'var(--fg-2)', textWrap: 'pretty' }}>
-          Four gaps are quietly capping growth. None are unusual for a business this size &mdash; and every one is fixable on Shopify.
-        </p>
-      </div>
-
-      <div style={{ marginTop: 'clamp(30px, 4vw, 56px)', borderTop: '1px solid var(--line-1)', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
-        {items.map((it, i) => <BPWhereCell key={it.n} it={it} i={i}/>)}
-      </div>
-    </BPSection>
-  );
-}
-
-// ── 03 OBJECTIVES ───────────────────────────────────────────────────────────
-function BPObjectives() {
-  const items = [
-    { n: '01', t: 'Seamless replatforming', d: 'Uncap owns the project end to end. Keep what works, built for growth.', metric: 'Zero',   unit: 'disruption',       tag: 'Migration' },
-    { n: '02', t: 'Unified Commerce',   d: 'One platform for storefront, B2B, and back-office. No reconciling.',           metric: 'One',    unit: 'system of record', tag: 'Revenue' },
-    { n: '03', t: 'Self-managed systems', d: 'Fewer tools, one partner. Retire the legacy stack and its renewals.',          metric: 'Lower',  unit: 'total cost',       tag: 'Finance' },
-    { n: '04', t: 'Built-in growth engine', d: 'Conversion, AOV and retention engineered in, not bolted on.',                  metric: 'Higher', unit: 'AOV + LTV',        tag: 'Growth' },
-    { n: '05', t: 'Native automation',         d: 'Automate the robot work and free the team to focus on what grows the business.',     metric: 'Faster', unit: 'daily ops',        tag: 'Operations' }
-  ];
-  return (
-    <BPSection id="objectives" n="03" label="Objectives" paper tail="WHAT SUCCESS LOOKS LIKE">
-      {/* Mega headline + intro — Disciplines two-column header */}
-      <div style={{
-        display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)',
-        gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end'
-      }}>
-        <BPHeadline size="clamp(40px, 6vw, 96px)">
-          Five outcomes{' '}
-          <BPSerif>we&rsquo;re aiming at.</BPSerif>
-        </BPHeadline>
-        <p style={{
-          margin: 0, maxWidth: 380,
-          fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)',
-          lineHeight: 1.5, color: 'var(--fg-2)', textWrap: 'pretty'
-        }}>
-          Every decision in this build ladders up to one of five outcomes. This is the
-          scoreboard we&rsquo;ll measure the work against.
-        </p>
-      </div>
-
-      {/* Outcome ladder */}
-      <div style={{
-        marginTop: 'clamp(32px, 4vw, 56px)',
-        display: 'flex', flexDirection: 'column',
-        borderTop: '1px solid var(--line-1)'
-      }}>
-        {items.map(it => <BPLadderRow key={it.n} it={it}/>)}
-      </div>
-    </BPSection>
-  );
-}
-
-// ── 04 RECOMMENDED APPROACH ────────────────────────────────────────────────
-function BPApproach() {
-  // What success looks like: the four measures we build toward, each proven
-  // by a client who reached it on Shopify with Uncap.
-  const wins = [
-    { m: 'YoY', full: 'Year-over-year growth', dir: '↑', d: 'Vosges Chocolate grew over 40% year over year after migrating to Shopify.', c: 'Vosges Chocolate' },
-    { m: 'TCO', full: 'Total cost of ownership', dir: '↓', d: 'Canon Medical reduced their technical debt by 83% after migrating to Shopify.', c: 'Canon Medical' },
-    { m: 'AOV', full: 'Average order value', dir: '↑', d: 'Kooks Headers increased their AOV by 22% after launching on Shopify.', c: 'Kooks Headers' },
-    { m: 'B2B', full: 'B2B self-serve adoption', dir: '↑', d: 'WeldingStore increased their B2B self-serve adoption by 85%.', c: 'WeldingStore' }
-  ];
-  return (
-    <BPSection id="approach" n="04" label="What Success Looks Like" dark tail="THE PROOF">
-      <BPHeadline dark>
-        What success{' '}
-        <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, color: 'var(--uc-stone-300)' }}>looks like.</span>
-      </BPHeadline>
-      <p style={{ marginTop: 'clamp(16px, 2vw, 22px)', maxWidth: 620, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)', lineHeight: 1.5, color: 'var(--uc-stone-300)' }}>
-        The outcomes we build toward, measured on stores that made the same move to Shopify with Uncap.
-      </p>
-      <div style={{
-        marginTop: 'clamp(28px, 3.5vw, 48px)',
-        display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16
-      }}>
-        {wins.map((w, i) => (
-          <div key={i} style={{
-            background: '#0F0F0F', border: '1px solid #1F1F1F', borderRadius: 5,
-            padding: 'clamp(20px, 2.4vw, 28px)', display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: 'var(--uc-signal)' }}>{String(i + 1).padStart(2, '0')}</span>
-              <span style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--uc-signal)', flexShrink: 0 }}/>
-            </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(26px, 2.6vw, 38px)', letterSpacing: '-0.04em', lineHeight: 1, color: 'var(--uc-paper)' }}>
-                <span style={{ fontSize: '0.7em', color: 'var(--uc-signal)', flexShrink: 0 }}>{w.dir}</span><span style={{ minWidth: 0 }}>{w.m}</span>
-              </div>
-              <div style={{ marginTop: 8, fontFamily: 'var(--font-mono)', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>{w.full}</div>
-            </div>
-            <div style={{ fontFamily: 'var(--font-serif)', fontSize: 14.5, lineHeight: 1.5, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>{w.d}</div>
-            <div style={{ marginTop: 'auto', paddingTop: 14, borderTop: '1px solid #1F1F1F', fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.04em', color: 'var(--uc-stone-500)' }}>{w.c}</div>
-          </div>
-        ))}
-      </div>
-    </BPSection>
-  );
-}
-
-// ── Practice-ladder row, matching the Work page "Disciplines" section. ──────
-function BPLadderRow({ it }) {
-  const [hover, setHover] = React.useState(false);
-  return (
-    <div
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      style={{
-        padding: 'clamp(22px, 2.4vw, 30px) 14px',
-        margin: '0 -14px',
-        borderBottom: '1px solid var(--line-1)',
-        color: 'var(--fg-1)',
-        display: 'grid',
-        gridTemplateColumns: 'minmax(0, 52px) minmax(0, 2fr) minmax(0, 1.1fr) minmax(0, auto)',
-        gap: 'clamp(16px, 2vw, 32px)', alignItems: 'center',
-        position: 'relative',
-        background: hover ? 'rgba(10,10,10,0.045)' : 'transparent',
-        transition: 'background .2s var(--ease-out)'
-      }}>
-      {/* Lime accent bar — base tick at top, grows full-height on hover */}
-      <span aria-hidden="true" style={{
-        position: 'absolute', top: 0, left: 0,
-        width: hover ? 3 : 18,
-        height: hover ? '100%' : 2,
-        background: 'var(--uc-signal)',
-        transition: 'width .25s var(--ease-out), height .35s var(--ease-out)'
-      }}/>
-
-      <span style={{
-        fontFamily: 'var(--font-mono)', fontSize: 13,
-        color: hover ? 'var(--fg-1)' : 'var(--fg-3)',
-        transition: 'color .15s var(--ease-out)'
-      }}>{it.n}</span>
-
-      <span style={{
-        fontFamily: 'var(--font-hero)', fontWeight: 700,
-        fontSize: 'clamp(26px, 3vw, 48px)',
-        letterSpacing: '-0.035em', lineHeight: 1.0,
-        color: 'var(--fg-1)',
-        transform: hover ? 'translateX(6px)' : 'none',
-        transition: 'transform .25s var(--ease-out)'
-      }}>{it.t}</span>
-
-      <span style={{
-        fontFamily: 'var(--font-serif)', fontSize: 14,
-        color: 'var(--fg-2)', lineHeight: 1.45, textWrap: 'pretty'
-      }}>{it.d}</span>
-
-      <span style={{
-        display: 'flex', alignItems: 'center',
-        justifyContent: 'flex-end'
-      }}>
-        {it.tag && (
-          <span style={{
-            padding: '4px 9px',
-            background: hover ? 'var(--uc-signal)' : 'var(--uc-bone)',
-            border: '1px solid ' + (hover ? 'var(--uc-signal)' : 'var(--line-1)'),
-            borderRadius: 3,
-            fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700,
-            letterSpacing: '0.08em', textTransform: 'uppercase',
-            color: 'var(--fg-1)', whiteSpace: 'nowrap',
-            transition: 'background .2s var(--ease-out), border-color .2s var(--ease-out)'
-          }}>{it.tag}</span>
-        )}
-      </span>
-    </div>
-  );
-}
-
-// One layer in the build "stack".
 function BPBuildLayer({ L }) {
   const [hover, setHover] = React.useState(false);
   const base = L.kind === 'base';
@@ -691,7 +452,7 @@ function BPScope() {
     { code: '07', t: 'Launch & Hypercare Support',  d: 'QA, a go-live runbook, and 30-day post-launch care.', kind: 'base' }
   ];
   return (
-    <BPSection id="scope" n="05" label="Scope of Work" tail="THE SYSTEM">
+    <BPSection id="scope" n="02" label="Scope of Work" tail="THE SYSTEM">
       <div style={{ maxWidth: 720 }}>
         <BPHeadline>
           What&rsquo;s in{' '}
@@ -826,795 +587,6 @@ function BPGantt() {
   );
 }
 
-// ── 06 PERFORMANCE DESIGN ───────────────────────────────────────────────────
-// Mini faux-UI graphics for each KPI group.
-// Wireframe logo: the company logo uploaded in the GO app, else the wordmark.
-// Colors in these frames come from the profile palette (--co-prime / --co-accent).
-function CoLogo({ h }) {
-  const co = window.__bpCompany;
-  if (co && co.logoUrl) return <img src={co.logoUrl} alt={brandName()} style={{ height: h, width: 'auto', maxWidth: h * 7, display: 'block', objectFit: 'contain' }}/>;
-  return <BrandMark fontSize={Math.round(h * 0.9)} dotColor="var(--co-accent)"/>;
-}
-function GfxChrome({ children }) {
-  return (
-    <div style={{ background: 'var(--uc-paper)', border: '1px solid var(--line-1)', borderRadius: 5, overflow: 'hidden' }}>
-      <div style={{ background:'var(--uc-black)', color:'var(--uc-paper)', textAlign:'center', padding:'4px 0', fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, letterSpacing:'0.12em' }}>{bpSite().announcement}</div>
-      <div style={{ display:'flex', alignItems:'center', gap:12, padding:'9px 14px', background:'var(--hdr-bg)' }}>
-        <CoLogo h={15}/>
-        <div style={{ display:'flex', gap:11, marginLeft:6 }}>{bpSite().nav.slice(0, 4).map((x,i)=>(<span key={x} style={{ fontFamily:'var(--font-mono)', fontSize:8.5, fontWeight:700, letterSpacing:'0.04em', color:i===0?'#fff':'rgba(255,255,255,0.78)' }}>{x}</span>))}</div>
-        <div style={{ marginLeft:'auto', display:'flex', alignItems:'center', gap:8 }}>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:8, color:'rgba(255,255,255,0.85)' }}>Search…</span>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:8, fontWeight:700, color:'var(--hdr-bg)', background:'#fff', padding:'3px 8px', borderRadius:3 }}>Cart 2</span>
-        </div>
-      </div>
-      {children}
-    </div>
-  );
-}
-function GfxMegaNav() {
-  const cols = [
-    ...bpSite().mega,
-    { h: 'Featured', items: bpSite().featured }
-  ];
-  return (
-    <GfxChrome>
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(4, 1fr)', gap:1, background:'var(--line-1)' }}>
-        {cols.map((c,ci)=>(
-          <div key={ci} style={{ background:'var(--uc-paper)', padding:'12px 13px 16px', display:'flex', flexDirection:'column', gap:7 }}>
-            <div style={{ fontFamily:'var(--font-mono)', fontSize:8, fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase', color: ci===3?'var(--uc-black)':'var(--fg-3)' }}>{c.h}</div>
-            {c.items.map((it,ri)=>(<span key={ri} style={{ fontFamily:'var(--font-display)', fontWeight:ci===3&&ri===0?700:500, fontSize:10.5, letterSpacing:'-0.01em', color: ci===0&&ri===0?'var(--uc-black)':'var(--fg-2)', display:'flex', alignItems:'center', gap:5 }}>{ci===0&&ri===0 && <span style={{ width:14, height:3, background:'var(--co-prime)' }}/>}{it}</span>))}
-          </div>
-        ))}
-      </div>
-    </GfxChrome>
-  );
-}
-function GfxCollection() {
-  const tile = ['#F2A33C','color-mix(in srgb, var(--co-prime) 60%, #fff)','#7BB661','#7C6FB0','#E9B44C','#E8C87E'];
-  const tag = ['BULK',null,'NEW',null,'PRO',null];
-  const prods = [0,1,2,3,4,5].map((i) => [P(i).name, P(i).price, P(i).price === 'Quote' ? '' : '/ea', tile[i], tag[i], ['4.8','4.6','4.9','4.7','4.9','4.5'][i], ['212','158','64','309','47','521'][i]]);
-  const m0 = bpSite().mega[0], br = bpSite().brands;
-  const tc = (w) => w.charAt(0) + w.slice(1).toLowerCase();
-  const facets = [
-    { h: 'Category', items: [...m0.items, bpSite().mega[1].items[0]].map((l, i) => [l, i === 0]) },
-    { h: 'Brand', items: br.slice(0, 3).map((b, i) => [tc(b), i === 0]) },
-    { h: 'Availability', items: [['In stock', true],['Ships today', false],['Made to order', false]] }
-  ];
-  return (
-    <div style={{ background:'var(--uc-paper)', border:'1px solid var(--line-1)', borderRadius:5, overflow:'hidden' }}>
-      {/* chrome */}
-      <div style={{ background:'var(--uc-black)', color:'var(--uc-paper)', textAlign:'center', padding:'4px 0', fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, letterSpacing:'0.12em' }}>{bpSite().announcement}</div>
-      <div style={{ display:'flex', alignItems:'center', gap:11, padding:'8px 14px', background:'var(--hdr-bg)' }}>
-        <CoLogo h={13}/>
-        <div style={{ display:'flex', gap:9, marginLeft:4 }}>{bpSite().nav.slice(0, 4).map((x,i)=>(<span key={x} style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, color:i===1?'#fff':'rgba(255,255,255,0.78)' }}>{x}</span>))}</div>
-        <span style={{ marginLeft:'auto', display:'flex', alignItems:'center', gap:7 }}>
-          <span style={{ width:110, height:18, borderRadius:999, border:'1px solid rgba(255,255,255,0.6)', background:'rgba(255,255,255,0.14)', display:'flex', alignItems:'center', gap:4, padding:'0 9px', fontFamily:'var(--font-mono)', fontSize:7, color:'rgba(255,255,255,0.9)', whiteSpace:'nowrap', overflow:'hidden' }}><span style={{ fontSize:8 }}>⌕</span>Search products…</span>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, color:'var(--hdr-bg)', background:'#fff', padding:'3px 8px', borderRadius:3 }}>Cart 0</span>
-        </span>
-      </div>
-
-      {/* breadcrumb + title + sort */}
-      <div style={{ padding:'11px 14px 9px', display:'flex', alignItems:'flex-end', justifyContent:'space-between', gap:10 }}>
-        <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:7, letterSpacing:'0.1em', color:'var(--fg-3)' }}>HOME / {bpSite().mega[0].h.toUpperCase()}</span>
-          <span style={{ fontFamily:'var(--font-hero)', fontWeight:700, fontSize:19, letterSpacing:'-0.035em', color:'var(--fg-1)' }}>{bpSite().mega[0].items[0]}</span>
-        </div>
-        <div style={{ display:'flex', alignItems:'center', gap:6 }}>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:7, color:'var(--fg-3)' }}>1,284 results</span>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, color:'var(--fg-1)', border:'1px solid var(--line-2)', borderRadius:3, padding:'3px 7px' }}>Sort: Best ▾</span>
-          <span style={{ display:'flex', border:'1px solid var(--line-2)', borderRadius:3, overflow:'hidden', fontSize:8, lineHeight:1 }}><span style={{ padding:'2px 5px', color:'var(--fg-3)' }}>▦</span><span style={{ padding:'2px 5px', background:'var(--uc-black)', color:'var(--uc-paper)' }}>☰</span></span>
-        </div>
-      </div>
-
-      {/* applied filter chips */}
-      <div style={{ padding:'0 14px 10px', display:'flex', gap:5, flexWrap:'wrap', alignItems:'center' }}>
-        {[bpSite().mega[0].items[0] + ' ✕', tc(bpSite().brands[0]) + ' ✕', 'In stock ✕'].map((c,i)=>(<span key={i} style={{ fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, color:'var(--fg-1)', background:'var(--uc-bone)', border:'1px solid var(--line-2)', borderRadius:999, padding:'2px 8px' }}>{c}</span>))}
-        <span style={{ fontFamily:'var(--font-mono)', fontSize:7, color:'var(--co-accent)', fontWeight:700 }}>Clear all</span>
-      </div>
-
-      <div style={{ display:'grid', gridTemplateColumns:'104px 1fr', borderTop:'1px solid var(--line-1)' }}>
-        {/* faceted sidebar */}
-        <div style={{ borderRight:'1px solid var(--line-1)', background:'var(--uc-bone)', padding:'11px 10px', display:'flex', flexDirection:'column', gap:11 }}>
-          {facets.map((f,fi)=>(
-            <div key={fi} style={{ display:'flex', flexDirection:'column', gap:6 }}>
-              <div style={{ fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, letterSpacing:'0.1em', color:'var(--fg-3)' }}>{f.h.toUpperCase()}</div>
-              {f.items.map(([l,on],i)=>(<div key={i} style={{ display:'flex', gap:6, alignItems:'center' }}><span style={{ width:9,height:9,borderRadius:2, background:on?'var(--uc-black)':'var(--uc-paper)', border:'1px solid var(--line-2)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{on && <svg width="6" height="6" viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="var(--uc-paper)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg>}</span><span style={{ fontFamily:'var(--font-mono)', fontSize:7.5, color:on?'var(--fg-1)':'var(--fg-3)', fontWeight:on?700:400 }}>{l}</span></div>))}
-            </div>
-          ))}
-          <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
-            <div style={{ fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, letterSpacing:'0.1em', color:'var(--fg-3)' }}>PRICE</div>
-            <div style={{ height:3, background:'var(--line-1)', borderRadius:2, position:'relative' }}><span style={{ position:'absolute', left:'15%', right:'35%', top:0, bottom:0, background:'var(--uc-black)', borderRadius:2 }}/><span style={{ position:'absolute', left:'15%', top:'50%', transform:'translate(-50%,-50%)', width:7, height:7, borderRadius:999, background:'var(--uc-paper)', border:'1.5px solid var(--uc-black)' }}/><span style={{ position:'absolute', left:'65%', top:'50%', transform:'translate(-50%,-50%)', width:7, height:7, borderRadius:999, background:'var(--uc-paper)', border:'1.5px solid var(--uc-black)' }}/></div>
-            <div style={{ display:'flex', justifyContent:'space-between', fontFamily:'var(--font-mono)', fontSize:6.5, color:'var(--fg-3)' }}><span>$3</span><span>$90</span></div>
-          </div>
-        </div>
-
-        {/* product list */}
-        <div style={{ padding:'0 12px 4px', display:'flex', flexDirection:'column', minWidth:0 }}>
-          <div style={{ display:'flex', justifyContent:'space-between', padding:'7px 0 5px', borderBottom:'1px solid var(--line-2)', fontFamily:'var(--font-mono)', fontSize:6, fontWeight:700, letterSpacing:'0.1em', color:'var(--fg-3)' }}><span>PRODUCT</span><span style={{ width:158, paddingLeft:8 }}>PRICE &amp; ORDER</span></div>
-          {prods.map((p,i)=>(
-            <div key={i} style={{ display:'flex', alignItems:'center', gap:9, padding:'7px 0', borderBottom: i < prods.length-1 ? '1px solid var(--line-1)' : 'none' }}>
-              <div style={{ width:42, height:42, flexShrink:0, background:`linear-gradient(140deg, ${p[3]}, var(--uc-bone))`, border:'1px solid var(--line-1)', borderRadius:3, position:'relative' }}>
-                {p[4] && <span style={{ position:'absolute', top:3, left:3, padding:'1px 4px', background:p[4]==='NEW'?'var(--co-accent)':(p[4]==='PRO'?'var(--uc-black)':'var(--co-prime)'), color:'#fff', borderRadius:2, fontFamily:'var(--font-mono)', fontSize:5, fontWeight:800 }}>{p[4]}</span>}
-              </div>
-              <div style={{ flex:1, minWidth:0, display:'flex', flexDirection:'column', gap:3 }}>
-                <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:8.5, letterSpacing:'-0.01em', color:'var(--fg-1)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{p[0]}</span>
-                <div style={{ display:'flex', alignItems:'center', gap:3, whiteSpace:'nowrap', overflow:'hidden' }}><span style={{ fontFamily:'var(--font-mono)', fontSize:6, color:'var(--co-accent)' }}>★★★★★</span><span style={{ fontFamily:'var(--font-mono)', fontSize:6, color:'var(--fg-3)' }}>{p[5]} ({p[6]})</span></div>
-                <span style={{ fontFamily:'var(--font-mono)', fontSize:6, color:'var(--fg-3)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>SKU ML-{1040 + i * 7} · {i === 3 ? 'Ships in 3 days' : 'In stock'}</span>
-              </div>
-              {/* order box: price, qty and the call to action */}
-              <div style={{ width:158, flexShrink:0, alignSelf:'stretch', display:'flex', alignItems:'center', gap:6, padding:'5px 7px', background:'color-mix(in srgb, var(--hdr-bg) 6%, #fff)', border:'1px solid color-mix(in srgb, var(--hdr-bg) 22%, #fff)', borderRadius:4 }}>
-                <div style={{ flex:1, minWidth:0, display:'flex', flexDirection:'column', gap:2 }}>
-                  <span style={{ fontFamily:'var(--font-mono)', fontSize:9, fontWeight:700, color:'var(--fg-1)', whiteSpace:'nowrap' }}>{p[1]}<span style={{ fontSize:6, fontWeight:400, color:'var(--fg-3)' }}> {p[2]}</span></span>
-                  <span style={{ fontFamily:'var(--font-mono)', fontSize:5.5, fontWeight:700, color:'var(--co-prime)', whiteSpace:'nowrap' }}>Account price ✓</span>
-                </div>
-                <span style={{ flexShrink:0, display:'flex', alignItems:'center', background:'#fff', border:'1px solid var(--line-2)', borderRadius:3, fontFamily:'var(--font-mono)', fontSize:7, color:'var(--fg-2)' }}><span style={{ padding:'2px 4px' }}>−</span><span style={{ padding:'2px 3px', fontWeight:700, color:'var(--fg-1)' }}>1</span><span style={{ padding:'2px 4px' }}>+</span></span>
-                {p[1] === 'Quote'
-                  ? <span style={{ flexShrink:0, width:34, textAlign:'center', padding:'3px 0', background:'#fff', border:'1px solid var(--uc-black)', borderRadius:3, fontFamily:'var(--font-display)', fontSize:7, fontWeight:800, color:'var(--fg-1)' }}>Quote</span>
-                  : <span style={{ flexShrink:0, width:34, textAlign:'center', padding:'4px 0', background:'var(--co-accent)', borderRadius:3, fontFamily:'var(--font-display)', fontSize:7, fontWeight:800, color:'#fff' }}>Add</span>}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* pagination */}
-      <div style={{ padding:'9px 14px', borderTop:'1px solid var(--line-1)', display:'flex', alignItems:'center', justifyContent:'center', gap:5 }}>
-        {['‹','1','2','3','…','42','›'].map((n,i)=>(<span key={i} style={{ minWidth:15, textAlign:'center', fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, color:n==='1'?'var(--uc-paper)':'var(--fg-2)', background:n==='1'?'var(--uc-black)':'transparent', borderRadius:2, padding:'2px 4px' }}>{n}</span>))}
-      </div>
-    </div>
-  );
-}
-function GfxCart() {
-  const lines=[[P(0).name,'12+','$31.20','$374'],[P(1).name,'4+','$39.00','$156'],[P(2).name,'5+','$20.00','$100']];
-  const grid=[0,1,2,3,4,5].map((i) => [P(i).name, P(i).price, ['#E8C87E','#F2A33C','#7BB661','#7C6FB0','#E9B44C','color-mix(in srgb, var(--co-prime) 60%, #fff)'][i], i === 0 ? 'BULK' : (i === 2 ? 'NEW' : null)]);
-  return (
-    <div style={{ position:'relative', background:'var(--uc-paper)', border:'1px solid var(--line-1)', borderRadius:5, overflow:'hidden' }}>
-      {/* Full CATEGORY page behind */}
-      <div>
-        <div style={{ background:'var(--uc-black)', color:'var(--uc-paper)', textAlign:'center', padding:'4px 0', fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, letterSpacing:'0.12em' }}>{bpSite().announcement}</div>
-        <div style={{ display:'flex', alignItems:'center', gap:11, padding:'8px 14px', background:'var(--hdr-bg)' }}>
-          <CoLogo h={13}/>
-          <div style={{ display:'flex', gap:9, marginLeft:4 }}>{bpSite().nav.slice(0, 4).map((x,i)=>(<span key={x} style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, color:i===0?'#fff':'rgba(255,255,255,0.78)' }}>{x}</span>))}</div>
-          <span style={{ marginLeft:'auto', fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, color:'var(--hdr-bg)', background:'#fff', padding:'3px 8px', borderRadius:3 }}>Cart 3</span>
-        </div>
-        {/* category title + breadcrumb */}
-        <div style={{ padding:'11px 14px 9px', display:'flex', alignItems:'baseline', justifyContent:'space-between' }}>
-          <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
-            <span style={{ fontFamily:'var(--font-mono)', fontSize:7, letterSpacing:'0.1em', color:'var(--fg-3)' }}>HOME / {bpSite().mega[0].h.toUpperCase()}</span>
-            <span style={{ fontFamily:'var(--font-hero)', fontWeight:700, fontSize:19, letterSpacing:'-0.035em', color:'var(--fg-1)' }}>{bpSite().mega[0].h}</span>
-          </div>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:7.5, color:'var(--fg-3)' }}>48 products · Sort ▾</span>
-        </div>
-        {/* filter chips */}
-        <div style={{ display:'flex', gap:6, padding:'0 14px 11px' }}>{[...bpSite().mega[0].items.slice(0, 3), 'In stock'].map((f,i)=>(<span key={f} style={{ padding:'3px 9px', borderRadius:999, border:'1px solid', borderColor:i===0?'var(--uc-black)':'var(--line-1)', background:i===0?'var(--uc-black)':'transparent', color:i===0?'var(--uc-paper)':'var(--fg-2)', fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700 }}>{f}</span>))}</div>
-        {/* product grid */}
-        <div style={{ padding:'0 14px 14px', display:'grid', gridTemplateColumns:'repeat(3, 1fr)', gap:9 }}>
-          {grid.map((p,i)=>(
-            <div key={i} style={{ display:'flex', flexDirection:'column', gap:5 }}>
-              <div style={{ aspectRatio:'1/1', borderRadius:3, background:`linear-gradient(140deg, ${p[2]}, var(--uc-bone))`, position:'relative' }}>{p[3] && <span style={{ position:'absolute', top:5, left:5, padding:'1px 6px', background:p[3]==='BEST'?'var(--co-prime)':'var(--co-accent)', color:'#fff', borderRadius:2, fontFamily:'var(--font-mono)', fontSize:5.5, fontWeight:800 }}>{p[3]}</span>}<span style={{ position:'absolute', bottom:5, right:5, width:16, height:16, borderRadius:999, background:'var(--uc-paper)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:10, color:'var(--fg-1)' }}>＋</span></div>
-              <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:8.5, letterSpacing:'-0.01em', color:'var(--fg-1)' }}>{p[0]}</span>
-              <span style={{ fontFamily:'var(--font-mono)', fontSize:8, fontWeight:700, color:'var(--fg-1)' }}>{p[1]}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Dim scrim */}
-      <div aria-hidden="true" style={{ position:'absolute', inset:0, background:'rgba(10,10,10,0.42)' }}/>
-
-      {/* Cart drawer — floating, with margin on top/bottom/side */}
-      <div style={{
-        position:'absolute', top:14, right:14, bottom:14, width:'54%',
-        background:'var(--uc-paper)', border:'1px solid var(--line-2)', borderRadius:6,
-        boxShadow:'0 18px 40px -16px rgba(10,10,10,0.5)',
-        display:'flex', flexDirection:'column', overflow:'hidden'
-      }}>
-        {/* header */}
-        <div style={{ padding:'9px 13px', borderBottom:'1px solid var(--line-1)', background:'var(--uc-bone)', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-          <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:12 }}>Your cart</span>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:8.5, color:'var(--fg-3)' }}>3 ITEMS · ✕</span>
-        </div>
-        {/* free shipping progress */}
-        <div style={{ padding:'9px 13px', borderBottom:'1px solid var(--line-1)', background:'var(--uc-cream)' }}>
-          <div style={{ fontFamily:'var(--font-mono)', fontSize:8, color:'var(--fg-1)', marginBottom:5 }}>🚚 You&rsquo;ve unlocked <span style={{ color:'var(--co-prime)', fontWeight:700 }}>FREE shipping</span></div>
-          <div style={{ height:4, background:'var(--line-1)', borderRadius:999, overflow:'hidden' }}><span style={{ display:'block', width:'100%', height:'100%', background:'var(--co-prime)' }}/></div>
-        </div>
-        {/* lines */}
-        {lines.map((l,i)=>(
-          <div key={i} style={{ padding:'8px 13px', borderBottom:'1px solid var(--line-1)', display:'grid', gridTemplateColumns:'26px 1fr auto', gap:9, alignItems:'center' }}>
-            <div style={{ width:26, height:26, borderRadius:3, background:'linear-gradient(135deg, var(--uc-stone-200), var(--uc-bone))' }}/>
-            <div><div style={{ fontFamily:'var(--font-display)', fontWeight:600, fontSize:10, color:'var(--fg-1)' }}>{l[0]}</div><div style={{ fontFamily:'var(--font-mono)', fontSize:8, color:'var(--fg-3)' }}>qty {l[1]} · <span style={{ color:'var(--co-accent)', fontWeight:700 }}>{l[2]}</span></div></div>
-            <span style={{ fontFamily:'var(--font-mono)', fontSize:9.5, fontWeight:700 }}>{l[3]}</span>
-          </div>
-        ))}
-        {/* upsells */}
-        <div style={{ padding:'9px 13px', background:'var(--uc-cream)', borderBottom:'1px solid var(--line-1)' }}>
-          <div style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, letterSpacing:'0.1em', color:'var(--fg-3)', marginBottom:6 }}>PAIRS WELL WITH</div>
-          <div style={{ display:'flex', gap:6 }}>{[P(5),P(6),P(7)].map((p) => [p.name, p.price]).map((u,i)=>(<div key={i} style={{ flex:1, border:'1px solid var(--line-1)', borderRadius:3, padding:5, display:'flex', flexDirection:'column', gap:3, background:'var(--uc-paper)' }}><div style={{ aspectRatio:'1/1', background:'var(--uc-stone-200)', borderRadius:2 }}/><span style={{ fontFamily:'var(--font-display)', fontWeight:600, fontSize:7, color:'var(--fg-1)' }}>{u[0]}</span><span style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, color:'var(--uc-black)' }}>+ {u[1]}</span></div>))}</div>
-        </div>
-        {/* StorePro subscription upgrade */}
-        <div style={{ padding:'10px 13px', background:'var(--uc-black)', color:'var(--uc-paper)', borderBottom:'1px solid var(--line-1)', display:'flex', gap:9, alignItems:'center' }}>
-          <span style={{ width:18, height:18, borderRadius:999, border:'2px solid var(--co-prime)', flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center' }}><span style={{ width:7, height:7, borderRadius:999, background:'var(--co-prime)' }}/></span>
-          <div style={{ flex:1 }}><div style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:9.5, color:'var(--uc-paper)' }}>{brandName()} account <span style={{ color:'var(--co-prime)' }}>#40218</span></div><div style={{ fontFamily:'var(--font-mono)', fontSize:7, color:'var(--uc-stone-300)' }}>Contract pricing + NET terms at checkout</div></div>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:800, color:'#fff', background:'var(--co-accent)', padding:'4px 8px', borderRadius:3 }}>LINK</span>
-        </div>
-        {/* totals + checkout */}
-        <div style={{ marginTop:'auto', padding:'10px 13px', borderTop:'1px solid var(--line-1)' }}>
-          <div style={{ display:'flex', justifyContent:'space-between', fontFamily:'var(--font-mono)', fontSize:8.5, color:'var(--fg-3)', marginBottom:3 }}><span>Subtotal</span><span>$630</span></div>
-          <div style={{ display:'flex', justifyContent:'space-between', fontFamily:'var(--font-mono)', fontSize:8.5, color:'var(--co-prime)', marginBottom:7 }}><span>Account pricing</span><span>−$78</span></div>
-          <span style={{ display:'block', textAlign:'center', padding:'9px', background:'var(--co-accent)', color:'#fff', borderRadius:3, fontSize:10, fontWeight:700 }}>Checkout · NET-30 · $552</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-function GfxPDP() {
-  return (
-    <div style={{ background:'var(--uc-paper)', border:'1px solid var(--line-1)', borderRadius:5, overflow:'hidden' }}>
-      {/* chrome */}
-      <div style={{ background:'var(--uc-black)', color:'var(--uc-paper)', textAlign:'center', padding:'4px 0', fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, letterSpacing:'0.12em' }}>{bpSite().announcement}</div>
-      <div style={{ display:'flex', alignItems:'center', gap:11, padding:'8px 14px', background:'var(--hdr-bg)' }}>
-        <CoLogo h={13}/>
-        <div style={{ display:'flex', gap:9, marginLeft:4 }}>{bpSite().nav.slice(0, 4).map((x,i)=>(<span key={x} style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, color:i===0?'#fff':'rgba(255,255,255,0.78)' }}>{x}</span>))}</div>
-        <span style={{ marginLeft:'auto', fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, color:'var(--hdr-bg)', background:'#fff', padding:'3px 8px', borderRadius:3 }}>Cart 2</span>
-      </div>
-      {/* breadcrumb */}
-      <div style={{ padding:'8px 14px 0', fontFamily:'var(--font-mono)', fontSize:7, letterSpacing:'0.08em', color:'var(--fg-3)' }}>HOME / {bpSite().mega[0].h.toUpperCase()} / {bpSite().mega[0].items[0].toUpperCase()}</div>
-
-      {/* gallery + buy box */}
-      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:13, padding:'9px 14px 13px' }}>
-        {/* gallery */}
-        <div style={{ display:'grid', gridTemplateColumns:'26px 1fr', gap:7 }}>
-          <div style={{ display:'flex', flexDirection:'column', gap:6 }}>{['var(--co-prime)','color-mix(in srgb, var(--co-prime) 35%, #000)','#7C6FB0','#E9B44C'].map((c,i)=>(<div key={i} style={{ aspectRatio:'1/1', borderRadius:3, background:`linear-gradient(140deg, ${c}, var(--uc-bone))`, border:i===0?'1.5px solid var(--uc-black)':'1px solid var(--line-1)' }}/>))}</div>
-          <div style={{ aspectRatio:'4/4.6', borderRadius:4, background:'radial-gradient(120% 90% at 65% 20%, var(--co-prime), color-mix(in srgb, var(--co-prime) 35%, #000) 60%, color-mix(in srgb, var(--co-prime) 22%, #000))', position:'relative', overflow:'hidden' }}>
-            <span style={{ position:'absolute', top:8, left:8, padding:'2px 7px', background:'var(--co-prime)', color:'#fff', borderRadius:999, fontFamily:'var(--font-mono)', fontSize:6, fontWeight:800, letterSpacing:'0.06em' }}>BEST SELLER</span>
-            <svg viewBox="0 0 100 100" style={{ position:'absolute', bottom:'4%', right:'2%', width:'80%', opacity:0.92 }}><circle cx="50" cy="52" r="26" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="1.7"/><circle cx="50" cy="52" r="11" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.4"/><circle cx="50" cy="52" r="3.5" fill="rgba(255,255,255,0.3)"/></svg>
-            <span style={{ position:'absolute', bottom:8, left:8, display:'flex', gap:4 }}>{[0,1,2,3].map(i=>(<span key={i} style={{ width:5, height:5, borderRadius:999, background:i===0?'#fff':'rgba(255,255,255,0.45)' }}/>))}</span>
-          </div>
-        </div>
-
-        {/* buy box */}
-        <div style={{ display:'flex', flexDirection:'column', gap:7 }}>
-          <div style={{ fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, letterSpacing:'0.12em', color:'var(--co-prime)' }}>{brandName().toUpperCase()} · IN STOCK · SHIPS TODAY</div>
-          <div style={{ fontFamily:'var(--font-hero)', fontWeight:700, fontSize:21, letterSpacing:'-0.04em', lineHeight:0.9, color:'var(--fg-1)' }}>{P(0).name}<br/><span style={{ fontFamily:'var(--font-serif)', fontWeight:400, fontSize:16 }}>{bpSite().pdp.sub}</span></div>
-          <div style={{ display:'flex', alignItems:'center', gap:6, fontFamily:'var(--font-mono)', fontSize:8 }}><span style={{ color:'var(--co-accent)' }}>★★★★★</span><span style={{ color:'var(--fg-3)' }}>4.9 · 128 reviews</span></div>
-          {/* swatches */}
-          <div style={{ display:'flex', gap:5, marginTop:1 }}>{['var(--co-prime)','#1F1F1F','#E9B44C','#7C6FB0'].map((c,i)=>(<span key={i} style={{ width:16, height:16, borderRadius:999, background:c, border:i===0?'1.5px solid var(--uc-black)':'1px solid var(--line-1)', boxShadow:i===0?'0 0 0 2px var(--uc-paper) inset':'none' }}/>))}</div>
-          {/* configuration — configurable product */}
-          <div style={{ marginTop:1 }}>
-            <div style={{ fontFamily:'var(--font-mono)', fontSize:6.5, fontWeight:700, letterSpacing:'0.1em', color:'var(--fg-3)', marginBottom:4 }}>CONFIGURATION</div>
-            <div style={{ display:'flex', gap:4 }}>{[['Each',false],['Pack of 10',true],['Pack of 50',false]].map(([l,on],i)=>(<span key={i} style={{ flex:1, padding:'5px 2px', textAlign:'center', border:'1px solid', borderColor:on?'var(--uc-black)':'var(--line-1)', borderRadius:3, fontFamily:'var(--font-mono)', fontSize:6, fontWeight:700, color:on?'var(--uc-paper)':'var(--fg-2)', background:on?'var(--uc-black)':'transparent', whiteSpace:'nowrap' }}>{l}</span>))}</div>
-          </div>
-          {/* live stock (ERP) + account price */}
-          <div style={{ marginTop:2, border:'1px solid var(--line-1)', borderRadius:3, overflow:'hidden' }}>
-            <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)' }}>{[['IN STOCK','142'],['WAREHOUSE','Main'],['SHIPS','Today'],['YOUR PRICE',P(0).price]].map((t,i)=>(
-              <div key={i} style={{ padding:'4px 2px', textAlign:'center', borderLeft:i?'1px solid var(--line-1)':'none' }}>
-                <div style={{ fontFamily:'var(--font-mono)', fontSize:6.5, fontWeight:700, color:'var(--fg-3)', letterSpacing:'0.04em' }}>{t[0]}</div>
-                <div style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, color:'var(--fg-1)', marginTop:2 }}>{t[1]}</div>
-              </div>))}</div>
-          </div>
-          {/* CTAs */}
-          <div style={{ display:'flex', flexDirection:'column', gap:6, marginTop:2 }}>
-            <div style={{ display:'flex', gap:6 }}>
-              <div style={{ display:'flex', alignItems:'center', border:'1px solid var(--uc-black)', borderRadius:3, overflow:'hidden' }}>
-                <span style={{ padding:'0 8px', fontFamily:'var(--font-mono)', fontSize:11, fontWeight:700, color:'var(--fg-2)' }}>–</span>
-                <span style={{ padding:'8px 4px', minWidth:18, textAlign:'center', fontFamily:'var(--font-mono)', fontSize:9, fontWeight:700, color:'var(--fg-1)', borderLeft:'1px solid var(--line-1)', borderRight:'1px solid var(--line-1)' }}>1</span>
-                <span style={{ padding:'0 8px', fontFamily:'var(--font-mono)', fontSize:11, fontWeight:700, color:'var(--fg-2)' }}>+</span>
-              </div>
-              <span style={{ flex:1, padding:'8px', textAlign:'center', background:'var(--co-accent)', color:'#fff', borderRadius:3, fontFamily:'var(--font-display)', fontSize:9.5, fontWeight:800 }}>Add to cart</span>
-            </div>
-            <span style={{ padding:'7px', textAlign:'center', border:'1px solid var(--uc-black)', borderRadius:3, fontFamily:'var(--font-display)', fontSize:9, fontWeight:700, color:'var(--fg-1)' }}>Request a Quote</span>
-          </div>
-          {/* trust row */}
-          <div style={{ display:'flex', gap:8, marginTop:3, flexWrap:'wrap' }}>{bpSite().trust.map(t=>(<span key={t} style={{ fontFamily:'var(--font-mono)', fontSize:6.5, fontWeight:700, color:'var(--fg-3)' }}>{t}</span>))}</div>
-          {/* frequently bought together (compact, in buy box) */}
-          <div style={{ marginTop:7, paddingTop:9, borderTop:'1px solid var(--line-1)' }}>
-            <div style={{ fontFamily:'var(--font-mono)', fontSize:6.5, fontWeight:700, letterSpacing:'0.1em', color:'var(--fg-3)', marginBottom:6 }}>FREQUENTLY BOUGHT TOGETHER</div>
-            <div style={{ display:'flex', alignItems:'center', gap:5, marginBottom:8 }}>
-              {[[P(0).name,P(0).price,'var(--co-prime)'],[P(1).name,P(1).price,'#F2A33C'],[P(2).name,P(2).price,'#7BB661']].map((p,i)=>(
-                <React.Fragment key={i}>
-                  {i>0 && <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:11, color:'var(--fg-3)', flexShrink:0 }}>+</span>}
-                  <div style={{ flex:1, display:'flex', flexDirection:'column', gap:3 }}>
-                    <div style={{ aspectRatio:'1/0.82', borderRadius:3, background:`linear-gradient(140deg, ${p[2]}, var(--uc-bone))` }}/>
-                    <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:6.5, letterSpacing:'-0.01em', color:'var(--fg-1)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{p[0]}</span>
-                    <span style={{ fontFamily:'var(--font-mono)', fontSize:6.5, fontWeight:700, color:'var(--fg-1)' }}>{p[1]}</span>
-                  </div>
-                </React.Fragment>
-              ))}
-            </div>
-            <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-              <span style={{ fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, color:'var(--fg-3)', whiteSpace:'nowrap' }}>Bundle <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:12, color:'var(--fg-1)' }}>{bundlePrice()}</span></span>
-              <span style={{ flex:1, padding:'6px', textAlign:'center', background:'var(--co-accent)', color:'#fff', borderRadius:3, fontFamily:'var(--font-display)', fontSize:8.5, fontWeight:700 }}>Add all 3</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* specs + highlights */}
-      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:1, background:'var(--line-1)', borderTop:'1px solid var(--line-1)' }}>
-        <div style={{ background:'var(--uc-paper)', padding:'11px 14px' }}>
-          <div style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, letterSpacing:'0.1em', color:'var(--fg-3)', marginBottom:7 }}>SPECIFICATIONS</div>
-          {bpSite().pdp.specs.map((r,i)=>(<div key={i} style={{ display:'flex', justifyContent:'space-between', padding:'4px 0', borderTop:i?'1px solid var(--line-1)':'none', fontFamily:'var(--font-mono)', fontSize:8 }}><span style={{ color:'var(--fg-3)' }}>{r[0]}</span><span style={{ color:'var(--fg-1)', fontWeight:700 }}>{r[1]}</span></div>))}
-        </div>
-        <div style={{ background:'var(--uc-cream)', padding:'11px 14px' }}>
-          <div style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, letterSpacing:'0.1em', color:'var(--fg-3)', marginBottom:7 }}>WHY BUYERS CHOOSE IT</div>
-          <div style={{ display:'flex', flexDirection:'column', gap:6 }}>{bpSite().pdp.why.map((t,i)=>(<div key={i} style={{ display:'grid', gridTemplateColumns:'12px 1fr', gap:7, alignItems:'start' }}><span style={{ width:10, height:10, borderRadius:999, background:'var(--co-prime)', marginTop:1, display:'flex', alignItems:'center', justifyContent:'center' }}><svg width="6" height="6" viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span style={{ fontFamily:'var(--font-serif)', fontSize:9, lineHeight:1.35, color:'var(--fg-2)' }}>{t}</span></div>))}</div>
-        </div>
-      </div>
-
-      {/* review highlight */}
-      <div style={{ padding:'11px 14px', borderTop:'1px solid var(--line-1)', display:'flex', gap:10, alignItems:'center', background:'var(--uc-paper)' }}>
-        <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:24, letterSpacing:'-0.04em', color:'var(--fg-1)' }}>4.9</span>
-        <div style={{ flex:1 }}>
-          <div style={{ fontFamily:'var(--font-mono)', fontSize:8, color:'var(--co-accent)' }}>★★★★★</div>
-          <div style={{ fontFamily:'var(--font-serif)', fontStyle:'italic', fontSize:9, lineHeight:1.35, color:'var(--fg-2)', marginTop:2 }}>“{bpSite().review}”</div>
-        </div>
-        <span style={{ fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, color:'var(--fg-3)', whiteSpace:'nowrap' }}>VERIFIED ✓</span>
-      </div>
-
-      {/* you may also like */}
-      <div style={{ padding:'11px 14px', borderTop:'1px solid var(--line-1)', background:'var(--uc-bone)' }}>
-        <div style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, letterSpacing:'0.1em', color:'var(--fg-3)', marginBottom:8 }}>COMPLETE THE SET</div>
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:7 }}>{[[P(4).name,P(4).price,'#F2A33C'],[P(5).name,P(5).price,'#7BB661'],[P(6).name,P(6).price,'#7C6FB0'],[P(7).name,P(7).price,'#E9B44C']].map((p,i)=>(<div key={i} style={{ display:'flex', flexDirection:'column', gap:4 }}><div style={{ aspectRatio:'1/1', borderRadius:3, background:`linear-gradient(140deg, ${p[2]}, var(--uc-bone))` }}/><span style={{ fontFamily:'var(--font-display)', fontWeight:600, fontSize:7.5, color:'var(--fg-1)' }}>{p[0]}</span><span style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, color:'var(--fg-1)' }}>{p[1]}</span></div>))}</div>
-      </div>
-    </div>
-  );
-}
-
-function GfxPortal() {
-  const rows=[['#PO-9421','24 SKUs','Approved'],['#PO-9420','8 SKUs','Picking'],['#PO-9419','142 SKUs','Pending'],['#PO-9418','36 SKUs','Shipped'],['#PO-9417','12 SKUs','Delivered'],['#PO-9416','64 SKUs','Delivered']];
-  const nav=[['◧','Dashboard',true],['▤','Orders',false],['❏','Quotes',false],['♡','Saved lists',false],['⚙','Team',false]];
-  return (
-    <div style={{ background:'var(--uc-paper)', border:'1px solid var(--line-1)', borderRadius:5, overflow:'hidden' }}>
-      {/* chrome */}
-      <div style={{ background:'var(--uc-black)', color:'var(--uc-paper)', textAlign:'center', padding:'4px 0', fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, letterSpacing:'0.12em' }}>ACCOUNT #40218 · NET-30 TERMS ACTIVE</div>
-      <div style={{ display:'flex', alignItems:'center', gap:11, padding:'8px 14px', background:'var(--hdr-bg)' }}>
-        <CoLogo h={13}/>
-        <span style={{ marginLeft:'auto', display:'flex', alignItems:'center', gap:7 }}>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, color:'#fff' }}>ACME BUYER CO.</span>
-          <span style={{ width:18, height:18, borderRadius:999, background:'#fff', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'var(--font-mono)', fontSize:7, fontWeight:800, color:'var(--hdr-bg)' }}>L</span>
-        </span>
-      </div>
-
-      {/* body: sidebar + content */}
-      <div style={{ display:'grid', gridTemplateColumns:'112px 1fr', gap:1, background:'var(--line-1)' }}>
-        {/* sidebar */}
-        <div style={{ background:'var(--uc-bone)', padding:'11px 10px', display:'flex', flexDirection:'column', gap:3 }}>
-          {nav.map((n,i)=>(<div key={i} style={{ display:'flex', alignItems:'center', gap:7, padding:'5px 7px', borderRadius:3, background:n[2]?'var(--uc-black)':'transparent' }}><span style={{ fontSize:9, color:n[2]?'var(--co-prime)':'var(--fg-3)' }}>{n[0]}</span><span style={{ fontFamily:'var(--font-mono)', fontSize:8, fontWeight:700, color:n[2]?'var(--uc-paper)':'var(--fg-2)' }}>{n[1]}</span></div>))}
-          <div style={{ marginTop:'auto', padding:'8px 7px 0' }}><div style={{ fontFamily:'var(--font-mono)', fontSize:6.5, color:'var(--fg-3)', lineHeight:1.5 }}>CREDIT LINE<br/><span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:13, letterSpacing:'-0.02em', color:'var(--fg-1)' }}>$118k</span> open</div></div>
-        </div>
-
-        {/* content */}
-        <div style={{ background:'var(--uc-paper)', display:'flex', flexDirection:'column' }}>
-          {/* welcome */}
-          <div style={{ padding:'11px 14px 9px', display:'flex', alignItems:'flex-end', justifyContent:'space-between' }}>
-            <div>
-              <div style={{ fontFamily:'var(--font-mono)', fontSize:7, letterSpacing:'0.1em', color:'var(--fg-3)' }}>WELCOME BACK</div>
-              <div style={{ fontFamily:'var(--font-hero)', fontWeight:700, fontSize:17, letterSpacing:'-0.035em', color:'var(--fg-1)' }}>Dana</div>
-            </div>
-            <span style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:800, color:'#fff', background:'var(--co-accent)', padding:'4px 9px', borderRadius:3 }}>+ New order</span>
-          </div>
-          {/* stat tiles */}
-          <div style={{ padding:'0 14px 10px', display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:8 }}>
-            {[['14','OPEN ORDERS'],['4','QUOTES'],['$612k','YTD SPEND']].map((s,i)=>(<div key={i} style={{ border:'1px solid var(--line-1)', borderRadius:4, padding:'8px 10px' }}><div style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:18, letterSpacing:'-0.03em', color:'var(--fg-1)' }}>{s[0]}</div><div style={{ fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, letterSpacing:'0.08em', color:'var(--fg-3)', marginTop:2 }}>{s[1]}</div></div>))}
-          </div>
-          {/* recent orders / quick reorder */}
-          <div style={{ padding:'0 14px 12px' }}>
-            <div style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, letterSpacing:'0.1em', color:'var(--fg-3)', paddingBottom:6 }}>RECENT ORDERS · QUICK REORDER</div>
-            {rows.map((r,i)=>(<div key={i} style={{ display:'grid', gridTemplateColumns:'70px 1fr auto auto', gap:8, alignItems:'center', padding:'6px 0', borderTop:'1px solid var(--line-1)' }}>
-              <span style={{ fontFamily:'var(--font-mono)', fontSize:9, fontWeight:600, color:'var(--fg-1)' }}>{r[0]}</span>
-              <span style={{ fontFamily:'var(--font-mono)', fontSize:8.5, color:'var(--fg-3)' }}>{r[1]}</span>
-              <span style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, color: r[2]==='Approved'?'var(--uc-paper)':'var(--fg-3)', background: r[2]==='Approved'?'var(--uc-black)':'transparent', border: r[2]==='Approved'?'none':'1px solid var(--line-1)', padding:'2px 6px', borderRadius:2 }}>{r[2]}</span>
-              <span style={{ fontFamily:'var(--font-mono)', fontSize:8, fontWeight:700, color:'#fff', background:'var(--co-accent)', padding:'2px 7px', borderRadius:2 }}>Reorder</span>
-            </div>))}
-          </div>
-        </div>
-      </div>
-
-      {/* SMS / email commerce strip */}
-    </div>
-  );
-}
-
-// Marketlab's live menu: a Categories / Our Brands / Departments bar under the
-// logo, opening a two-column panel (categories, then the open one's items).
-const ML_CATEGORIES = ['Carts & Furniture', 'Dispensers', 'Safety', 'Equipment Covers', 'Nursing and Medical Bags', 'Patient Eye Protection', 'Tubes Caps Racks', 'Diagnostics', 'Airway Management', 'Phlebotomy', 'Infection Prevention', 'Ultrasound Gel', 'Specimen Collection', 'Organization', 'Patient Positioning', 'Patient Comfort', 'Specimen Transport', 'Processing Tools', 'Shop All Categories'];
-const ML_DISPENSERS = ['Anesthesia Dispensers', 'Bulk Dispensers', 'Catheter Dispensers', 'Cleaning Stations', 'Eye Protection Dispensers', 'Face Mask Dispensers', 'Glove Dispensers', 'Hand Sanitizer Dispensers', 'Hygiene Stations', 'Label Dispensers', 'Laboratory Dispensers', 'PPE Organizers', 'Specific Use Dispensers', 'Shop All Dispensers'];
-function GfxHomepage() {
-  const nav = ['Categories', 'Our Brands', 'Departments'];
-  const brands = bpSite().brands;
-  const feat = [[P(0).name,P(0).price,'#F2A33C','NEW'],[P(1).name,P(1).price,'#E8C87E',null],[P(2).name,P(2).price,'#7BB661','BULK'],[P(3).name,P(3).price,'color-mix(in srgb, var(--co-prime) 60%, #fff)',null]];
-  return (
-    <div style={{ background:'var(--uc-paper)', border:'1px solid var(--line-1)', borderRadius:5, overflow:'hidden' }}>
-      {/* announcement */}
-      <div style={{ background:'var(--uc-black)', color:'var(--uc-paper)', textAlign:'center', padding:'4px 0', fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, letterSpacing:'0.12em' }}>{bpSite().announcement}</div>
-      {/* header */}
-      <div style={{ display:'flex', alignItems:'center', gap:11, padding:'9px 14px 0', background:'var(--hdr-bg)' }}>
-        <CoLogo h={17}/>
-        <span style={{ marginLeft:'auto', display:'flex', alignItems:'center', gap:7 }}>
-          <span style={{ width:78, height:18, borderRadius:999, border:'1px solid rgba(255,255,255,0.6)', background:'rgba(255,255,255,0.14)', display:'flex', alignItems:'center', gap:4, padding:'0 8px', fontFamily:'var(--font-mono)', fontSize:7, color:'rgba(255,255,255,0.9)', whiteSpace:'nowrap', overflow:'hidden' }}><span style={{ fontSize:8 }}>⌕</span>Search…</span>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, color:'var(--hdr-bg)', background:'#fff', padding:'3px 8px', borderRadius:3 }}>Cart 6</span>
-        </span>
-      </div>
-      <div style={{ display:'flex', gap:16, padding:'7px 14px 8px', background:'var(--hdr-bg)' }}>{nav.map((x,i)=>(<span key={x} style={{ fontFamily:'var(--font-display)', fontSize:8.5, fontWeight:700, color:'#fff', textDecoration:i===0?'underline':'none', textUnderlineOffset:2 }}>{x}</span>))}</div>
-
-      {/* hero + mega menu overlay */}
-      <div style={{ position:'relative', height:282, background:'linear-gradient(100deg, color-mix(in srgb, var(--co-prime) 18%, #000) 0%, color-mix(in srgb, var(--co-prime) 40%, #000) 55%, color-mix(in srgb, var(--co-prime) 35%, #000) 135%)', overflow:'hidden' }}>
-        <svg viewBox="0 0 200 90" preserveAspectRatio="none" style={{ position:'absolute', right:-10, bottom:-10, width:220, opacity:0.16 }}><path d="M5 85 L5 34 L52 34 L52 12 L104 12 L104 34 L195 34 L195 85 Z" fill="none" stroke="#fff" strokeWidth="1.6"/><path d="M28 85 L28 52 M78 85 L78 34 M150 85 L150 50" stroke="#fff" strokeWidth="1"/></svg>
-        {/* hero copy (right 1/3) */}
-        <div style={{ position:'absolute', right:18, top:0, bottom:0, width:'34%', display:'flex', flexDirection:'column', justifyContent:'center', gap:7 }}>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, letterSpacing:'0.16em', color:'var(--co-prime)' }}>{bpSite().hero.eyebrow}</span>
-          <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:24, letterSpacing:'-0.04em', lineHeight:0.9, color:'#fff' }}>{bpSite().hero.title}<br/><span style={{ fontFamily:'var(--font-serif)', fontWeight:400 }}>{bpSite().hero.titleSerif}</span></span>
-          <span style={{ alignSelf:'flex-start', marginTop:2, padding:'5px 13px', background:'var(--co-accent)', color:'#fff', borderRadius:999, fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:800 }}>{bpSite().hero.cta} →</span>
-        </div>
-        {/* mega menu over 2/3: categories, then the open category's items */}
-        <div style={{ position:'absolute', left:0, top:0, bottom:0, width:'max(52%, 236px)', background:'#fff', boxShadow:'10px 0 30px -16px rgba(0,0,0,0.5)', padding:'12px 26px 12px 16px', display:'flex', gap:14 }}>
-          <div style={{ flex:1, minWidth:0, display:'flex', flexDirection:'column', gap:5 }}>{ML_CATEGORIES.map((c)=>(<span key={c} style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:7.5, lineHeight:1.15, letterSpacing:'-0.01em', color:'var(--fg-1)', textDecoration:c==='Dispensers'?'underline':'none', textUnderlineOffset:2 }}>{c}</span>))}</div>
-          <div style={{ flex:1, minWidth:0, display:'flex', flexDirection:'column', gap:8 }}>{ML_DISPENSERS.map((c)=>(<span key={c} style={{ fontFamily:'var(--font-display)', fontWeight:500, fontSize:7.5, lineHeight:1.15, letterSpacing:'-0.01em', color:'var(--fg-2)' }}>{c}</span>))}</div>
-          <span style={{ position:'absolute', top:10, right:12, fontSize:10, lineHeight:1, color:'var(--fg-1)' }}>✕</span>
-        </div>
-      </div>
-
-      {/* Year / Make / Model fitment */}
-      <div style={{ background:'var(--uc-black)', padding:'10px 14px', display:'flex', alignItems:'center', gap:8 }}>
-        <span style={{ fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, letterSpacing:'0.08em', color:'var(--co-prime)', whiteSpace:'nowrap' }}>MATCH YOUR SYSTEM</span>
-        {bpSite().finder.map((f,i)=>(<span key={f} style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'space-between', height:22, background:'var(--uc-paper)', borderRadius:4, padding:'0 9px', fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, color:'var(--fg-2)' }}>{f}<span style={{ color:'var(--fg-3)' }}>▾</span></span>))}
-        <span style={{ display:'inline-flex', alignItems:'center', height:22, padding:'0 12px', background:'var(--co-accent)', color:'#fff', borderRadius:4, fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:800, whiteSpace:'nowrap' }}>Find products →</span>
-      </div>
-
-      {/* brand strip */}
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'11px 16px', borderBottom:'1px solid var(--line-1)' }}>{brands.map(b=>(<span key={b} style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:12, letterSpacing:'-0.02em', color:'var(--fg-3)' }}>{b}</span>))}</div>
-
-      {/* featured products */}
-      <div style={{ padding:'12px 14px 6px', display:'flex', alignItems:'baseline', justifyContent:'space-between' }}>
-        <span style={{ fontFamily:'var(--font-hero)', fontWeight:700, fontSize:14, letterSpacing:'-0.03em', color:'var(--fg-1)' }}>Featured products</span>
-        <span style={{ fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, color:'var(--fg-3)' }}>View all →</span>
-      </div>
-      <div style={{ padding:'0 14px 14px', display:'grid', gridTemplateColumns:'repeat(4, 1fr)', gap:9 }}>
-        {feat.map((p,i)=>(
-          <div key={i} style={{ display:'flex', flexDirection:'column', gap:4 }}>
-            <div style={{ aspectRatio:'1/0.9', borderRadius:4, background:`linear-gradient(150deg, ${p[2]}, var(--uc-bone))`, position:'relative' }}>{p[3] && <span style={{ position:'absolute', top:5, left:5, padding:'1px 6px', background:p[3]==='DEAL'?'var(--co-accent)':(p[3]==='NEW'?'var(--uc-black)':(p[3]==='PRO'?'var(--uc-black)':'var(--co-prime)')), color:'#fff', borderRadius:2, fontFamily:'var(--font-mono)', fontSize:5.5, fontWeight:800 }}>{p[3]}</span>}<span style={{ position:'absolute', bottom:5, right:5, width:16, height:16, borderRadius:999, background:'var(--uc-paper)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:9, color:'var(--fg-1)', boxShadow:'0 1px 3px rgba(0,0,0,0.18)' }}>＋</span></div>
-            <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:8.5, color:'var(--fg-1)', letterSpacing:'-0.01em' }}>{p[0]}</span>
-            <span style={{ fontFamily:'var(--font-mono)', fontSize:8.5, fontWeight:700, color:'var(--fg-1)' }}>{p[1]}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* brand story — image + text */}
-      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:0, borderTop:'1px solid var(--line-1)' }}>
-        <div style={{ background:'linear-gradient(150deg, color-mix(in srgb, var(--co-prime) 70%, #000), color-mix(in srgb, var(--co-prime) 28%, #000))', minHeight:96, position:'relative' }}><span style={{ position:'absolute', bottom:8, left:10, padding:'2px 7px', background:'var(--uc-paper)', borderRadius:3, fontFamily:'var(--font-mono)', fontSize:5.5, fontWeight:800, letterSpacing:'0.1em', color:'var(--fg-3)' }}>{bpSite().est}</span></div>
-        <div style={{ padding:'16px 16px', display:'flex', flexDirection:'column', justifyContent:'center', gap:7, background:'var(--uc-bone)' }}>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:6.5, fontWeight:700, letterSpacing:'0.14em', color:'var(--fg-3)' }}>OUR STORY</span>
-          <span style={{ fontFamily:'var(--font-serif)', fontStyle:'italic', fontSize:14, lineHeight:1.3, letterSpacing:'-0.01em', color:'var(--fg-1)' }}>{bpSite().story}</span>
-          <span style={{ alignSelf:'flex-start', fontFamily:'var(--font-mono)', fontSize:7, fontWeight:700, color:'var(--fg-1)', borderBottom:'1.5px solid var(--co-prime)', paddingBottom:1 }}>Read our story →</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function BPPerformance() {
-  const groups = [
-    {
-      kpi: 'Shopping Experience',
-      sub: 'A considered path from landing to checkout.',
-      points: [
-        { t: 'Customer Journey', d: 'Streamlined and tailored paths from landing to checkout, for retail and trade buyers.' },
-        { t: 'Information Architecture', d: 'Mega navigation with multi-level menus built around how buyers actually browse.' },
-        { t: 'Product Finding', d: 'Guided finders, attribute matching, and fast ways to find the right product.' }
-      ],
-      gfx: <GfxHomepage/>
-    },
-    {
-      kpi: 'Search & Discovery',
-      sub: 'Get buyers to the right product, fast.',
-      points: [
-        { t: 'Product Merchandising', d: 'Assortment sorting, highlighting, and spotlighting key products with badges.' },
-        { t: 'Faceted Filters', d: 'Smart collections with attribute filtering to help buyers find exactly what they’re looking for.' },
-        { t: 'AI Insight Search', d: 'Shopify-built natural-language search that understands intent, not just keywords.' }
-      ],
-      gfx: <GfxCollection/>
-    },
-    {
-      kpi: 'Optimized Order Value',
-      sub: 'Lift AOV without raising prices.',
-      points: [
-        { t: 'Upsells & Cross-sells', d: 'Relevant add-ons and complementary products surfaced in cart and on the product page to grow basket size.' },
-        { t: 'Prices & Discounts', d: 'Volume pricing, tiered trade discounts, and automatic promotions applied natively at checkout.' },
-        { t: 'Promotions & Offers', d: 'Site-wide sales, BOGO deals, and scheduled coupon codes that launch and expire on their own.' }
-      ],
-      gfx: <GfxCart/>
-    },
-    {
-      kpi: 'Elevated Conversion Rate',
-      sub: 'Turn more visits into orders.',
-      points: [
-        { t: 'Robust Product Page', d: 'Live inventory, detailed spec tables, and downloadable assets.' },
-        { t: 'Bundles & Grouped Products', d: 'Curated product linking and configured products bundled and checked out together as one seamless order.' },
-        { t: 'Customer Engagement', d: 'Social proof, verified reviews, how-to videos, and proprietary installation instructions that build buyer confidence.' }
-      ],
-      gfx: <GfxPDP/>
-    },
-    {
-      kpi: 'Retention & Loyalty',
-      sub: 'Make the second order easier than the first.',
-      points: [
-        { t: 'Self-Serve Ordering Portal', d: 'A logged-in account experience for reorders, quotes, and team management.' },
-        { t: 'Quick Order & Reorder', d: 'One-click reorders, saved lists, bulk SKU upload, and easy orders that run themselves.' },
-        { t: 'Quote Requests', d: 'Review quote requests and statuses, negotiate prices and rates, approve and check out.' }
-      ],
-      gfx: <GfxPortal/>
-    }
-  ];
-  return (
-    <BPSection id="performance" n="06" label="Commerce" paper tail="DESIGNED FOR KPI">
-      <BPHeadline>
-        Designed for the{' '}
-        <BPSerif>numbers that matter.</BPSerif>
-      </BPHeadline>
-      <p style={{ marginTop:'clamp(20px, 2.4vw, 28px)', maxWidth:640, fontFamily:'var(--font-serif)', fontSize:'clamp(15px, 1.3vw, 18px)', lineHeight:1.5, color:'var(--fg-2)' }}>
-        Every design decision maps back to a KPI. Five levers, engineered into the build from day one.
-      </p>
-      <div style={{ marginTop:'clamp(36px, 4.5vw, 64px)', display:'flex', flexDirection:'column', gap:0 }}>
-        {groups.map((g, i) => (
-          <div key={i} style={{
-            display:'grid',
-            gridTemplateColumns: i % 2 === 0 ? 'minmax(0, 1fr) minmax(0, 1.05fr)' : 'minmax(0, 1.05fr) minmax(0, 1fr)',
-            gap:'clamp(28px, 4vw, 64px)', alignItems:'center',
-            padding:'clamp(32px, 4vw, 56px) 0',
-            borderTop:'1px solid var(--line-1)'
-          }}>
-            <div style={{ order: i % 2 === 0 ? 1 : 2 }}>
-              <div style={{ fontFamily:'var(--font-mono)', fontSize:10, fontWeight:700, letterSpacing:'0.16em', textTransform:'uppercase', color:'var(--fg-3)', marginBottom:14, display:'flex', alignItems:'center', gap:12 }}>
-                <span style={{ color:'var(--uc-black)', background:'var(--uc-signal)', padding:'3px 8px', borderRadius:3 }}>{String(i+1).padStart(2,'0')}</span>
-                KPI
-              </div>
-              <h3 style={{ margin:0, fontFamily:'var(--font-hero)', fontWeight:700, fontSize:'clamp(26px, 3vw, 44px)', letterSpacing:'-0.035em', lineHeight:0.98, color:'var(--fg-1)' }}>{g.kpi}</h3>
-              <div style={{ fontFamily:'var(--font-serif)', fontSize:'clamp(15px, 1.3vw, 18px)', color:'var(--fg-2)', marginTop:10 }}>{g.sub}</div>
-              <ul style={{ listStyle:'none', padding:0, margin:'20px 0 0', display:'flex', flexDirection:'column', gap:14 }}>
-                {g.points.map(p => (
-                  <li key={p.t} style={{ display:'grid', gridTemplateColumns:'16px minmax(0,1fr)', gap:12, alignItems:'start' }}>
-                    <span style={{ width:14, height:14, borderRadius:999, background:'var(--uc-signal)', display:'inline-flex', alignItems:'center', justifyContent:'center', marginTop:3, flexShrink:0 }}><svg width="8" height="8" viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="var(--uc-black)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
-                    <div>
-                      <div style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:'clamp(15px, 1.3vw, 18px)', letterSpacing:'-0.012em', color:'var(--fg-1)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{p.t}</div>
-                      <div style={{ fontFamily:'var(--font-serif)', fontSize:14, color:'var(--fg-2)', marginTop:3, lineHeight:1.45, display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical', overflow:'hidden', minHeight:'2.9em' }}>{p.d}</div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div style={{ order: i % 2 === 0 ? 2 : 1 }}>{g.gfx}</div>
-          </div>
-        ))}
-      </div>
-    </BPSection>
-  );
-}
-
-// ── 06b CONTENT ──────────────────────────────────────────────────────────────
-function GfxPhone({ kind }) {
-  // Mobile construction-supply storefront. kind: 'home' | 'about' | 'blog'
-  return (
-    <div style={{
-      background:'var(--uc-paper)', border:'1px solid var(--line-2)', borderRadius:18,
-      padding:8, boxShadow:'0 18px 40px -22px rgba(10,10,10,0.4)'
-    }}>
-      <div style={{ background:'var(--uc-cream)', borderRadius:12, overflow:'hidden', height:460, display:'flex', flexDirection:'column' }}>
-        {/* status bar */}
-        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'7px 12px', fontFamily:'var(--font-mono)', fontSize:7.5, color:'var(--fg-3)', flexShrink:0 }}>
-          <span>9:41</span>
-          <span style={{ display:'inline-flex', gap:3 }}><span style={{ width:14, height:6, border:'1px solid var(--fg-3)', borderRadius:2 }}/></span>
-        </div>
-        {/* optimized header: wordmark + actions, then big open search */}
-        <div style={{ flexShrink:0, borderBottom:'1px solid var(--line-1)', background:'var(--uc-paper)' }}>
-          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'7px 12px', background:'var(--hdr-bg)', marginBottom:9 }}>
-            <span style={{ display:'inline-flex', alignItems:'center', gap:8 }}>
-              <span style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', width:22, height:22, border:'1px solid rgba(255,255,255,0.6)', borderRadius:5, fontSize:9, color:'#fff' }}>☰</span>
-              <CoLogo h={16}/>
-            </span>
-            <span style={{ display:'inline-flex', gap:6, alignItems:'center' }}>
-              <span style={{ display:'inline-flex', alignItems:'center', gap:5, height:22, padding:'0 9px', background:'#fff', borderRadius:5, fontFamily:'var(--font-mono)', fontSize:7.5, fontWeight:700, color:'var(--hdr-bg)' }}>⛒ Cart<span style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', minWidth:11, height:11, padding:'0 2px', background:'var(--co-accent)', color:'#fff', borderRadius:999, fontSize:6, fontWeight:800 }}>6</span></span>
-            </span>
-          </div>
-          {/* big open search */}
-          <div style={{ padding:'0 12px 9px' }}>
-            <div style={{ display:'flex', alignItems:'center', gap:8, height:30, border:'1.5px solid var(--uc-black)', borderRadius:5, padding:'0 4px 0 10px' }}>
-              <span style={{ fontSize:10, color:'var(--fg-2)' }}>⌕</span>
-              <span style={{ flex:1, fontFamily:'var(--font-mono)', fontSize:8, color:'var(--fg-3)' }}>Search the catalog…</span>
-              <span style={{ alignSelf:'stretch', display:'flex', alignItems:'center', padding:'0 9px', margin:'3px 0', background:'var(--co-accent)', color:'#fff', borderRadius:3, fontFamily:'var(--font-mono)', fontSize:7, fontWeight:800 }}>GO</span>
-            </div>
-          </div>
-        </div>
-        {/* content per kind — scroll-clipped to equal height */}
-        <div style={{ flex:1, overflow:'hidden', display:'flex', flexDirection:'column' }}>
-        {kind === 'home' && (
-          <div style={{ display:'flex', flexDirection:'column' }}>
-            {/* contractor announcement */}
-            <div style={{ background:'var(--uc-black)', color:'var(--uc-paper)', padding:'4px 0', textAlign:'center', fontFamily:'var(--font-mono)', fontSize:6, fontWeight:700, letterSpacing:'0.12em' }}>{bpSite().announcement}</div>
-            {/* SHORT hero banner */}
-            <div style={{ margin:'10px 12px 0', borderRadius:8, background:'linear-gradient(100deg, color-mix(in srgb, var(--co-prime) 18%, #000) 0%, color-mix(in srgb, var(--co-prime) 40%, #000) 55%, color-mix(in srgb, var(--co-prime) 35%, #000) 135%)', position:'relative', overflow:'hidden', padding:'12px 13px', display:'flex', flexDirection:'column', gap:5, minHeight:96 }}>
-              <svg viewBox="0 0 120 60" style={{ position:'absolute', right:-6, bottom:-6, width:120, opacity:0.18 }}><path d="M5 55 L5 22 L32 22 L32 8 L62 8 L62 22 L115 22 L115 55 Z" fill="none" stroke="#fff" strokeWidth="1.6"/><path d="M16 55 L16 33 M46 55 L46 22 M88 55 L88 32" stroke="#fff" strokeWidth="1"/></svg>
-              <span style={{ fontFamily:'var(--font-mono)', fontSize:6, fontWeight:700, letterSpacing:'0.16em', color:'var(--co-prime)' }}>{bpSite().hero.eyebrow}</span>
-              <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:18, letterSpacing:'-0.04em', lineHeight:0.9, color:'#fff' }}>{bpSite().hero.title}<br/><span style={{ fontFamily:'var(--font-serif)', fontWeight:400 }}>Today.</span></span>
-              <span style={{ alignSelf:'flex-start', marginTop:2, padding:'5px 12px', background:'var(--co-accent)', color:'#fff', borderRadius:999, fontFamily:'var(--font-mono)', fontSize:7, fontWeight:800 }}>{bpSite().hero.cta} →</span>
-            </div>
-            {/* brand strip */}
-            <div style={{ display:'flex', alignItems:'center', gap:0, margin:'11px 0 0', padding:'8px 12px', borderTop:'1px solid var(--line-1)', borderBottom:'1px solid var(--line-1)', justifyContent:'space-between' }}>{bpSite().brands.slice(0, 5).map(b=>(<span key={b} style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:9, letterSpacing:'-0.02em', color:'var(--fg-3)' }}>{b}</span>))}</div>
-            {/* product tabs */}
-            <div style={{ display:'flex', gap:13, padding:'10px 12px 8px' }}>{['Best Sellers','New','Deals'].map((t,i)=>(<span key={t} style={{ paddingBottom:4, fontFamily:'var(--font-display)', fontWeight:700, fontSize:9, color:i===0?'var(--fg-1)':'var(--fg-3)', borderBottom:i===0?'2px solid var(--uc-black)':'2px solid transparent' }}>{t}</span>))}</div>
-            {/* product grid */}
-            <div style={{ padding:'0 12px 11px', display:'grid', gridTemplateColumns:'1fr 1fr', gap:8 }}>
-              {[[P(0).name,P(0).price,'#F2A33C','BULK'],[P(1).name,P(1).price,'#E8C87E',null],[P(2).name,P(2).price,'#7BB661','NEW'],[P(3).name,P(3).price,'#E9B44C','DEAL']].map((p,i)=>(
-                <div key={i} style={{ display:'flex', flexDirection:'column', gap:4 }}>
-                  <div style={{ aspectRatio:'1/0.86', borderRadius:5, background:`linear-gradient(150deg, ${p[2]}, var(--uc-bone))`, position:'relative' }}>{p[3] && <span style={{ position:'absolute', top:5, left:5, padding:'1px 6px', background:p[3]==='DEAL'?'var(--co-accent)':(p[3]==='NEW'?'var(--uc-black)':'var(--co-prime)'), color:'#fff', borderRadius:2, fontFamily:'var(--font-mono)', fontSize:5, fontWeight:800 }}>{p[3]}</span>}<span style={{ position:'absolute', bottom:5, right:5, width:16, height:16, borderRadius:999, background:'var(--uc-paper)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:9, color:'var(--fg-1)' }}>＋</span></div>
-                  <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:8, color:'var(--fg-1)', letterSpacing:'-0.01em' }}>{p[0]}</span>
-                  <span style={{ fontFamily:'var(--font-mono)', fontSize:8, fontWeight:700, color:'var(--fg-1)' }}>{p[1]}</span>
-                </div>
-              ))}
-            </div>
-            {/* categories */}
-            <div style={{ padding:'0 12px 12px' }}>
-              <div style={{ fontFamily:'var(--font-mono)', fontSize:6, fontWeight:700, letterSpacing:'0.1em', color:'var(--fg-3)', marginBottom:6 }}>SHOP BY DEPARTMENT</div>
-              <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:6 }}>{bpSite().nav.slice(0, 4).map((n, i) => [n, ['#E8C87E','#F2A33C','#7BB661','color-mix(in srgb, var(--co-prime) 60%, #fff)'][i]]).map((c,i)=>(<div key={i} style={{ display:'flex', flexDirection:'column', gap:3 }}><div style={{ aspectRatio:'1/1', borderRadius:4, background:`linear-gradient(140deg, ${c[1]}, var(--uc-bone))` }}/><span style={{ fontFamily:'var(--font-mono)', fontSize:6, fontWeight:700, textAlign:'center', color:'var(--fg-2)' }}>{c[0]}</span></div>))}</div>
-            </div>
-          </div>
-        )}
-        {kind === 'about' && (
-          <div style={{ display:'flex', flexDirection:'column' }}>
-            {/* editorial hero */}
-            <div style={{ padding:'14px 13px 10px', display:'flex', flexDirection:'column', gap:6 }}>
-              <span style={{ display:'inline-flex', alignItems:'center', gap:5, fontFamily:'var(--font-mono)', fontSize:6, fontWeight:700, letterSpacing:'0.16em', color:'var(--fg-3)' }}><span style={{ width:5, height:5, borderRadius:999, background:'var(--co-prime)' }}/>{bpSite().about.eyebrow}</span>
-              <span style={{ fontFamily:'var(--font-hero)', fontWeight:700, fontSize:21, letterSpacing:'-0.045em', lineHeight:0.9, color:'var(--fg-1)' }}>{bpSite().about.title}<br/><span style={{ fontFamily:'var(--font-serif)', fontWeight:400 }}>{bpSite().about.titleSerif}</span></span>
-            </div>
-            {/* overlapping image cards */}
-            <div style={{ position:'relative', height:112, margin:'2px 13px 8px' }}>
-              <div style={{ position:'absolute', left:0, top:8, width:'58%', aspectRatio:'4/3', borderRadius:5, background:'linear-gradient(150deg, #F2A33C, var(--uc-bone))', transform:'rotate(-4deg)', boxShadow:'0 8px 16px -10px rgba(10,10,10,0.45)' }}/>
-              <div style={{ position:'absolute', right:6, top:0, width:'52%', aspectRatio:'3/4', borderRadius:5, background:'linear-gradient(150deg, color-mix(in srgb, var(--co-prime) 35%, #000), var(--uc-bone))', transform:'rotate(6deg)', boxShadow:'0 8px 16px -10px rgba(10,10,10,0.4)' }}/>
-              <span style={{ position:'absolute', left:'33%', bottom:2, padding:'3px 8px', background:'var(--uc-paper)', border:'1px solid var(--line-1)', borderRadius:3, fontFamily:'var(--font-mono)', fontSize:5.5, fontWeight:800, letterSpacing:'0.1em', color:'var(--fg-3)', transform:'rotate(-3deg)' }}>{bpSite().about.location}</span>
-            </div>
-            {/* manifesto */}
-            <div style={{ padding:'4px 13px 8px' }}><span style={{ fontFamily:'var(--font-serif)', fontStyle:'italic', fontSize:10.5, lineHeight:1.45, color:'var(--fg-2)' }}>“{bpSite().about.manifesto}”</span></div>
-            {/* stat strip */}
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:6, padding:'8px 13px', borderTop:'1px solid var(--line-1)', background:'var(--uc-paper)' }}>{bpSite().about.stats.map((s,i)=>(<div key={i}><div style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:14, letterSpacing:'-0.035em', color:'var(--fg-1)' }}>{s[0]}</div><div style={{ fontFamily:'var(--font-mono)', fontSize:5.5, color:'var(--fg-3)', letterSpacing:'0.08em', textTransform:'uppercase' }}>{s[1]}</div></div>))}</div>
-          </div>
-        )}
-        {kind === 'blog' && (
-          <div style={{ display:'flex', flexDirection:'column' }}>
-            <div style={{ padding:'12px 13px 8px' }}><span style={{ fontFamily:'var(--font-hero)', fontWeight:700, fontSize:19, letterSpacing:'-0.04em', color:'var(--fg-1)' }}>Resource Center</span></div>
-            {/* featured story */}
-            <div style={{ margin:'0 13px', borderRadius:6, overflow:'hidden', border:'1px solid var(--line-1)' }}>
-              <div style={{ aspectRatio:'16/9', background:'radial-gradient(120% 100% at 30% 10%, #F2A33C, color-mix(in srgb, var(--co-prime) 70%, #000))', position:'relative' }}><span style={{ position:'absolute', top:7, left:7, padding:'2px 7px', background:'var(--co-accent)', color:'#fff', borderRadius:999, fontFamily:'var(--font-mono)', fontSize:6, fontWeight:800, letterSpacing:'0.06em' }}>FEATURED</span></div>
-              <div style={{ padding:'9px 11px', background:'var(--uc-paper)', display:'flex', flexDirection:'column', gap:4 }}>
-                <span style={{ fontFamily:'var(--font-mono)', fontSize:5.5, fontWeight:700, letterSpacing:'0.12em', color:'var(--fg-3)' }}>{bpSite().blog.tag}</span>
-                <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:12.5, letterSpacing:'-0.018em', lineHeight:1.08, color:'var(--fg-1)' }}>{bpSite().blog.featured}</span>
-              </div>
-            </div>
-            {/* article list */}
-            <div style={{ padding:'10px 13px', display:'flex', flexDirection:'column', gap:9 }}>
-              {bpSite().blog.articles.map((t, i) => [t, ['5 min','4 min','6 min'][i], ['#E8C87E','#7C6FB0','#E9B44C'][i]]).map((a,i)=>(
-                <div key={i} style={{ display:'grid', gridTemplateColumns:'42px 1fr', gap:9, alignItems:'center' }}>
-                  <div style={{ aspectRatio:'1/1', borderRadius:4, background:`linear-gradient(150deg, ${a[2]}, var(--uc-bone))` }}/>
-                  <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
-                    <span style={{ fontFamily:'var(--font-mono)', fontSize:5.5, fontWeight:700, letterSpacing:'0.1em', color:'var(--fg-3)' }}>{a[1].toUpperCase()} READ</span>
-                    <span style={{ fontFamily:'var(--font-display)', fontWeight:600, fontSize:10, letterSpacing:'-0.012em', color:'var(--fg-1)' }}>{a[0]}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-        </div>
-      </div>
-    </div>
-  );
-}
-// ── 06b CONTENT ──────────────────────────────────────────────────────────────
-function BPContent() {
-  const screens = [
-    { kind: 'home',  label: 'Landing Pages', d: 'Short hero, brand wall, live product tabs, and a department grid — a merchandising surface that gets pros to the full catalog fast.' },
-    { kind: 'about', label: 'Brand Story', d: 'Brand story and proof — American manufacturing heritage and credentials that win buyer trust and rank for branded search.' },
-    { kind: 'blog',  label: 'Guides & Resources', d: 'How-to and spec content engineered for SEO, GEO, and paid landing — each guide a destination that routes to product.' }
-  ];
-  return (
-    <BPSection id="content" n="07" label="Content" paper tail="STORY · SEO · GEO · PAID">
-      <BPHeadline>
-        Content that{' '}
-        <BPSerif>does the selling.</BPSerif>
-      </BPHeadline>
-      <p style={{
-        marginTop:'clamp(20px, 2.4vw, 28px)', maxWidth:720,
-        fontFamily:'var(--font-serif)', fontSize:'clamp(15px, 1.3vw, 18px)',
-        lineHeight:1.55, color:'var(--fg-2)'
-      }}>
-        We build the full mobile content surface for a large catalog: homepage,
-        brand story, and field guides. Each screen is structured for SEO and generative
-        (GEO) discovery, and tuned as a destination for paid media.
-      </p>
-
-      <div style={{
-        marginTop:'clamp(32px, 4vw, 56px)',
-        display:'grid', gridTemplateColumns:'repeat(3, 1fr)', gap:'clamp(16px, 2.5vw, 32px)'
-      }}>
-        {screens.map((s, i) => (
-          <div key={i} style={{ display:'flex', flexDirection:'column', gap:18 }}>
-            <div style={{ maxWidth:260, margin:'0 auto', width:'100%' }}><GfxPhone kind={s.kind}/></div>
-            <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
-              <div style={{ display:'flex', alignItems:'center', gap:9 }}>
-                <span style={{ fontFamily:'var(--font-mono)', fontSize:11, fontWeight:700, color:'var(--fg-3)' }}>0{i+1}</span>
-                <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:'clamp(16px, 1.5vw, 20px)', letterSpacing:'-0.018em', color:'var(--fg-1)' }}>{s.label}</span>
-              </div>
-              <div style={{ fontFamily:'var(--font-serif)', fontSize:14, lineHeight:1.5, color:'var(--fg-2)' }}>{s.d}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* tactics row */}
-      <div style={{
-        marginTop:'clamp(28px, 3.5vw, 44px)', paddingTop:24, borderTop:'1px solid var(--line-1)',
-        display:'flex', gap:18, flexWrap:'wrap',
-        fontFamily:'var(--font-mono)', fontSize:11, color:'var(--fg-3)', letterSpacing:'0.06em'
-      }}>
-        {['MERCHANDISED HOMEPAGE','SEO STRUCTURE','GEO / AI ANSWERS','PAID-MEDIA DESTINATIONS'].map(t => (
-          <span key={t} style={{ display:'inline-flex', alignItems:'center', gap:7 }}>
-            <span style={{ width:7, height:7, borderRadius:999, background:'var(--uc-signal)' }}/>{t}
-          </span>
-        ))}
-      </div>
-
-      {/* SEO enablement checklist */}
-      {(() => {
-        const seo = [
-          ['Site Crawl', 'Inventory every indexable URL on the old site.'],
-          ['301 Redirects', 'Map all live URLs — products, collections, blogs, pages, assets.'],
-          ['Title Tags', 'Migrate every title tag as-is unless there&rsquo;s a proven issue.'],
-          ['Meta Descriptions', 'Preserve existing descriptions to avoid CTR drops.'],
-          ['Heading Structure', 'Keep correct H1–H6 hierarchy through the rebuild.'],
-          ['Body Content', 'Retain core on-page content; no major changes mid-migration.'],
-          ['Duplicate Control', 'Prevent duplicates from variants, tags, or collections.'],
-          ['Internal Links', 'Rebuild contextual links to maintain authority flow.'],
-          ['Catalog Sitemap', 'Retain the catalog structure&rsquo;s SEO optimization.'],
-          ['Navigation Links', 'Align menus and footer links to SEO priorities.'],
-          ['Breadcrumbs', 'Implement breadcrumb navigation and structured data.'],
-          ['Canonical Tags', 'Confirm each page self-canonicalizes correctly.'],
-          ['Pagination Logic', 'Keep paginated pages crawlable and correctly linked.'],
-          ['Facet Management', 'Block filtered, sorted, and parameter URLs from indexing.'],
-          ['Alt Text', 'Migrate all image alt text without loss.'],
-          ['Image Compression', 'Optimize aggressively for Core Web Vitals.'],
-          ['Schema Tags', 'Implement schema markup to best practices.'],
-          ['Core Web Vitals', 'Measure and tune LCP, CLS, and INP.'],
-          ['Mobile Parity', 'Verify mobile content matches desktop for indexing.'],
-          ['Speed Stability', 'Fast, predictable performance to Google&rsquo;s guidelines.'],
-          ['Robots.txt', 'Remove staging rules; confirm critical paths crawlable.'],
-          ['XML Sitemap', 'Generate a clean sitemap of only indexable URLs.'],
-          ['Sitemap Submit', 'Submit to Google and Bing immediately post-launch.'],
-          ['Search Console', 'Verify domain, properties, and settings before cutover.']
-        ];
-        return (
-          <div style={{ marginTop: 'clamp(28px, 3.5vw, 44px)' }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-1)' }}>SEO Enablement</span>
-              </div>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--fg-3)', letterSpacing: '0.04em' }}>{seo.length}-point migration checklist</span>            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(168px, 1fr))', gap: '1px', background: 'var(--line-1)', border: '1px solid var(--line-1)', borderRadius: 8, overflow: 'hidden' }}>
-              {seo.map(([t, d], i) => (
-                <div key={i} style={{ background: 'var(--uc-paper)', padding: '11px 14px', display: 'flex', gap: 10, alignItems: 'center' }}>
-                  <span aria-hidden="true" style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <svg width="13" height="13" viewBox="0 0 12 12" fill="none"><path d="M2 6.4 L4.8 9 L10 3" stroke="var(--fg-2)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  </span>
-                  <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 12, letterSpacing: '-0.01em', color: 'var(--fg-1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        );
-      })()}
-    </BPSection>
-  );
-}
-
 // ── 07 TECH STACK ──────────────────────────────────────────────────────────
 function BPTechStack() {
   const rows = [
@@ -1637,7 +609,7 @@ function BPTechStack() {
     future: { l: 'Future phase',     c: 'transparent',      fg: 'var(--fg-3)', outline: true }
   };
   return (
-    <BPSection id="techstack" n="08" label="Architecture" dark grid tail="WHAT IT RUNS ON">
+    <BPSection id="techstack" n="03" label="Architecture" dark grid tail="WHAT IT RUNS ON">
       <BPHeadline dark>
         A stack chosen for{' '}
         <BPSerif>longevity.</BPSerif>
@@ -1817,126 +789,24 @@ function ShopAdminNav({ activeApp }) {
   );
 }
 
-// ── Uncap Quotes — Quotes tab (Shopify-embedded app, Polaris) ──────────────
-function GfxQuotes() {
-  const pFont = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-  const tabs = [['All','22'],['Drafts','1'],['Sent','1'],['Viewed','3'],['Commented','4'],['Approved','5'],['Paid','7']];
-  const rows = [
-    { id:'Q-2087', dt:'2026-05-28', co:'Midwest Fabrication LLC', cu:'Dale Wojcik',     it:'509',  tot:'$2,406.06', exp:'2026-06-12', st:'Viewed',   cm:true },
-    { id:'Q-2086', dt:'2026-05-28', co:'Rust Belt Welding Supply', cu:'Stan Petryk',     it:'20',   tot:'$2,182.80', exp:'2026-06-15', st:'Draft' },
-    { id:'Q-2085', dt:'2026-05-27', co:'Great Lakes Industrial',  cu:'Sandra Liu',      it:'1230', tot:'$5,074.55', exp:'2026-06-22', st:'Approved' },
-    { id:'Q-2084', dt:'2026-05-27', co:'Allegheny Iron & Forge',  cu:'Carl Bregović',   it:'12',   tot:'$1,536.52', exp:'2026-06-20', st:'Viewed',   cm:true },
-    { id:'Q-2083', dt:'2026-05-27', co:'Harbor Steel Works',      cu:'Erik Lindqvist',  it:'4',    tot:'$1,060.25', exp:'2026-06-09', st:'Paid',     arch:true },
-    { id:'Q-2082', dt:'2026-05-08', co:'Cascade Machine Tooling', cu:'Jen Park',        it:'4',    tot:'$2,708.16', exp:'2026-05-20', st:'Expired',  arch:true },
-    { id:'Q-2081', dt:'2026-05-27', co:'Birch Run Manufacturing', cu:'Travis McCready', it:'259',  tot:'$1,244.44', exp:'2026-06-14', st:'Paid',     arch:true }
-  ];
-  const initials = (n) => n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
-  const StatusBadge = ({ st }) => {
-    const map = {
-      Viewed:   { bg:'#ECE6FF', fg:'#4A26A8', dot:'#7B57D6' },
-      Draft:    { bg:'#EBEBEB', fg:'#616161', dot:null },
-      Approved: { bg:'#CDFEE1', fg:'#014B40', dot:'#29845A' },
-      Paid:     { bg:'#F1F1F1', fg:'#616161', dot:'#8A8A8A' },
-      Expired:  { bg:'#FFF1E3', fg:'#5E3B00', dot:'#B98900' },
-      Declined: { bg:'#FDD9D6', fg:'#8E1F0B', dot:'#D72C0D' }
-    };
-    const t = map[st] || map.Draft;
-    return <span style={{ display:'inline-flex', alignItems:'center', gap:5, fontFamily:pFont, fontSize:11, fontWeight:600, color:t.fg, background:t.bg, borderRadius:8, padding:'2px 8px', whiteSpace:'nowrap' }}>{t.dot && <span style={{ width:6, height:6, borderRadius:999, background:t.dot }}/>}{st}</span>;
-  };
-  const gridCols = 'minmax(0,72px) minmax(0,84px) minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,46px) minmax(0,84px) minmax(0,84px) minmax(0,86px)';
-  return (
-    <div style={{ border:'1px solid var(--line-2)', borderRadius:12, overflow:'hidden', boxShadow:'0 24px 60px -32px rgba(10,10,10,0.45)' }}>
-      {/* Shopify admin top bar */}
-      <div style={{ display:'flex', alignItems:'center', gap:12, padding:'9px 14px', background:'#1A1A1A' }}>
-        <span style={{ display:'inline-flex', alignItems:'center', gap:7 }}>
-          <span style={{ width:20, height:20, borderRadius:5, background:'#95BF47', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:pFont, fontSize:12, fontWeight:800, color:'#1A1A1A' }}>S</span>
-          <span style={{ fontFamily:pFont, fontSize:11.5, fontWeight:600, color:'#E3E3E3' }}>{brandHandle()}-supply</span>
-        </span>
-        <span style={{ flex:1, maxWidth:360, margin:'0 auto', display:'flex', alignItems:'center', gap:7, background:'#303030', borderRadius:8, padding:'6px 11px' }}>
-          <span style={{ color:'#8A8A8A', fontSize:11 }}>⌕</span>
-          <span style={{ fontFamily:pFont, fontSize:11, color:'#8A8A8A' }}>Search</span>
-        </span>
-        <span style={{ width:22, height:22, borderRadius:999, background:'linear-gradient(135deg,#5C6AC4,#202E78)', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:pFont, fontSize:10, fontWeight:700, color:'#fff' }}>D</span>
-      </div>
-
-      <div style={{ display:'flex', background:'#F1F1F1' }}>
-        {/* Shopify left navigation */}
-        <ShopAdminNav activeApp="quotes"/>
-
-        {/* Polaris page */}
-        <div style={{ flex:1, minWidth:0, padding:'clamp(16px,2vw,24px)', display:'flex', flexDirection:'column', gap:14 }}>
-          {/* page header */}
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:14, flexWrap:'wrap' }}>
-            <span style={{ fontFamily:pFont, fontSize:'clamp(18px,1.8vw,22px)', fontWeight:700, color:'#1A1A1A', letterSpacing:'-0.01em' }}>Quotes</span>
-            <div style={{ display:'flex', gap:8 }}>
-              <span style={{ fontFamily:pFont, fontSize:12, fontWeight:600, color:'#303030', background:'#FFFFFF', border:'1px solid #E3E3E3', borderRadius:8, padding:'7px 13px', boxShadow:'0 1px 0 rgba(0,0,0,0.05)' }}>Export</span>
-              <span style={{ fontFamily:pFont, fontSize:12, fontWeight:600, color:'#FFFFFF', background:'#303030', borderRadius:8, padding:'7px 13px' }}>＋ Create quote</span>
-            </div>
-          </div>
-
-          {/* card: tabs + filters + table */}
-          <div style={{ background:'#FFFFFF', border:'1px solid #E3E3E3', borderRadius:12, boxShadow:'0 1px 0 rgba(0,0,0,0.05)', overflow:'hidden' }}>
-            {/* tabs */}
-            <div style={{ display:'flex', alignItems:'center', gap:2, padding:'8px 10px', borderBottom:'1px solid #F1F1F1', flexWrap:'wrap' }}>
-              {tabs.map(([l,c],i)=>(
-                <span key={l} style={{ display:'inline-flex', alignItems:'center', gap:5, fontFamily:pFont, fontSize:12, fontWeight: i===0?700:500, color: i===0?'#1A1A1A':'#616161', background: i===0?'#F1F1F1':'transparent', borderRadius:8, padding:'5px 10px' }}>{l}<span style={{ color:'#8A8A8A', fontWeight:400 }}>{c}</span></span>
-              ))}
-            </div>
-            {/* filter row */}
-            <div style={{ display:'flex', alignItems:'center', gap:8, padding:'10px 12px', borderBottom:'1px solid #F1F1F1' }}>
-              <span style={{ flex:1, maxWidth:300, display:'flex', alignItems:'center', gap:7, background:'#FFFFFF', border:'1px solid #E3E3E3', borderRadius:8, padding:'6px 11px' }}>
-                <span style={{ color:'#8A8A8A', fontSize:11 }}>⌕</span>
-                <span style={{ fontFamily:pFont, fontSize:12, color:'#8A8A8A' }}>Search quotes</span>
-              </span>
-              <span style={{ fontFamily:pFont, fontSize:11.5, fontWeight:600, color:'#303030', background:'#FFFFFF', border:'1px solid #E3E3E3', borderRadius:8, padding:'6px 11px' }}>⚲ Filter</span>
-              <span style={{ fontFamily:pFont, fontSize:11.5, fontWeight:600, color:'#303030', background:'#FFFFFF', border:'1px solid #E3E3E3', borderRadius:8, padding:'6px 11px' }}>⇅ Sort</span>
-            </div>
-            {/* table header */}
-            <div style={{ display:'grid', gridTemplateColumns:gridCols, gap:'clamp(6px,1vw,12px)', padding:'9px 16px', background:'#FAFAFA', borderBottom:'1px solid #E3E3E3' }}>
-              {[['Quote','left'],['Created','left'],['Company','left'],['Customer','left'],['Items','right'],['Total','right'],['Expires','left'],['Status','right']].map(([h,a],i)=>(<span key={i} style={{ fontFamily:pFont, fontSize:10.5, fontWeight:600, color:'#616161', textAlign:a }}>{h}</span>))}
-            </div>
-            {/* rows */}
-            {rows.map((r,i)=>(
-              <div key={r.id} style={{ display:'grid', gridTemplateColumns:gridCols, gap:'clamp(6px,1vw,12px)', padding:'10px 16px', borderBottom: i<rows.length-1?'1px solid #F1F1F1':'none', alignItems:'center', opacity: r.arch?0.62:1 }}>
-                <span style={{ fontFamily:pFont, fontSize:12, fontWeight:500, color:'#1A1A1A', display:'inline-flex', alignItems:'center', gap:5 }}>{r.id}{r.cm && <span style={{ color:'#8A8A8A', fontSize:11 }}>💬</span>}</span>
-                <span style={{ fontFamily:pFont, fontSize:11.5, color:'#8A8A8A', whiteSpace:'nowrap' }}>{r.dt}</span>
-                <span style={{ fontFamily:pFont, fontSize:12, fontWeight:500, color:'#1A1A1A', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{r.co}</span>
-                <span style={{ display:'inline-flex', alignItems:'center', gap:7, minWidth:0 }}>
-                  <span style={{ width:20, height:20, borderRadius:999, background:'#E0E7F5', color:'#3F5CA8', flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center', fontFamily:pFont, fontSize:8.5, fontWeight:700 }}>{initials(r.cu)}</span>
-                  <span style={{ fontFamily:pFont, fontSize:12, fontWeight:500, color:'#1A1A1A', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{r.cu}</span>
-                </span>
-                <span style={{ fontFamily:pFont, fontSize:12, color:'#303030', textAlign:'right' }}>{r.it}</span>
-                <span style={{ fontFamily:pFont, fontSize:12, fontWeight:600, color:'#1A1A1A', textAlign:'right' }}>{r.tot}</span>
-                <span style={{ fontFamily:pFont, fontSize:11.5, color:'#8A8A8A', whiteSpace:'nowrap' }}>{r.exp}</span>
-                <span style={{ justifySelf:'end' }}><StatusBadge st={r.st}/></span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // ── 08 B2B ENABLEMENT ───────────────────────────────────────────────────────
 function BPB2B() {
   const caps = [
     { t: 'Company accounts & roles', d: 'Multi-buyer companies, permissions, and spend limits per seat.' },
     { t: 'Catalog & price lists', d: 'Customer-specific catalogs, contract pricing, and volume breaks.' },
-    { t: 'Quotes & approvals', d: 'Request, negotiate, and convert quotes to orders inside Shopify.' },
     { t: 'Payment terms', d: 'NET terms, PO numbers, and buyer-managed ship-to addresses at checkout.' },
     { t: 'Quick order & reorder', d: 'One-click reorders, saved lists, and fast repeat ordering.' },
     { t: 'Sales rep tools', d: 'Order on behalf of, account dashboards, and assisted selling.' }
   ];
   const channels = ['Storefront', 'B2B Portal', 'Point of Sale', 'Sales Reps'];
   return (
-    <BPSection id="b2b" n="09" label="Unified" paper tail="ONE OPERATION">
+    <BPSection id="b2b" n="04" label="Unified" paper tail="ONE OPERATION">
       <BPHeadline>
         One experience{' '}
         <BPSerif>across every channel.</BPSerif>
       </BPHeadline>
       <p style={{ marginTop:'clamp(20px, 2.4vw, 28px)', maxWidth:640, fontFamily:'var(--font-serif)', fontSize:'clamp(15px, 1.3vw, 18px)', lineHeight:1.5, color:'var(--fg-2)' }}>
-        Native Shopify B2B primitives, configured for your accounts, terms, and sales motion — no bolt-on platform required.
+        Native Shopify B2B primitives, configured for your accounts, terms, and sales motion, with no bolt-on platform required.
       </p>
 
       {/* Convergence diagram + capability list */}
@@ -1976,125 +846,8 @@ function BPB2B() {
           ))}
         </div>
       </div>
-      {/* Uncap Quotes app — Quotes tab */}
-      <div style={{ marginTop:'clamp(44px, 5.5vw, 80px)' }}>
-        <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:'clamp(16px, 1.8vw, 22px)' }}>
-          <span aria-hidden="true" style={{ width:16, height:2, background:'var(--uc-signal)' }}/>
-          <span style={{ fontFamily:'var(--font-mono)', fontSize:11, fontWeight:700, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--fg-3)' }}>Uncap Quotes · Shopify admin</span>
-        </div>
-        <BPHeadline>
-          Quote management,{' '}
-          <BPSerif>start to signed.</BPSerif>
-        </BPHeadline>
-        <p style={{ marginTop:'clamp(16px, 2vw, 24px)', maxWidth:680, fontFamily:'var(--font-serif)', fontSize:'clamp(15px, 1.3vw, 18px)', lineHeight:1.5, color:'var(--fg-2)', textWrap:'pretty' }}>
-          Capture requests, build and send quotes, run approvals, negotiate line by line with threaded comments, collect payment against invoices, and collaborate with your team and buyers — every quote, end to end, inside Shopify.
-        </p>
-        <div style={{ marginTop:'clamp(24px, 3vw, 40px)' }}>
-          <GfxQuotes/>
-        </div>
-      </div>
-
       <div style={{ marginTop:20, fontFamily:'var(--font-mono)', fontSize:11, color:'var(--fg-3)', letterSpacing:'0.06em' }}>
         ↳ Built on Shopify B2B (Plus) · extended by Uncap products where needed
-      </div>
-    </BPSection>
-  );
-}
-
-// ── 09 AGENTIC ──────────────────────────────────────────────────────────────
-function BPAgentic() {
-  const caps = [
-    { t: 'AI storefront search', d: 'Shoppers ask in plain language — "' + bpSite().searchExample + '" — and land on the right SKU.' },
-    { t: 'Agent-ready catalog', d: 'A machine-readable storefront so external agents — ChatGPT, Perplexity — can find and buy your products.' },
-    { t: 'Agentic checkout', d: 'Universal Cart and delegated checkout let trusted agents transact, securely, on Shopify rails.' },
-    { t: 'AEO optimized', d: 'FAQ content, JSON-LD, and the technical components that make products discoverable to AI.' }
-  ];
-  const chat = [
-    { who: 'buyer', text: 'I need ' + P(0).name + ' and ' + P(1).name + '.' },
-    { who: 'agent', text: 'Here are the right SKUs at your account pricing:' },
-    { who: 'cards', items: [
-      { t: P(0).name, price: P(0).price, c: '#9C8F7A', qty: '×4', icon: <g stroke="#fff" strokeWidth="2.4" strokeLinecap="round"><path d="M10 14 L40 14 M8 24 L38 24 M10 34 L40 34"/><path d="M10 14 q3 5 0 10 q-3 5 0 10 M24 14 q3 5 0 10 q-3 5 0 10 M38 14 q3 5 0 10 q-3 5 0 10"/></g> },
-      { t: P(1).name, price: P(1).price, c: '#8A8780', qty: '×1', icon: <g stroke="#fff" strokeWidth="2.4" fill="none"><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="8"/><path d="M24 10 L24 4 M38 24 q5 -1 6 -4" strokeLinecap="round"/></g> }
-    ] },
-    { who: 'buyer', text: 'Add both, ship to our main location, NET-30.' }
-  ];
-  return (
-    <BPSection id="agentic" n="10" label="Agentic" dark tail="THE AI-ENABLED STORE">
-      <BPHeadline dark>
-        Built for the{' '}
-        <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, color: 'var(--uc-stone-300)' }}>agentic web.</span>
-      </BPHeadline>
-      <p style={{ marginTop: 'clamp(20px, 2.4vw, 28px)', maxWidth: 640, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)', lineHeight: 1.5, color: 'var(--uc-stone-300)' }}>
-        Shopify is becoming AI-native — and so is your store. Buyers shop by conversation,
-        and AI agents discover, compare, and check out on your catalog. We build it ready for both.
-      </p>
-
-      <div style={{ marginTop: 'clamp(32px, 4vw, 56px)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.15fr)', gap: 'clamp(28px, 4vw, 64px)', alignItems: 'center' }}>
-        {/* chat mock */}
-        <div style={{ border: '1px solid #1F1F1F', borderRadius: 12, background: '#121212', overflow: 'hidden' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '11px 16px', borderBottom: '1px solid #1F1F1F' }}>
-            <span style={{ width: 18, height: 18, borderRadius: 999, background: 'var(--uc-signal)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-mono)', fontSize: 9, fontWeight: 800, color: 'var(--uc-black)' }}>✦</span>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--uc-stone-300)' }}>Shop Assistant</span>
-            <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--uc-stone-500)' }}><span style={{ width: 5, height: 5, borderRadius: 999, background: '#3F8B5D' }}/>Online</span>
-          </div>
-          <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {chat.map((m, i) => (
-              m.who === 'cards' ? (
-                <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                  {m.items.map((p, j) => (
-                    <div key={j} style={{ border: '1px solid #2B2B2B', borderRadius: 10, background: '#1A1A1A', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-                      <div style={{ height: 96, background: `linear-gradient(140deg, ${p.c}, #2A2622)`, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <svg width="40" height="40" viewBox="0 0 48 48" fill="none" style={{ opacity: 0.55 }}>{p.icon}</svg>
-                        <span style={{ position: 'absolute', top: 6, right: 6, fontFamily: 'var(--font-mono)', fontSize: 8, fontWeight: 700, color: 'var(--uc-paper)', background: 'rgba(0,0,0,0.45)', borderRadius: 3, padding: '2px 6px' }}>{p.qty}</span>
-                        <span style={{ position: 'absolute', bottom: 6, left: 6, fontFamily: 'var(--font-mono)', fontSize: 6.5, fontWeight: 700, letterSpacing: '0.08em', color: 'var(--uc-paper)', background: 'rgba(0,0,0,0.4)', borderRadius: 2, padding: '1px 5px' }}>IN STOCK</span>
-                      </div>
-                      <div style={{ padding: '9px 10px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                        <span style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 10, lineHeight: 1.2, color: 'var(--uc-paper)' }}>{p.t}</span>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, color: 'var(--uc-signal)' }}>{p.price}</span>
-                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8.5, fontWeight: 800, color: 'var(--uc-black)', background: 'var(--uc-signal)', borderRadius: 3, padding: '3px 9px' }}>ADD</span>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div key={i} style={{ display: 'flex', justifyContent: m.who === 'buyer' ? 'flex-end' : 'flex-start' }}>
-                  <span style={{
-                    maxWidth: '82%', padding: '9px 13px', borderRadius: 12,
-                    borderBottomRightRadius: m.who === 'buyer' ? 3 : 12,
-                    borderBottomLeftRadius: m.who === 'buyer' ? 12 : 3,
-                    fontFamily: 'var(--font-sans)', fontSize: 12.5, lineHeight: 1.4,
-                    background: m.who === 'buyer' ? 'var(--uc-paper)' : '#1E1E1E',
-                    color: m.who === 'buyer' ? 'var(--uc-black)' : 'var(--uc-paper)',
-                    border: m.who === 'agent' ? '1px solid #2B2B2B' : 'none'
-                  }}>{m.text}</span>
-                </div>
-              )
-            ))}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4, padding: '8px 12px', border: '1px solid #2B2B2B', borderRadius: 999 }}>
-              <span style={{ fontFamily: 'var(--font-sans)', fontSize: 12, color: 'var(--uc-stone-500)', flex: 1 }}>Ask anything…</span>
-              <span style={{ width: 22, height: 22, borderRadius: 999, background: 'var(--uc-signal)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, color: 'var(--uc-black)' }}>↑</span>
-            </div>
-          </div>
-        </div>
-
-        {/* capability list */}
-        <div style={{ display: 'flex', flexDirection: 'column', borderTop: '1px solid #1F1F1F' }}>
-          {caps.map((x, i) => (
-            <div key={i} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,40px) minmax(0,1fr)', gap: 16, alignItems: 'baseline', padding: 'clamp(14px,1.7vw,20px) 0', borderBottom: '1px solid #1F1F1F', position: 'relative' }}>
-              <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: 16, height: 2, background: 'var(--uc-signal)' }}/>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--uc-stone-500)' }}>{String(i+1).padStart(2,'0')}</span>
-              <div>
-                <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(15px,1.4vw,20px)', letterSpacing: '-0.015em', color: 'var(--uc-paper)' }}>{x.t}</span>
-                <span style={{ fontFamily: 'var(--font-serif)', fontSize: 14.5, lineHeight: 1.45, color: 'var(--uc-stone-300)', display: 'block', marginTop: 4 }}>{x.d}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div style={{ marginTop: 20, fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--uc-stone-500)', letterSpacing: '0.06em' }}>
-        ↳ Storefront MCP · Universal Cart · agent-ready product feeds
       </div>
     </BPSection>
   );
@@ -2127,7 +880,7 @@ function BPIntegrations() {
     return <span style={{ display:'inline-flex', alignItems:'center', gap:5, fontFamily:pFont, fontSize:11, fontWeight:600, color:t.fg, background:t.bg, borderRadius:8, padding:'2px 8px', whiteSpace:'nowrap' }}>{children}</span>;
   };
   return (
-    <BPSection id="integrations" n="11" label="Integrated" tail="HOW IT CONNECTS">
+    <BPSection id="integrations" n="05" label="Integrated" tail="HOW IT CONNECTS">
       <BPHeadline>
         One operation,{' '}
         <BPSerif>not five silos.</BPSerif>
@@ -2239,123 +992,6 @@ function BPIntegrations() {
   );
 }
 
-function BPMigration() {
-  const steps = [
-    { t: 'Audit & map', s: 'Catalogue every record — products, customers, orders, content, redirects.' },
-    { t: 'Transform', s: 'Clean, dedupe, and re-map data to the new model. Nothing copied blind.' },
-    { t: 'Stage & verify', s: 'Dry-run into staging. Reconcile counts, spot-check edge cases.' },
-    { t: 'Cutover', s: 'Final delta sync, 301 redirect map, DNS switch with zero lost orders.' }
-  ];
-  const stats = [
-    ['Products', 'Titles, SKUs, variants, specs and images from Akeneo.'],
-    ['Collections', 'Categories rebuilt as collections with their filters.'],
-    ['Pages', 'Content pages carried over with their SEO intact.'],
-    ['Blogs', 'Articles and guides moved with 301 redirects.']
-  ];
-  return (
-    <BPSection id="migration" n="12" label="Migration" paper tail="MOVE WITHOUT LOSS" vec="bgVector2">
-      <BPHeadline>
-        Replatform{' '}
-        <BPSerif>without losing a thing.</BPSerif>
-      </BPHeadline>
-      <p style={{ marginTop: 18, maxWidth: 600, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)', lineHeight: 1.5, color: 'var(--fg-2)' }}>
-        We migrate the product data from Akeneo, where it lives today, and re-map the
-        messy parts: legacy categories become tags, custom attributes become metafields,
-        old URLs become 301s. Nothing copied blind, nothing lost.
-      </p>
-
-      {/* cart-to-cart field crosswalk */}
-      {(() => {
-        const source = [['Title','text'],['SKU','text'],['Price','money'],['Brand','text'],['Categories','list'],['spec_sheet','custom'],['install_guide','custom'],['Legacy URL','url']];
-        const target = [['Title','text','1:1'],['SKU / Variant','text','1:1'],['Price','money','1:1'],['Vendor','text','from Brand'],['Tags','list','merged'],['spec_sheet','metafield','metafield'],['install_guide','metafield','metafield'],['Redirect','url','301']];
-        const links = [[0,0,1],[1,1,1],[2,2,1],[3,3,0],[3,4,0],[4,4,0],[5,5,0],[6,6,0],[7,7,0]];
-        const cols = '1fr clamp(54px,8vw,108px) 1fr';
-        const tBadge = (t) => <span style={{ fontFamily:'var(--font-mono)', fontSize:8.5, fontWeight:700, letterSpacing:'0.04em', textTransform:'uppercase', color:'var(--fg-3)', background:'var(--uc-bone)', border:'1px solid var(--line-1)', borderRadius:3, padding:'1px 5px', whiteSpace:'nowrap' }}>{t}</span>;
-        return (
-          <div style={{ marginTop:'clamp(30px, 4vw, 48px)', border:'1px solid var(--line-2)', borderRadius:10, overflow:'hidden', background:'var(--uc-paper)', boxShadow:'0 24px 60px -34px rgba(10,10,10,0.4)' }}>
-            {/* platform header */}
-            <div style={{ display:'grid', gridTemplateColumns:cols, alignItems:'center', borderBottom:'1px solid var(--line-1)', background:'var(--uc-bone)' }}>
-              <div style={{ display:'flex', alignItems:'center', gap:10, padding:'12px 16px' }}>
-                <span style={{ width:26, height:26, borderRadius:6, background:'#121118', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'var(--font-hero)', fontSize:12, fontWeight:800, color:'#8FA0FF' }}>A</span>
-                <div style={{ display:'flex', flexDirection:'column', gap:1 }}>
-                  <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:14, letterSpacing:'-0.01em', color:'var(--fg-1)' }}>{bpSite().platform}</span>
-                  <span style={{ fontFamily:'var(--font-mono)', fontSize:9, color:'var(--fg-3)' }}>Product information (PIM)</span>
-                </div>
-              </div>
-              <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:2 }}>
-                <span style={{ fontFamily:'var(--font-mono)', fontSize:8.5, fontWeight:700, letterSpacing:'0.14em', color:'var(--fg-3)' }}>MIGRATE</span>
-                <span style={{ fontFamily:'var(--font-mono)', fontSize:14, fontWeight:800, color:'var(--uc-signal)', background:'var(--uc-black)', borderRadius:4, padding:'1px 9px' }}>→</span>
-              </div>
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'flex-end', gap:10, padding:'12px 16px' }}>
-                <div style={{ display:'flex', flexDirection:'column', gap:1, alignItems:'flex-end' }}>
-                  <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:14, letterSpacing:'-0.01em', color:'var(--fg-1)' }}>Shopify Plus</span>
-                  <span style={{ fontFamily:'var(--font-mono)', fontSize:9, color:'var(--fg-3)' }}>New store · mapped & verified</span>
-                </div>
-                <span style={{ width:26, height:26, borderRadius:6, background:'#1A1A1A', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'var(--font-hero)', fontSize:12, fontWeight:800, color:'#95BF47' }}>S</span>
-              </div>
-            </div>
-            {/* record type tabs */}
-            <div style={{ display:'flex', alignItems:'center', gap:16, padding:'9px 16px', borderBottom:'1px solid var(--line-1)', flexWrap:'wrap' }}>
-              {['Products','Collections'].map((t,i)=>(<span key={t} style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:11.5, letterSpacing:'-0.01em', color:i===0?'var(--fg-1)':'var(--fg-3)', borderBottom:i===0?'2px solid var(--uc-black)':'2px solid transparent', paddingBottom:3 }}>{t}</span>))}
-              <span style={{ marginLeft:'auto', display:'inline-flex', alignItems:'center', gap:6, fontFamily:'var(--font-mono)', fontSize:9.5, fontWeight:700, color:'#2F7D52' }}><span style={{ width:6, height:6, borderRadius:999, background:'#3F8B5D' }}/>Field map verified</span>
-            </div>
-            {/* crosswalk */}
-            <div style={{ position:'relative', display:'grid', gridTemplateColumns:cols, minHeight:'clamp(300px, 33vw, 392px)' }}>
-              {/* left record */}
-              <div style={{ display:'flex', flexDirection:'column' }}>
-                {source.map(([n,ty],i)=>(
-                  <div key={i} style={{ position:'relative', flex:1, display:'flex', alignItems:'center', justifyContent:'flex-end', gap:9, padding:'0 16px', borderTop:i?'1px solid var(--line-1)':'none' }}>
-                    {tBadge(ty)}
-                    <span style={{ fontFamily:'var(--font-display)', fontWeight:600, fontSize:'clamp(12px,1.1vw,14.5px)', color:'var(--fg-1)', whiteSpace:'nowrap' }}>{n}</span>
-                    <span style={{ position:'absolute', right:-4, top:'50%', transform:'translateY(-50%)', width:7, height:7, borderRadius:999, background:'var(--uc-paper)', border:'1.5px solid var(--fg-3)' }}/>
-                  </div>
-                ))}
-              </div>
-              {/* connectors */}
-              <div style={{ position:'relative' }}>
-                <svg width="100%" height="100%" viewBox="0 0 100 1000" preserveAspectRatio="none" style={{ position:'absolute', inset:0, display:'block' }}>
-                  {links.map(([sI,tI,k],j)=>{ const yL=(sI+0.5)/source.length*1000; const yR=(tI+0.5)/target.length*1000; return <path key={j} d={'M0 '+yL+' C 55 '+yL+' 45 '+yR+' 100 '+yR} fill="none" stroke={k?'var(--uc-signal)':'var(--uc-brand)'} strokeWidth="2" strokeDasharray={k?'0':'7 5'} vectorEffect="non-scaling-stroke"/>; })}
-                </svg>
-              </div>
-              {/* right record */}
-              <div style={{ display:'flex', flexDirection:'column' }}>
-                {target.map(([n,ty,tf],i)=>(
-                  <div key={i} style={{ position:'relative', flex:1, display:'flex', alignItems:'center', gap:9, padding:'0 16px', borderTop:i?'1px solid var(--line-1)':'none' }}>
-                    <span style={{ position:'absolute', left:-4, top:'50%', transform:'translateY(-50%)', width:7, height:7, borderRadius:999, background:'var(--uc-paper)', border:'1.5px solid var(--fg-3)' }}/>
-                    <span style={{ fontFamily:'var(--font-display)', fontWeight:600, fontSize:'clamp(12px,1.1vw,14.5px)', color:'var(--fg-1)', whiteSpace:'nowrap' }}>{n}</span>
-                    <span style={{ marginLeft:'auto', fontFamily:'var(--font-mono)', fontSize:8.5, fontWeight:700, letterSpacing:'0.03em', whiteSpace:'nowrap', color: tf==='1:1'?'var(--fg-3)':'var(--uc-black)', background: tf==='1:1'?'transparent':'var(--uc-signal)', border: tf==='1:1'?'1px solid var(--line-1)':'1px solid var(--uc-signal)', borderRadius:3, padding:'1px 6px' }}>{tf}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            {/* legend */}
-            <div style={{ display:'flex', alignItems:'center', gap:18, padding:'11px 16px', borderTop:'1px solid var(--line-1)', background:'var(--uc-bone)', flexWrap:'wrap', fontFamily:'var(--font-mono)', fontSize:10, color:'var(--fg-3)' }}>
-              <span style={{ display:'inline-flex', alignItems:'center', gap:7 }}><span style={{ width:18, height:2, background:'var(--uc-signal)' }}/>1:1 copy</span>
-              <span style={{ display:'inline-flex', alignItems:'center', gap:7 }}><span style={{ width:18, height:2, background:'repeating-linear-gradient(90deg, var(--uc-brand) 0 5px, transparent 5px 9px)' }}/>Transformed — tags · metafields · 301s</span>
-              <span style={{ marginLeft:'auto' }}>Tags, custom fields &amp; attributes preserved</span>
-            </div>
-          </div>
-        );
-      })()}
-
-      {/* guarantee strip */}
-      <div style={{ marginTop: 'clamp(28px, 3vw, 40px)', paddingTop: 'clamp(24px, 3vw, 36px)', borderTop: '1px solid var(--line-1)', display: 'flex', flexWrap: 'wrap', gap: 'clamp(10px, 1.4vw, 16px)' }}>
-        {stats.map(([t, d], i) => (
-          <div key={t} style={{ flex: '1 1 150px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8, padding: 'clamp(14px, 1.6vw, 20px)', background: 'var(--uc-paper)', border: '1px solid var(--line-2)', borderTop: '3px solid var(--uc-signal)', borderRadius: 8 }}>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', color: 'var(--fg-3)' }}>{String(i + 1).padStart(2, '0')}</span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(16px, 1.5vw, 20px)', letterSpacing: '-0.015em', color: 'var(--fg-1)' }}>
-              <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: 999, background: 'var(--uc-signal)', flexShrink: 0 }}/>
-              {t}
-            </span>
-            <span style={{ fontFamily: 'var(--font-serif)', fontSize: 14, lineHeight: 1.45, color: 'var(--fg-2)' }}>{d}</span>
-          </div>
-        ))}
-      </div>
-    </BPSection>
-  );
-}
-window.BPMigration = BPMigration;
-
 function BPDelivery() {
   const milestones = [
     { wk: 'WK 01', t: 'Kickoff + Blueprint start', s: 'Discovery, architecture, data model.' },
@@ -2366,7 +1002,7 @@ function BPDelivery() {
     { wk: 'WK 20', t: 'Launch', s: 'Go live + 30-day support begins.' }
   ];
   return (
-    <BPSection id="delivery" n="13" label="Delivery" paper tail="TIMELINE">
+    <BPSection id="delivery" n="06" label="Delivery" paper tail="TIMELINE">
       <BPHeadline>
         Twenty weeks,{' '}
         <BPSerif>phase by phase.</BPSerif>
@@ -2428,7 +1064,7 @@ function BPRiskAssessment() {
       m: 'Fixed scope up front, with a pre-approved buffer allowance for out-of-scope asks.' }
   ];
   return (
-    <BPSection id="risks" n="14" label="Risks" tail="EYES OPEN">
+    <BPSection id="risks" n="07" label="Risks" tail="EYES OPEN">
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end' }}>
         <BPHeadline>
           Named upfront,{' '}
@@ -2476,7 +1112,7 @@ function BPTeam() {
     { n: 'Vishal Ranpariya', r: 'CTO, Partner', img: '/BlueprintTemplate/assets/team-vishal.webp' }
   ];
   return (
-    <BPSection id="team" n="17" label="Team" tail="WHO DOES THE WORK">
+    <BPSection id="team" n="09" label="Team" tail="WHO DOES THE WORK">
       <BPHeadline>
         Senior from{' '}
         <BPSerif>day one.</BPSerif>
@@ -2588,7 +1224,7 @@ function BPInvestment() {
     { n: '03', amount: '$28,500', due: 'Due at project completion' }
   ];
   return (
-    <BPSection id="investment" n="15" label="Investment" dark tail="FIXED · NO SURPRISES">
+    <BPSection id="investment" n="08" label="Investment" dark tail="FIXED · NO SURPRISES">
       {/* One package — split panel */}
       <div style={{
         position: 'relative', overflow: 'hidden',
@@ -2712,118 +1348,6 @@ function BPInvestment() {
   );
 }
 
-// ── 11 GROWTH ───────────────────────────────────────────────────────────────
-function BPGrowth() {
-  // Same plan data and selector as the estimate template's Managed Growth
-  // table (estimate-template/EstimateTemplate.jsx) — keep the two in sync.
-  const PLANS = [
-    { id: 'core', name: 'Core', sub: 'Advisory + essentials', price: '$2,500' },
-    { id: 'optimize', name: 'Optimize', sub: 'Most popular', price: '$5,000' },
-    { id: 'accelerate', name: 'Accelerate', sub: 'Embedded partner', price: '$9,000' },
-  ];
-  const GROWTH_ROWS = [
-    { label: 'Engagement Model', v: ['Advisory-first support & essential execution', 'Operational optimization & execution', 'Embedded growth partnership'] },
-    { label: 'Service Capacity', v: ['15 hrs / month', '35 hrs / month', '65 hrs / month'] },
-    { label: 'Strategic Planning', v: ['Quarterly assessment & roadmap', 'Monthly assessment & roadmap', 'Bi-weekly strategy & planning'] },
-    { label: 'Founder & Exec Alignment', v: ['\u2014', 'Allocated 1-1 office hours', '1-1 office hours & mastermind sessions'] },
-    { label: 'CRO Services', v: ['\u2014', 'Essential CRO', 'Strategic CRO, SEO/GEO & Retention'] },
-    { label: 'Meetings & Cadence', v: ['Monthly call', 'Bi-weekly calls', 'Weekly calls'] },
-    { label: 'Account Management', v: ['Shared delivery team', 'Senior-led delivery', 'Dedicated account manager'] },
-    { label: 'Reporting & Insights', v: ['Quarterly', 'Monthly', 'Bi-weekly performance review'] },
-    { label: 'Primary Focus', v: ['Stability & direction', 'Lower TCO, efficiency, controlled growth', 'Velocity, experimentation & scale'] },
-    { label: 'Best For', v: ['Teams needing guidance, light execution, and a clear roadmap', 'Ops-led teams focused on efficiency, reliability, and measurable improvement', 'Teams requiring white-glove execution and weekly leadership involvement'] },
-    { label: 'Contract', v: ['12 Months', '6 Months', '6 Months'] },
-  ];
-  const services = [
-    { t: 'Revenue.', d: 'Upsells, cross-sells, bundles, and personalization raise order value, so the store does more with the same traffic.' },
-    { t: 'Optimization.', d: 'Faster pages, fewer drop-offs, and more of the visitors you already have turning into orders.' },
-    { t: 'Retention.', d: 'Email automation, self-service portals, quick reorders, and membership clubs bring buyers back.' },
-    { t: 'Operations.', d: 'We integrate your systems and automate the robot work, so your people focus on what grows the business.' }
-  ];
-  const [plan, setPlan] = React.useState('optimize');
-  const check = (
-    <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
-  );
-  return (
-    <BPSection id="growth" n="16" label="Growth" paper tail="AFTER LAUNCH">
-      <BPHeadline>
-        Launch is the start.{' '}
-        <BPSerif>Growth is the work.</BPSerif>
-      </BPHeadline>
-      <p style={{
-        marginTop: 'clamp(20px, 2.4vw, 28px)', maxWidth: 640,
-        fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)',
-        lineHeight: 1.5, color: 'var(--fg-2)'
-      }}>
-        Post-launch, we stay embedded as your growth team — turning a live store into a
-        compounding revenue operation. Retainers start the month after go-live, on a
-        6-month term (12 months for Core). Move up as the season demands.
-      </p>
-      <div style={{ marginTop: 'clamp(32px, 4vw, 48px)', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
-        {services.map((sv, i) => (
-          <div key={i} style={{
-            background: '#0F0F0F', border: '1px solid #1F1F1F', borderRadius: 8,
-            padding: 'clamp(22px, 2.6vw, 30px)', display: 'flex', flexDirection: 'column', gap: 12,
-            position: 'relative', overflow: 'hidden', color: 'var(--uc-paper)'
-          }}>
-            <span aria-hidden="true" style={{ position: 'absolute', right: 22, bottom: -28, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(90px, 9vw, 150px)', letterSpacing: '-0.05em', lineHeight: 1, color: 'rgba(255,255,255,0.05)', pointerEvents: 'none', userSelect: 'none' }}>{String(i + 1).padStart(2, '0')}</span>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--uc-stone-500)', letterSpacing: '0.06em' }}>{String(i + 1).padStart(2, '0')} / 04</span>
-              <span aria-hidden="true" style={{ width: 16, height: 3, background: 'var(--uc-signal)' }}/>
-            </div>
-            <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(22px, 2.2vw, 30px)', letterSpacing: '-0.025em', color: 'var(--uc-paper)', position: 'relative' }}>{sv.t}</div>
-            <div style={{ fontFamily: 'var(--font-serif)', fontSize: 14.5, lineHeight: 1.5, color: 'var(--uc-stone-300)', position: 'relative', textWrap: 'pretty' }}>{sv.d}</div>
-          </div>
-        ))}
-      </div>
-      <div style={{ marginTop: 'clamp(26px, 3.2vw, 40px)', overflowX: 'auto' }}>
-        <div style={{ minWidth: 780, paddingTop: 22 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.1fr) repeat(3, minmax(0,1fr))', borderTop: '1px solid var(--line-2)' }}>
-            <span style={{ padding: '16px 18px 14px 0', borderBottom: '1px solid var(--line-2)', display: 'flex', alignItems: 'flex-end', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Compare</span>
-            {PLANS.map((pl) => {
-              const on = plan === pl.id;
-              return (
-                <span key={pl.id} onClick={() => setPlan(pl.id)} style={{ display: 'flex', flexDirection: 'column', gap: 6, justifyContent: 'flex-end', cursor: 'pointer', position: 'relative', zIndex: on ? 1 : 0, padding: on ? '20px 18px 14px' : '16px 18px 14px', marginTop: on ? -18 : 0, borderBottom: '1px solid var(--line-2)', borderTop: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRadius: on ? '10px 10px 0 0' : 0, background: on ? 'var(--uc-paper)' : 'transparent', boxShadow: on ? '0 -3px 0 var(--uc-signal) inset' : 'none' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(19px, 1.9vw, 26px)', letterSpacing: '-0.035em', color: 'var(--fg-1)' }}>{pl.name}</span>
-                    {pl.id === 'optimize' ? <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', background: 'var(--uc-signal)', color: 'var(--uc-black)', borderRadius: 999, padding: '3px 7px' }}>Recommended</span> : null}
-                  </span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--fg-3)' }}>{pl.sub}</span>
-                </span>
-              );
-            })}
-            {GROWTH_ROWS.map((r, ri) => (
-              <React.Fragment key={ri}>
-                <span style={{ padding: '12px 18px 12px 0', borderBottom: '1px solid var(--line-1)', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 13, letterSpacing: '-0.005em', color: 'var(--fg-1)' }}>{r.label}</span>
-                {PLANS.map((pl, i) => {
-                  const on = plan === pl.id;
-                  return <span key={pl.id} style={{ padding: '12px 18px', borderBottom: '1px solid var(--line-1)', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), background: on ? 'var(--uc-paper)' : 'transparent', color: on ? 'var(--fg-1)' : 'var(--fg-2)', fontWeight: on ? 500 : 400, fontFamily: 'var(--font-sans)', fontSize: 13.5, lineHeight: 1.45 }}>{r.v[i]}</span>;
-                })}
-              </React.Fragment>
-            ))}
-            <span style={{ padding: '18px 18px 8px 0', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)', display: 'flex', alignItems: 'center' }}>Monthly investment</span>
-            {PLANS.map((pl) => {
-              const on = plan === pl.id;
-              return <span key={pl.id} style={{ padding: '18px 18px 8px', fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(22px, 2.3vw, 30px)', letterSpacing: '-0.04em', color: 'var(--fg-1)', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), background: on ? 'var(--uc-paper)' : 'transparent' }}>{pl.price}<span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 500, letterSpacing: 0, color: 'var(--fg-3)' }}>/mo</span></span>;
-            })}
-            <span/>
-            {PLANS.map((pl) => {
-              const on = plan === pl.id;
-              return (
-                <span key={pl.id} onClick={() => setPlan(pl.id)} style={{ padding: '4px 18px 20px', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderBottom: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRadius: on ? '0 0 10px 10px' : 0, background: on ? 'var(--uc-paper)' : 'transparent' }}>
-                  <span style={{ flex: '0 0 auto', width: 20, height: 20, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid ' + (on ? 'var(--uc-black)' : 'var(--uc-stone-500)'), background: on ? 'var(--uc-signal)' : 'transparent', color: on ? 'var(--uc-black)' : 'transparent' }}>{check}</span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-2)' }}>{on ? 'Selected' : 'Choose'}</span>
-                </span>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-      <p style={{ margin: '10px 0 0', fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--fg-3)' }}>RETAINER PRICING IS SEPARATE FROM THE PROJECT INVESTMENT ABOVE</p>
-    </BPSection>
-  );
-}
-
 // ── 09 WHY UNCAP ────────────────────────────────────────────────────────────
 function BPWhy() {
   const reviews = [
@@ -2834,7 +1358,7 @@ function BPWhy() {
   ];
   const clients = ['blueroot','canon','e3sparkplugs','eea','farmers','garrison','genuinescooter','industryrailway','kbs','microfiberwholesale','pawstruck','phoenixmecano','sanitaire','signwarehouse','thermosoft','ulegroup','vermontwoods','vosges','weldingstore','warehouselighting'];
   return (
-    <BPSection id="why" n="18" label="Uncap" dark tail="THE CASE">
+    <BPSection id="why" n="10" label="Uncap" dark tail="THE CASE">
       <BPHeadline dark>
         Uncap Commerce.{' '}
         <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, color: 'var(--uc-stone-300)' }}>Unified.</span>
@@ -2939,7 +1463,7 @@ function BPProof() {
   );
   const initials = (n) => n.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
   return (
-    <BPSection id="proof" n="19" label="Proof" paper tail="ON THE RECORD">
+    <BPSection id="proof" n="11" label="Proof" paper tail="ON THE RECORD">
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end' }}>
         <BPHeadline>
           Don&rsquo;t take{' '}
@@ -3268,7 +1792,7 @@ function BPNext() {
     { n: '03', t: 'Ship in 20 weeks', d: 'Launch live, then move into Growth.' }
   ];
   return (
-    <BPSection id="next" n="20" label="Next" paper tail="LET'S GO">
+    <BPSection id="next" n="12" label="Next" paper tail="LET'S GO">
       <BPHeadline>
         Three steps{' '}
         <BPSerif>to start.</BPSerif>
@@ -3311,25 +1835,17 @@ function BPNav() {
   const items = [
     { id: 'intro',       n: '00', l: 'Intro' },
     { id: 'summary',     n: '01', l: 'Summary' },
-    { id: 'where',       n: '02', l: 'Today' },
-    { id: 'objectives',  n: '03', l: 'Objectives' },
-    { id: 'approach',    n: '04', l: 'Success' },
-    { id: 'scope',       n: '05', l: 'Scope' },
-    { id: 'performance', n: '06', l: 'Commerce' },
-    { id: 'content',     n: '07', l: 'Content' },
-    { id: 'techstack',   n: '08', l: 'Architecture' },
-    { id: 'b2b',         n: '09', l: 'Unified' },
-    { id: 'agentic',     n: '10', l: 'Agentic' },
-    { id: 'integrations',n: '11', l: 'Integrated' },
-    { id: 'migration',   n: '12', l: 'Migration' },
-    { id: 'delivery',    n: '13', l: 'Delivery' },
-    { id: 'risks',       n: '14', l: 'Risks' },
-    { id: 'investment',  n: '15', l: 'Investment' },
-    { id: 'growth',      n: '16', l: 'Growth' },
-    { id: 'team',        n: '17', l: 'Team' },
-    { id: 'why',         n: '18', l: 'Uncap' },
-    { id: 'proof',       n: '19', l: 'Proof' },
-    { id: 'next',        n: '20', l: 'Next' }
+    { id: 'scope',       n: '02', l: 'Scope' },
+    { id: 'techstack',   n: '03', l: 'Architecture' },
+    { id: 'b2b',         n: '04', l: 'Unified' },
+    { id: 'integrations',n: '05', l: 'Integrated' },
+    { id: 'delivery',    n: '06', l: 'Delivery' },
+    { id: 'risks',       n: '07', l: 'Risks' },
+    { id: 'investment',  n: '08', l: 'Investment' },
+    { id: 'team',        n: '09', l: 'Team' },
+    { id: 'why',         n: '10', l: 'Uncap' },
+    { id: 'proof',       n: '11', l: 'Proof' },
+    { id: 'next',        n: '12', l: 'Next' }
   ];
   const [active, setActive] = React.useState('intro');
   // Collapsible: the floating nav opens by default on every load; the
@@ -3427,12 +1943,7 @@ window.BPNav = BPNav;
 
 window.BPIntro = BPIntro;
 window.BPSummary = BPSummary;
-window.BPWhere = BPWhere;
-window.BPObjectives = BPObjectives;
-window.BPApproach = BPApproach;
 window.BPScope = BPScope;
-window.BPPerformance = BPPerformance;
-window.BPContent = BPContent;
 window.BPTechStack = BPTechStack;
 window.BPB2B = BPB2B;
 window.BPIntegrations = BPIntegrations;
@@ -3440,7 +1951,6 @@ window.BPGantt = BPGantt;
 window.BPDelivery = BPDelivery;
 window.BPTeam = BPTeam;
 window.BPInvestment = BPInvestment;
-window.BPGrowth = BPGrowth;
 window.BPWhy = BPWhy;
 window.BPProof = BPProof;
 window.BPApproveButton = BPApproveButton;
