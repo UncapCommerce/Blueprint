@@ -364,7 +364,7 @@ function BPSummary() {
         {[
           { v: '6 weeks', l: 'Estimated timeline to completion' },
           { v: 'Unified', l: 'B2C and B2B built in one system' },
-          { v: 'Integrated', l: bpSite().erp + ', systems and apps that talk to each other' }
+          { v: 'Integrated', l: bpSite().erp + ' and Shopify synced' }
         ].map((s, i) => (
           <div key={i} style={{
             padding: 'clamp(24px, 3vw, 36px)',
