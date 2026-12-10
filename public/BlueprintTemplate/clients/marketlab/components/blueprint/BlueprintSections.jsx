@@ -630,11 +630,14 @@ function ShopAdminNav({ activeApp }) {
 // ── 08 B2B ENABLEMENT ───────────────────────────────────────────────────────
 function BPB2B() {
   const caps = [
-    { t: 'Company accounts & roles', d: 'Multi-buyer companies, permissions, and spend limits per seat.' },
-    { t: 'Catalog & price lists', d: 'Customer-specific catalogs, contract pricing, and volume breaks.' },
-    { t: 'Payment terms', d: 'NET terms, PO numbers, and buyer-managed ship-to addresses at checkout.' },
-    { t: 'Quick order & reorder', d: 'One-click reorders, saved lists, and fast repeat ordering.' },
-    { t: 'Sales rep tools', d: 'Order on behalf of, account dashboards, and assisted selling.' }
+    { t: 'Items', d: 'Products, variants and pricing from NetSuite into Shopify.' },
+    { t: 'Inventory', d: 'Stock levels by location, kept current in Shopify.' },
+    { t: 'Customers', d: 'Customer records and contacts kept in step both ways.' },
+    { t: 'Orders', d: 'Shopify orders created in NetSuite as sales orders.' },
+    { t: 'Fulfillments', d: 'Shipments and tracking from NetSuite back to Shopify.' },
+    { t: 'Companies', d: 'B2B customer accounts mapped to Shopify companies.' },
+    { t: 'Locations', d: 'Each company\u2019s ship-to and bill-to locations.' },
+    { t: 'Catalogs', d: 'NetSuite price levels as Shopify B2B catalogs.' }
   ];
   const channels = [bpSite().erp];
   return (
