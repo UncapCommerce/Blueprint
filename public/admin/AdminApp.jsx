@@ -1221,6 +1221,11 @@
     const tiers = (data && data.tiers) || {};
     const list = (data && data.incentives) || [];
     const canSend = me.canDelete && cfg.ready;
+    const remove = async (it) => {
+      if (!window.confirm(`Remove the ${incMoney(it.amount)} incentive to ${it.receiver && it.receiver.name} from this list?\n\nThis does not cancel the reward. Cancel it in Tremendous first if needed.`)) return;
+      try { await api('/api/admin/incentives/remove', { method: 'POST', body: JSON.stringify({ id: it.id }) }); load(); }
+      catch (e) { window.alert(e.message); }
+    };
     return (
       <Page>
         <PageHead eyebrow="Referrals" title="Incentives" action={me.canDelete ? <button type="button" style={{ ...S.btnLime, opacity: canSend ? 1 : 0.5 }} disabled={!canSend} onClick={() => setOpen(true)}>+ New incentive</button> : null}/>
@@ -1253,6 +1258,7 @@
                     <span style={{ fontFamily: T.mono, fontSize: 13, fontWeight: 700, color: T.fg1 }}>{incMoney(it.amount)}</span>
                     <span style={{ fontFamily: T.mono, fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', padding: '3px 8px', borderRadius: 999, background: st[1], color: st[2] }}>{st[0]}{it.sandbox ? ' · test' : ''}</span>
                     <span style={{ fontFamily: T.mono, fontSize: 11, color: T.fg3 }}>{fmtDateShort(new Date(it.sentAt))} · {(it.sentBy || '').split('@')[0]}</span>
+                    {me.isSuper ? <button type="button" onClick={() => remove(it)} style={{ ...S.btnGhost, padding: '8px 11px', fontSize: 12, minHeight: 36 }}>Remove</button> : null}
                   </div>
                 </div>
               );

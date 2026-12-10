@@ -400,6 +400,9 @@ export default {
     if (url.pathname === '/api/admin/incentives/setup' && request.method === 'GET') {
       return handleAdminIncentiveSetup(request, env);
     }
+    if (url.pathname === '/api/admin/incentives/remove' && request.method === 'POST') {
+      return handleAdminRemoveIncentive(request, env);
+    }
     if (url.pathname === '/api/admin/incentives/send' && request.method === 'POST') {
       return handleAdminSendIncentive(request, env, ctx);
     }
@@ -2887,6 +2890,29 @@ async function handleAdminIncentiveSetup(request, env) {
   } catch (err) {
     return json(502, { ok: false, error: err.message });
   }
+}
+
+// Admin-only: drop a history row (e.g. a test reward canceled in Tremendous)
+// and free its blueprint + tier + receiver slot. It never cancels the reward
+// itself; that happens in the Tremendous dashboard.
+async function handleAdminRemoveIncentive(request, env) {
+  const sess = await getAdminSession(request, env);
+  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
+  if (!sameOrigin(request)) return json(403, { ok: false, error: 'Bad origin' });
+  if (!isSuperAdmin(sess.email)) return json(403, { ok: false, error: 'Admin only.' });
+  let body;
+  try { body = await request.json(); } catch { return json(400, { ok: false, error: 'Invalid JSON' }); }
+  const id = (body.id || '').toString();
+  if (!/^inc_[a-z0-9_]+$/i.test(id)) return json(400, { ok: false, error: 'Bad id' });
+  const list = await env.BLUEPRINT_AUTH.list({ prefix: 'incentive:', limit: 100 });
+  const key = list.keys.map((k) => k.name).find((n) => n.endsWith(':' + id));
+  if (!key) return json(404, { ok: false, error: 'Not found' });
+  const rec = await env.BLUEPRINT_AUTH.get(key, 'json');
+  await Promise.all([
+    env.BLUEPRINT_AUTH.delete(key),
+    rec && rec.receiver ? env.BLUEPRINT_AUTH.delete(`incsent:${rec.blueprintId}:${rec.tier}:${rec.receiver.id}`) : null,
+  ]);
+  return json(200, { ok: true });
 }
 
 async function handleAdminSendIncentive(request, env, ctx) {
