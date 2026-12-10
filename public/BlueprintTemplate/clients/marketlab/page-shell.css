@@ -134,6 +134,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 96px; }
       grid-template-columns: 1fr 1fr !important;
     }
     section { padding-left: 18px !important; padding-right: 18px !important; }
+    /* Summary stats stack: no column rule or indent, a rule between rows */
+    [style*="--stat-cell"] { padding-left: 0 !important; border-left: none !important; }
+    [style*="--stat-cell"] > span { left: 0 !important; }
+    [style*="--stat-cell"] + [style*="--stat-cell"] { border-top: 1px solid var(--line-1); }
     /* Uncap Connect sync table: name + status, ERP record on the line below */
     [style*="--sync-row"] { flex-wrap: wrap; row-gap: 3px !important; }
     [style*="--sync-status"] { order: 1; }

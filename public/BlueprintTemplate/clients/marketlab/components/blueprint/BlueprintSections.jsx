@@ -358,20 +358,19 @@ function BPSummary() {
       {/* Headline numbers */}
       <div style={{
         marginTop: 'clamp(40px, 5vw, 64px)',
-        display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 0,
+        display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 0,
         borderTop: '1px solid var(--line-1)', borderBottom: '1px solid var(--line-1)'
       }}>
         {[
-          { v: '6 weeks', l: 'Estimated timeline to launch on Shopify' },
-          { v: 'Unified', l: 'B2B, B2C, POS and content in one system' },
-          { v: 'Simplified', l: 'Sidekick-friendly system to self-manage your store' },
+          { v: '6 weeks', l: 'Estimated timeline to completion' },
+          { v: 'Unified', l: 'B2C and B2B built in one system' },
           { v: 'Integrated', l: bpSite().erp + ', systems and apps that talk to each other' }
         ].map((s, i) => (
           <div key={i} style={{
             padding: 'clamp(24px, 3vw, 36px)',
             paddingLeft: i > 0 ? 'clamp(20px, 3vw, 36px)' : 0,
             borderLeft: i > 0 ? '1px solid var(--line-1)' : 'none',
-            position: 'relative'
+            position: 'relative', '--stat-cell': 1
           }}>
             <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: i > 0 ? 'clamp(20px, 3vw, 36px)' : 0, width: 16, height: 2, background: 'var(--uc-signal)' }}/>
             <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(26px, 2.9vw, 46px)', letterSpacing: '-0.05em', whiteSpace: 'nowrap', lineHeight: 0.88, color: 'var(--fg-1)' }}>{s.v}</div>
