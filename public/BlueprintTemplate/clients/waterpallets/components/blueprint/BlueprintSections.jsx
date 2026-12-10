@@ -297,7 +297,7 @@ function BPIntro() {
           }}>
             {[
               { k: 'Prepared by', v: 'Zach Francque', s: 'Director of Shopify Alliance' },
-              { k: 'Client lead',  v: 'Andrew',  s: 'CEO' },
+              { k: 'Client lead',  v: 'Andrew Roh',  s: 'CEO' },
               { k: 'Company', v: coName, s: coAddr },
               { k: 'Valid through', v: validThrough,    s: validSub }
             ].map((c, i) => (
