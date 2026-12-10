@@ -705,7 +705,7 @@ const BP_CONNECT_B2B = ['Companies', 'Locations', 'Catalogs'];
 const BP_CONNECT_ROWS = [
   { l: 'Core Connections', v: [BP_CONNECT_SYNC, BP_CONNECT_SYNC, [...BP_CONNECT_SYNC, 'Metafields']] },
   { l: 'B2B Connections', v: ['Not included', BP_CONNECT_B2B, BP_CONNECT_B2B] },
-  { l: 'Custom Connections', v: ['Not included', 'Not included', ['Customer Registrations', 'Pre-Orders', 'Metafields Workflows']] },
+  { l: 'Custom Connections', v: ['Not included', 'Not included', ['Customer Registrations', 'Metafields Workflows']] },
   { l: 'Uncap Connect App', icon: '/BlueprintTemplate/assets/uncap-connect.svg', badge: 'Shopify App Marketplace', v: BP_CONNECTS.map((p) => '$' + p.plan + '/month') }
 ];
 function BPCompareTable({ plans, rows, minWidth = 780 }) {
