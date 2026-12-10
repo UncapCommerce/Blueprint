@@ -1090,8 +1090,8 @@
   }
 
   // ── Incentives: referral rewards texted through Tremendous ───────────
-  // Pick a blueprint (signed pays $1,000, intro $50; the server decides) and a
-  // contact from the Attio "Shopify" list, then send. Admin + Management send;
+  // Pick a blueprint, an incentive type (signed types need a signed blueprint;
+  // the server checks) and a contact from the Attio "Shopify" list, then send. Admin + Management send;
   // everyone approved sees the history.
   const incMoney = (n) => '$' + (n || 0).toLocaleString('en-US');
   const incPhone = (p) => (p ? p.slice(0, 2) + ' ••• ' + p.slice(-4) : 'No mobile');
@@ -1127,11 +1127,12 @@
     );
   }
 
-  function NewIncentive({ tiers, onClose, onSent }) {
+  function NewIncentive({ types, onClose, onSent }) {
     const [bps, setBps] = useState(null);
     const [people, setPeople] = useState(null);
     const [loadErr, setLoadErr] = useState('');
     const [bpId, setBpId] = useState('');
+    const [type, setType] = useState('');
     const [q, setQ] = useState('');
     const [who, setWho] = useState(null);
     const [busy, setBusy] = useState(false);
@@ -1143,13 +1144,15 @@
       loadPeople(false);
     }, []);
     const bp = (bps || []).find((b) => b.id === bpId);
-    const tier = bp ? (bp.signature ? 'signed' : 'intro') : '';
-    const amount = tier && tiers[tier] ? tiers[tier].amount : 0;
+    const kind = types[type];
+    const amount = kind ? kind.amount : 0;
+    const typeOk = (k) => !types[k].signed || !!(bp && bp.signature);
+    useEffect(() => { if (type && !typeOk(type)) setType(''); }, [bpId]);
     const needle = q.trim().toLowerCase();
     const matches = (people || []).filter((p) => !needle || (p.name + ' ' + p.email + ' ' + p.title + ' ' + p.phone).toLowerCase().includes(needle)).slice(0, 60);
     const send = async () => {
       setBusy(true); setErr('');
-      try { await api('/api/admin/incentives/send', { method: 'POST', body: JSON.stringify({ blueprintId: bpId, receiverId: who.id }) }); onSent(); }
+      try { await api('/api/admin/incentives/send', { method: 'POST', body: JSON.stringify({ blueprintId: bpId, type, receiverId: who.id }) }); onSent(); }
       catch (e) { setErr(e.message); setBusy(false); }
     };
     return (
@@ -1162,11 +1165,24 @@
               <option value="">{bps ? 'Choose a blueprint' : 'Loading blueprints…'}</option>
               {(bps || []).map((b) => <option key={b.id} value={b.id}>{(b.num ? b.num + ' · ' : '') + b.name + (b.signature ? ' · Signed' : ' · Intro')}</option>)}
             </select>
-            {bp ? <div style={{ marginTop: 6, fontFamily: T.mono, fontSize: 11, color: T.fg3 }}>{tiers[tier].label} incentive · {incMoney(amount)}</div> : null}
+          </div>
+          <div>
+            <label style={S.label}>2 · Incentive</label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
+              {Object.keys(types).map((k) => {
+                const on = type === k, ok = typeOk(k);
+                return (
+                  <button key={k} type="button" disabled={!ok} onClick={() => setType(k)} style={{ textAlign: 'left', minHeight: 52, padding: '10px 12px', borderRadius: 6, cursor: ok ? 'pointer' : 'not-allowed', opacity: ok ? 1 : 0.45, border: `1px solid ${on ? T.black : T.line}`, background: on ? T.black : T.paper, color: on ? '#fff' : T.fg1 }}>
+                    <span style={{ display: 'block', fontFamily: T.sans, fontWeight: 700, fontSize: 13 }}>{types[k].label}</span>
+                    <span style={{ display: 'block', fontFamily: T.mono, fontSize: 12, marginTop: 2, color: on ? T.signal : T.fg3 }}>{incMoney(types[k].amount)}{!ok ? ' · needs signed blueprint' : ''}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
-              <label style={S.label}>2 · Receiver (Attio Shopify list)</label>
+              <label style={S.label}>3 · Receiver (Attio Shopify list)</label>
               <button type="button" onClick={() => { setPeople(null); loadPeople(true); }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: T.mono, fontSize: 10, color: T.fg3, textDecoration: 'underline' }}>Refresh</button>
             </div>
             {who ? (
@@ -1194,15 +1210,15 @@
               </>
             )}
           </div>
-          {bp && who ? (
+          {bp && kind && who ? (
             <div style={{ padding: '12px 14px', borderRadius: 6, background: T.black, color: '#fff', fontFamily: T.sans, fontSize: 13.5, lineHeight: 1.5 }}>
-              Sends <b style={{ color: T.signal }}>{incMoney(amount)}</b> ({tiers[tier].label} incentive for {bp.name}) by text to <b>{who.name}</b> at {incPhone(who.phone)}.
+              Sends <b style={{ color: T.signal }}>{incMoney(amount)}</b> ({kind.label} for {bp.name}) by text to <b>{who.name}</b> at {incPhone(who.phone)}.
             </div>
           ) : null}
           {err ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{err}</div> : null}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
             <button type="button" style={S.btnGhost} onClick={onClose}>Cancel</button>
-            <button type="button" style={{ ...S.btnLime, opacity: bp && who && !busy ? 1 : 0.5 }} disabled={!bp || !who || busy} onClick={send}>{busy ? 'Sending…' : bp && who ? 'Send ' + incMoney(amount) : 'Send'}</button>
+            <button type="button" style={{ ...S.btnLime, opacity: bp && kind && who && !busy ? 1 : 0.5 }} disabled={!bp || !kind || !who || busy} onClick={send}>{busy ? 'Sending…' : bp && kind && who ? 'Send ' + incMoney(amount) : 'Send'}</button>
           </div>
         </div>
       </Modal>
@@ -1212,10 +1228,10 @@
   function Incentives({ me }) {
     const [data, setData] = useState(null);
     const [open, setOpen] = useState(false);
-    const load = async () => { try { setData(await api('/api/admin/incentives')); } catch (e) { setData({ incentives: [], tiers: {}, config: { ready: false, missing: [] }, error: e.message }); } };
+    const load = async () => { try { setData(await api('/api/admin/incentives')); } catch (e) { setData({ incentives: [], types: {}, config: { ready: false, missing: [] }, error: e.message }); } };
     useEffect(() => { load(); }, []);
     const cfg = (data && data.config) || {};
-    const tiers = (data && data.tiers) || {};
+    const types = (data && data.types) || {};
     const list = (data && data.incentives) || [];
     const canSend = me.canDelete && cfg.ready;
     const remove = async (it) => {
@@ -1229,10 +1245,10 @@
         {data && !cfg.ready ? <IncentiveSetup cfg={cfg} me={me}/> : null}
         {cfg.sandbox ? <div style={{ ...S.card, padding: '10px 14px', marginBottom: 16, fontFamily: T.mono, fontSize: 11, color: T.fg2 }}>SANDBOX · rewards go to Tremendous test mode, no money moves</div> : null}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 20 }}>
-          {Object.keys(tiers).map((k) => (
-            <div key={k} style={{ ...S.card, padding: '12px 16px', flex: '1 1 200px' }}>
-              <div style={S.eyebrow}>{tiers[k].label}</div>
-              <div style={{ marginTop: 6, fontFamily: T.hero, fontWeight: 800, fontSize: 24, letterSpacing: '-0.03em', color: T.fg1 }}>{incMoney(tiers[k].amount)}</div>
+          {Object.keys(types).map((k) => (
+            <div key={k} style={{ ...S.card, padding: '12px 16px', flex: '1 1 160px' }}>
+              <div style={S.eyebrow}>{types[k].label}</div>
+              <div style={{ marginTop: 6, fontFamily: T.hero, fontWeight: 800, fontSize: 24, letterSpacing: '-0.03em', color: T.fg1 }}>{incMoney(types[k].amount)}</div>
             </div>
           ))}
         </div>
@@ -1248,7 +1264,7 @@
                 <div key={it.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 16px', padding: '13px 16px', borderBottom: i < list.length - 1 ? `1px solid ${T.line}` : 'none' }}>
                   <div style={{ flex: '1 1 240px', minWidth: 0 }}>
                     <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 14, color: T.fg1 }}>{it.receiver && it.receiver.name}</div>
-                    <div style={{ fontFamily: T.sans, fontSize: 12.5, color: T.fg3, marginTop: 2 }}>{it.blueprintName} · {incPhone(it.receiver && it.receiver.phone)}</div>
+                    <div style={{ fontFamily: T.sans, fontSize: 12.5, color: T.fg3, marginTop: 2 }}>{it.label ? it.label + ' · ' : ''}{it.blueprintName} · {incPhone(it.receiver && it.receiver.phone)}</div>
                     {it.error ? <div style={{ fontFamily: T.mono, fontSize: 11, color: '#B3261E', marginTop: 4, overflowWrap: 'anywhere' }}>{it.error}</div> : null}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -1262,7 +1278,7 @@
             })}
           </div>
         )}
-        {open ? <NewIncentive tiers={tiers} onClose={() => setOpen(false)} onSent={() => { setOpen(false); load(); }}/> : null}
+        {open ? <NewIncentive types={types} onClose={() => setOpen(false)} onSent={() => { setOpen(false); load(); }}/> : null}
       </Page>
     );
   }

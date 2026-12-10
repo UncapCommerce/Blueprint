@@ -23,7 +23,7 @@ import { prefillAnswersFromDoc, prefillAnswersFromTranscript, b64ToBytes } from 
 import { QUESTION_CATALOG } from "./discovery-questions.js";
 import { buildBlueprintContent } from "./blueprint-content.js";
 import { buildBlueprintSite } from "./blueprint-site.js";
-import { INCENTIVE_TIERS, incentivesConfig, loadReceivers, sendTremendousReward, tremendousSetup } from "./incentives.js";
+import { INCENTIVE_TYPES, incentivesConfig, loadReceivers, sendTremendousReward, tremendousSetup } from "./incentives.js";
 
 const CODE_TTL_SECONDS       = 10 * 60;             // 10 minutes
 const SESSION_TTL_SECONDS    = 2 * 60 * 60;         // 2 hours (client blueprint sessions)
@@ -2845,7 +2845,7 @@ async function handleAdminAttioSearchPeople(request, env) {
 
 // ── Incentives (Attio + Tremendous calls live in worker/incentives.js) ─────
 // KV: incentive:<newest-first ts>:<id> is one record per send, read by the
-// Incentives page; incsent:<blueprint>:<tier>:<receiver> marks a reward that
+// Incentives page; incsent:<blueprint>:<type>:<receiver> marks a reward that
 // went out so the same one can't be paid twice.
 async function blueprintIsSigned(env, id) {
   if (await env.BLUEPRINT_AUTH.get(`bpsigned:${id}`)) return true;
@@ -2863,7 +2863,7 @@ async function handleAdminIncentives(request, env) {
   const refused = (r) => r && r.status === 'FAILED' && /^Tremendous:/.test(r.error || '');
   await Promise.all(list.keys.filter((k, i) => refused(recs[i])).map((k) => env.BLUEPRINT_AUTH.delete(k.name)));
   const incentives = recs.filter((r) => r && !refused(r));
-  return json(200, { ok: true, incentives, tiers: INCENTIVE_TIERS, config: incentivesConfig(env) });
+  return json(200, { ok: true, incentives, types: INCENTIVE_TYPES, config: incentivesConfig(env) });
 }
 
 async function handleAdminIncentiveReceivers(request, env) {
@@ -2893,7 +2893,7 @@ async function handleAdminIncentiveSetup(request, env) {
 }
 
 // Admin-only: drop a history row (e.g. a test reward canceled in Tremendous)
-// and free its blueprint + tier + receiver slot. It never cancels the reward
+// and free its blueprint + type + receiver slot. It never cancels the reward
 // itself; that happens in the Tremendous dashboard.
 async function handleAdminRemoveIncentive(request, env) {
   const sess = await getAdminSession(request, env);
@@ -2910,7 +2910,7 @@ async function handleAdminRemoveIncentive(request, env) {
   const rec = await env.BLUEPRINT_AUTH.get(key, 'json');
   await Promise.all([
     env.BLUEPRINT_AUTH.delete(key),
-    rec && rec.receiver ? env.BLUEPRINT_AUTH.delete(`incsent:${rec.blueprintId}:${rec.tier}:${rec.receiver.id}`) : null,
+    rec && rec.receiver ? env.BLUEPRINT_AUTH.delete(`incsent:${rec.blueprintId}:${rec.type || rec.tier}:${rec.receiver.id}`) : null,
   ]);
   return json(200, { ok: true });
 }
@@ -2927,12 +2927,14 @@ async function handleAdminSendIncentive(request, env, ctx) {
   try { body = await request.json(); } catch { return json(400, { ok: false, error: 'Invalid JSON' }); }
   const blueprintId = normalizeBlueprintId((body.blueprintId || '').toString());
   const receiverId = (body.receiverId || '').toString().slice(0, 64);
-  if (!blueprintId || !receiverId) return json(400, { ok: false, error: 'Pick a blueprint and a receiver.' });
+  const type = (body.type || '').toString();
+  const kind = Object.prototype.hasOwnProperty.call(INCENTIVE_TYPES, type) ? INCENTIVE_TYPES[type] : null;
+  if (!blueprintId || !receiverId || !kind) return json(400, { ok: false, error: 'Pick a blueprint, an incentive type and a receiver.' });
   const known = BLUEPRINT_REGISTRY.some((b) => b.id === blueprintId) || (await env.BLUEPRINT_AUTH.get(`bp:${blueprintId}`));
   if (!known) return json(404, { ok: false, error: 'Blueprint not found.' });
 
-  // The tier and amount come from the server's view of the blueprint, never
-  // from the request.
+  // The amount comes from the type, and signed types need the server's own
+  // view of the blueprint to be signed.
   let signed, receivers, bpName;
   try {
     [signed, receivers, bpName] = await Promise.all([blueprintIsSigned(env, blueprintId), loadReceivers(env), bpDisplayName(env, blueprintId)]);
@@ -2942,12 +2944,12 @@ async function handleAdminSendIncentive(request, env, ctx) {
   const receiver = receivers.find((r) => r.id === receiverId);
   if (!receiver) return json(404, { ok: false, error: 'That contact isn\'t on the Attio Shopify list.' });
   if (!/^\+\d{8,15}$/.test(receiver.phone)) return json(400, { ok: false, error: `${receiver.name} has no mobile number in Attio.` });
-  const tier = signed ? 'signed' : 'intro';
-  const { amount, label } = INCENTIVE_TIERS[tier];
+  if (kind.signed && !signed) return json(400, { ok: false, error: `${kind.label} needs a signed blueprint, and ${bpName} isn't signed yet.` });
+  const { amount, label } = kind;
 
-  // Claim the blueprint + tier + receiver slot before paying, so a double
+  // Claim the blueprint + type + receiver slot before paying, so a double
   // click or a second teammate can't send the same reward twice.
-  const lockKey = `incsent:${blueprintId}:${tier}:${receiverId}`;
+  const lockKey = `incsent:${blueprintId}:${type}:${receiverId}`;
   if (await env.BLUEPRINT_AUTH.get(lockKey)) {
     return json(409, { ok: false, error: `${receiver.name} already received the ${label} incentive for ${bpName}.` });
   }
@@ -2956,7 +2958,7 @@ async function handleAdminSendIncentive(request, env, ctx) {
   await env.BLUEPRINT_AUTH.put(lockKey, id);
 
   const rec = {
-    id, blueprintId, blueprintName: bpName, tier, amount,
+    id, blueprintId, blueprintName: bpName, type, label, amount,
     receiver: { id: receiver.id, name: receiver.name, phone: receiver.phone },
     sentBy: sess.email, sentAt: new Date(ts).toISOString(), sandbox: cfg.sandbox,
   };

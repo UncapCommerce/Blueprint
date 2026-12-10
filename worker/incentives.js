@@ -1,8 +1,7 @@
 // ── Incentives ──────────────────────────────────────────────────────────────
 // The team sends a referral reward for a blueprint to a contact on the Attio
-// "Shopify" list. Tremendous delivers it by text message only. The tier comes
-// from the blueprint itself: signed = $1,000, intro (unsigned) = $50. Routing,
-// auth and KV records live in index.js; this module only talks to Attio and
+// "Shopify" list. Tremendous delivers it by text message only. Routing, auth
+// and KV records live in index.js; this module only talks to Attio and
 // Tremendous.
 //
 // Config (Cloudflare dashboard, never wrangler.toml):
@@ -11,9 +10,13 @@
 //   TREMENDOUS_FUNDING_SOURCE var, optional (defaults to the account balance)
 //   TREMENDOUS_SANDBOX        var, "1" sends to testflight.tremendous.com
 
-export const INCENTIVE_TIERS = {
-  signed: { amount: 1000, label: 'Signed Blueprint' },
-  intro: { amount: 50, label: 'Intro Blueprint' },
+// The admin picks the type; "signed" types only unlock once the blueprint is
+// signed (the server checks).
+export const INCENTIVE_TYPES = {
+  ae_signed: { amount: 1000, label: 'AE Deal Signed', signed: true },
+  se_signed: { amount: 250, label: 'SE Deal Signed', signed: true },
+  ae_referred: { amount: 50, label: 'AE Lead Referred' },
+  se_referred: { amount: 50, label: 'SE Lead Referred' },
 };
 
 const ATTIO_API = 'https://api.attio.com/v2';
