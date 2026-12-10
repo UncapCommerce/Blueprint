@@ -761,7 +761,7 @@ function BPIntegrations() {
     return <span style={{ display:'inline-flex', alignItems:'center', gap:5, fontFamily:pFont, fontSize:11, fontWeight:600, color:t.fg, background:t.bg, borderRadius:8, padding:'2px 8px', whiteSpace:'nowrap' }}>{children}</span>;
   };
   return (
-    <BPSection id="integrations" n="04" label="Integrated" tail="HOW IT CONNECTS">
+    <BPSection id="integrations" n="04" label="Integration" tail="HOW IT CONNECTS">
       <BPHeadline>
         One operation,{' '}
         <BPSerif>not five silos.</BPSerif>
@@ -1644,7 +1644,7 @@ function BPNav() {
     { id: 'summary',     n: '01', l: 'Summary' },
     { id: 'scope',       n: '02', l: 'Scope' },
     { id: 'b2b',         n: '03', l: 'Unified' },
-    { id: 'integrations',n: '04', l: 'Integrated' },
+    { id: 'integrations',n: '04', l: 'Integration' },
     { id: 'delivery',    n: '05', l: 'Delivery' },
     { id: 'investment',  n: '06', l: 'Investment' },
     { id: 'team',        n: '07', l: 'Team' },
