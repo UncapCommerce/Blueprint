@@ -443,15 +443,9 @@ function BPBuildLayer({ L }) {
 
 function BPScope() {
   const layers = [
-    { code: '01', t: 'Commerce Strategy', d: 'Strategy, R&D, optimisation, and a plan the board can trust.' },
-    { code: '02', t: 'Experience Design', d: 'A modern, conversion-focused storefront, built to scale.' },
-    { code: '03', t: 'Solution Architecture', d: 'Solution architecture, roadmap and integration.' },
-    { code: '04', t: 'B2B Enablement',    d: 'Company accounts, price lists, NET terms, and account portals.' },
-    { code: '05', t: 'Shopify Checkout Enablement', d: 'Cart, shipping, and payments setup.' },
-    { code: '06', t: 'ERP Integration',   d: 'Bidirectional ERP sync native to Shopify Plus.' },
-    { code: '07', t: 'Shopify NetSuite Integration', d: 'Items, orders, customers, fulfillments, companies, catalogs, and locations.' },
-    { code: '08', t: 'Data Migration',    d: 'Products, customers, order history, and SEO redirects.' },
-    { code: '09', t: 'Launch & Hypercare Support',  d: 'QA, a go-live runbook, and 30-day post-launch care.', kind: 'base' }
+    { code: '01', t: 'Shopify Checkout Enablement', d: 'Cart, shipping, and payments setup.' },
+    { code: '02', t: 'Shopify NetSuite Integration', d: 'Items, orders, customers, fulfillments, companies, catalogs, and locations.' },
+    { code: '03', t: 'Launch & Hypercare Support',  d: 'QA, a go-live runbook, and 30-day post-launch care.', kind: 'base' }
   ];
   return (
     <BPSection id="scope" n="02" label="Scope of Work" tail="THE SYSTEM">
@@ -465,7 +459,7 @@ function BPScope() {
           fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)',
           lineHeight: 1.55, color: 'var(--fg-2)', textWrap: 'pretty'
         }}>
-          Nine workstreams, stacked into one Shopify Plus system, from the storefront
+          Three workstreams, stacked into one Shopify Plus system, from the storefront
           down to the platform it ships on.
         </p>
       </div>
