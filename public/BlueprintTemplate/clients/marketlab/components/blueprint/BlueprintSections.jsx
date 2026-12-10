@@ -905,94 +905,6 @@ function BPDelivery() {
 
       {/* Gantt timeline */}
       <BPGantt/>
-
-      {/* Dedicated project team */}
-      <div style={{ marginTop: 'clamp(48px, 6vw, 88px)', paddingTop: 'clamp(32px, 4vw, 52px)', borderTop: '1px solid var(--line-2)' }}>
-        {/* eyebrow */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18 }}>
-          <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Delivery Team</span>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 'clamp(28px, 5vw, 72px)', alignItems: 'start' }}>
-          {/* left: heading + body */}
-          <div>
-            <h3 style={{
-              margin: 0, fontFamily: 'var(--font-hero)', fontWeight: 700,
-              fontSize: 'clamp(28px, 3.4vw, 52px)', letterSpacing: '-0.035em', lineHeight: 1.0, color: 'var(--fg-1)'
-            }}>
-              Your dedicated{' '}
-              <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400 }}>project team.</span>
-            </h3>
-          </div>
-          {/* right: short summary */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.2vw, 18px)', lineHeight: 1.55, color: 'var(--fg-2)' }}>
-            <p style={{ margin: 0 }}>
-              Our <strong style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, color: 'var(--fg-1)' }}>Shopify Program Manager</strong> in coordination with a dedicated <strong style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, color: 'var(--fg-1)' }}>Project Lead</strong> runs the build day-to-day as your single point of contact, with weekly 1:1s and full <strong style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, color: 'var(--fg-1)' }}>ClickUp</strong> transparency.
-            </p>
-            <p style={{ margin: 0 }}>
-              They&rsquo;re backed by a <strong style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, color: 'var(--fg-1)' }}>Head of Services</strong> overseeing the work, a <strong style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, color: 'var(--fg-1)' }}>Technical Lead</strong> on architecture &amp; build, a <strong style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, color: 'var(--fg-1)' }}>Creative Lead</strong> on experience &amp; UI, and specialist teams across data and QA.
-            </p>
-          </div>
-        </div>
-      </div>
-    </BPSection>
-  );
-}
-
-// ── RISK ASSESSMENT ─────────────────────────────────────────────────────────
-function BPRiskAssessment() {
-  const sev = {
-    Low:    { c: 'var(--uc-signal)', label: 'Low' },
-    Medium: { c: '#FF8B37',          label: 'Medium' },
-    High:   { c: 'var(--uc-error)',  label: 'High' }
-  };
-  const risks = [
-    { t: 'Data migration integrity', sev: 'Medium',
-      d: 'Products, customers, and orders don\u2019t map cleanly off the legacy stack.',
-      m: 'Dry-run into staging, reconcile counts, and spot-check edge cases before cutover.' },
-    { t: 'ERP integration complexity', sev: 'Medium',
-      d: 'Bidirectional ERP sync is the hardest dependency, and mismatches can block orders.',
-      m: 'Field-level mapping validated early via Uncap Connect, with a live sync log.' },
-    { t: 'Scope creep mid-build', sev: 'Low',
-      d: 'New requests surface once the build is underway and pull at budget and timeline.',
-      m: 'Fixed scope up front, with a pre-approved buffer allowance for out-of-scope asks.' }
-  ];
-  return (
-    <BPSection id="risks" n="06" label="Risks" tail="EYES OPEN">
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end' }}>
-        <BPHeadline>
-          Named upfront,{' '}
-          <BPSerif>managed by design.</BPSerif>
-        </BPHeadline>
-        <p style={{ margin: 0, maxWidth: 380, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)', lineHeight: 1.5, color: 'var(--fg-2)', textWrap: 'pretty' }}>
-          Every replatform carries risk. Here are the ones we watch, each paired with how we manage it.
-        </p>
-      </div>
-
-      {/* Risk list */}
-      <div style={{ marginTop: 'clamp(30px, 4vw, 52px)', borderTop: '1px solid var(--line-1)' }}>
-        {risks.map((r, i) => (
-          <div key={i} style={{
-            display: 'grid', gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 1fr)',
-            gap: 'clamp(20px, 4vw, 56px)', alignItems: 'baseline',
-            padding: 'clamp(20px, 2.4vw, 28px) 0', borderBottom: '1px solid var(--line-1)'
-          }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                <span style={{ width: 8, height: 8, borderRadius: 999, background: sev[r.sev].c, flexShrink: 0 }}/>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>{sev[r.sev].label} severity</span>
-              </div>
-              <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(20px, 2vw, 28px)', letterSpacing: '-0.03em', lineHeight: 1.05, color: 'var(--fg-1)' }}>{r.t}</div>
-              <div style={{ marginTop: 8, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14px, 1.2vw, 16px)', lineHeight: 1.5, color: 'var(--fg-2)', textWrap: 'pretty' }}>{r.d}</div>
-            </div>
-            <div>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9.5, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--fg-1)', borderBottom: '2px solid var(--uc-signal)', paddingBottom: 1 }}>Mitigation</span>
-              <div style={{ marginTop: 10, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14px, 1.2vw, 16px)', lineHeight: 1.5, color: 'var(--fg-1)', textWrap: 'pretty' }}>{r.m}</div>
-            </div>
-          </div>
-        ))}
-      </div>
     </BPSection>
   );
 }
@@ -1007,7 +919,7 @@ function BPTeam() {
     { n: 'Vishal Ranpariya', r: 'CTO, Partner', img: '/BlueprintTemplate/assets/team-vishal.webp' }
   ];
   return (
-    <BPSection id="team" n="08" label="Team" tail="WHO DOES THE WORK">
+    <BPSection id="team" n="07" label="Team" tail="WHO DOES THE WORK">
       <BPHeadline>
         Senior from{' '}
         <BPSerif>day one.</BPSerif>
@@ -1119,7 +1031,7 @@ function BPInvestment() {
     { n: '03', amount: '$28,500', due: 'Due at project completion' }
   ];
   return (
-    <BPSection id="investment" n="07" label="Investment" dark tail="FIXED · NO SURPRISES">
+    <BPSection id="investment" n="06" label="Investment" dark tail="FIXED · NO SURPRISES">
       {/* One package — split panel */}
       <div style={{
         position: 'relative', overflow: 'hidden',
@@ -1253,7 +1165,7 @@ function BPWhy() {
   ];
   const clients = ['blueroot','canon','e3sparkplugs','eea','farmers','garrison','genuinescooter','industryrailway','kbs','microfiberwholesale','pawstruck','phoenixmecano','sanitaire','signwarehouse','thermosoft','ulegroup','vermontwoods','vosges','weldingstore','warehouselighting'];
   return (
-    <BPSection id="why" n="09" label="Uncap" dark tail="THE CASE">
+    <BPSection id="why" n="08" label="Uncap" dark tail="THE CASE">
       <BPHeadline dark>
         Uncap Commerce.{' '}
         <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, color: 'var(--uc-stone-300)' }}>Unified.</span>
@@ -1358,7 +1270,7 @@ function BPProof() {
   );
   const initials = (n) => n.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
   return (
-    <BPSection id="proof" n="10" label="Proof" paper tail="ON THE RECORD">
+    <BPSection id="proof" n="09" label="Proof" paper tail="ON THE RECORD">
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end' }}>
         <BPHeadline>
           Don&rsquo;t take{' '}
@@ -1687,7 +1599,7 @@ function BPNext() {
     { n: '03', t: 'Ship in 6 weeks', d: 'Launch live, then move into Growth.' }
   ];
   return (
-    <BPSection id="next" n="11" label="Next" paper tail="LET'S GO">
+    <BPSection id="next" n="10" label="Next" paper tail="LET'S GO">
       <BPHeadline>
         Three steps{' '}
         <BPSerif>to start.</BPSerif>
@@ -1734,12 +1646,11 @@ function BPNav() {
     { id: 'b2b',         n: '03', l: 'Unified' },
     { id: 'integrations',n: '04', l: 'Integrated' },
     { id: 'delivery',    n: '05', l: 'Delivery' },
-    { id: 'risks',       n: '06', l: 'Risks' },
-    { id: 'investment',  n: '07', l: 'Investment' },
-    { id: 'team',        n: '08', l: 'Team' },
-    { id: 'why',         n: '09', l: 'Uncap' },
-    { id: 'proof',       n: '10', l: 'Proof' },
-    { id: 'next',        n: '11', l: 'Next' }
+    { id: 'investment',  n: '06', l: 'Investment' },
+    { id: 'team',        n: '07', l: 'Team' },
+    { id: 'why',         n: '08', l: 'Uncap' },
+    { id: 'proof',       n: '09', l: 'Proof' },
+    { id: 'next',        n: '10', l: 'Next' }
   ];
   const [active, setActive] = React.useState('intro');
   // Collapsible: the floating nav opens by default on every load; the
