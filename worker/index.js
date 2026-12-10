@@ -1452,6 +1452,7 @@ const COMPANY_FIXES = [
   { flag: 'bpexp:recycleaway:v1', id: 'recycleaway', expires: '2026-11-30' },
   { flag: 'bpexp:metalfluids:v1', id: 'metalfluids', expires: '2026-12-31' },
   { flag: 'bpexp:northwest:v1', id: 'northwest', expires: '2026-12-11' },
+  { flag: 'bpexp:marketlab:v1', id: 'marketlab', expires: '2026-12-15' },
 ];
 // The company record with `email` as its Client Lead: that contact is promoted
 // (or added) and the previous lead stays on as a regular contact.
