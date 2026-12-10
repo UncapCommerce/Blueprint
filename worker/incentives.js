@@ -1,28 +1,35 @@
 // ── Incentives ──────────────────────────────────────────────────────────────
-// The team sends a referral reward for a blueprint to a contact on the Attio
-// "Shopify" list. Tremendous returns a reward link the team sends by hand (no
-// text or email goes out). Routing, auth and KV records live in index.js;
-// this module only talks to Attio and Tremendous.
+// Every incentive is a text conversation with an Attio contact over our Quo
+// line. From the chat the team drops in a reward: Tremendous makes a LINK
+// reward and Quo texts the link. Routing, auth and KV records live in
+// index.js; this module only talks to Attio, Quo and Tremendous.
 //
 // Config (Cloudflare dashboard, never wrangler.toml):
+//   QUO_API_KEY               secret, required (Quo > Settings > API)
+//   QUO_PHONE_NUMBER          var, required: the Quo number that texts
+//                             (+1... or its PN... id)
 //   TREMENDOUS_API_KEY        secret, required
-//   TREMENDOUS_CAMPAIGN_ID    var, required (the reward catalog + SMS copy)
+//   TREMENDOUS_CAMPAIGN_ID    var, required (the reward catalog)
 //   TREMENDOUS_FUNDING_SOURCE var, optional (defaults to the account balance)
 //   TREMENDOUS_SANDBOX        var, "1" sends to testflight.tremendous.com
 
-// The admin picks the type; "signed" types only unlock once the blueprint is
-// signed (the server checks).
+// Rewards the team can drop into a chat. "signed" types need a signed
+// blueprint for reference (the server checks); "amounts" offers tiers;
+// "custom" takes a typed amount and "owner" types are sent by the Admin only
+// and seen only by INCENTIVE_PRIVATE_VIEWERS (index.js).
 export const INCENTIVE_TYPES = {
   ae_signed: { amount: 1000, label: 'AE Deal Signed', signed: true },
   se_signed: { amount: 250, label: 'SE Deal Signed', signed: true },
+  partner_signed: { amounts: [1000, 2500, 5000], label: 'Partner Referral', signed: true },
   ae_referred: { amount: 50, label: 'AE Lead Referred' },
   se_referred: { amount: 50, label: 'SE Lead Referred' },
+  general: { custom: true, max: 10000, label: 'General Referral', owner: true },
 };
 
 const ATTIO_API = 'https://api.attio.com/v2';
-const ATTIO_LIST = 'shopify_teams';
-const RECEIVERS_KEY = 'incentives:receivers';
-const RECEIVERS_TTL = 10 * 60;
+// Quo is the renamed OpenPhone; its public API still answers here. QUO_API_BASE
+// overrides it if Quo moves the host.
+const quoBase = (env) => (env.QUO_API_BASE || 'https://api.openphone.com/v1').replace(/\/$/, '');
 
 const tremendousBase = (env) => (env.TREMENDOUS_SANDBOX === '1'
   ? 'https://testflight.tremendous.com/api/v2'
@@ -33,65 +40,140 @@ export function incentivesConfig(env) {
   if (!env.TREMENDOUS_API_KEY) missing.push('TREMENDOUS_API_KEY');
   if (!env.TREMENDOUS_CAMPAIGN_ID) missing.push('TREMENDOUS_CAMPAIGN_ID');
   if (!env.ATTIO_API_KEY) missing.push('ATTIO_API_KEY');
+  if (!env.QUO_API_KEY) missing.push('QUO_API_KEY');
+  if (!env.QUO_PHONE_NUMBER) missing.push('QUO_PHONE_NUMBER');
   return { ready: !missing.length, missing, sandbox: env.TREMENDOUS_SANDBOX === '1' };
 }
 
-async function attio(env, path, body) {
+async function attio(env, path, body, method = 'POST') {
   const resp = await fetch(ATTIO_API + path, {
-    method: 'POST',
+    method,
     headers: { Authorization: `Bearer ${env.ATTIO_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: body ? JSON.stringify(body) : undefined,
   });
-  if (!resp.ok) throw new Error(`Attio ${path} failed (${resp.status}): ${(await resp.text().catch(() => '')).slice(0, 200)}`);
+  if (!resp.ok) throw Object.assign(new Error(`Attio ${path} failed (${resp.status}): ${(await resp.text().catch(() => '')).slice(0, 200)}`), { status: resp.status });
   const data = await resp.json().catch(() => ({}));
-  return Array.isArray(data.data) ? data.data : [];
+  return data.data;
 }
 
 const first = (arr) => (Array.isArray(arr) && arr.length ? arr[0] : null);
 
-// Everyone on the Attio "Shopify" list with the fields a text needs: the list
-// entries, then their person records, cached in KV for ten minutes so opening
-// the form stays instant.
-export async function loadReceivers(env, fresh) {
-  if (!fresh) {
-    const cached = await env.BLUEPRINT_AUTH.get(RECEIVERS_KEY, 'json');
-    if (cached) return cached;
-  }
-  const ids = [];
-  for (let offset = 0; offset < 5000; offset += 500) {
-    const page = await attio(env, `/lists/${ATTIO_LIST}/entries/query`, { limit: 500, offset });
-    for (const e of page) if (e.parent_record_id) ids.push(e.parent_record_id);
-    if (page.length < 500) break;
-  }
-  // Attio caps how many ids one $in filter may carry (undocumented), so look
-  // people up in parallel batches and halve any batch Attio still refuses.
-  const lookup = async (chunk) => {
-    try {
-      return await attio(env, '/objects/people/records/query', { filter: { record_id: { $in: chunk } }, limit: chunk.length });
-    } catch (err) {
-      if (chunk.length < 2 || !/too many constraint/i.test(err.message)) throw err;
-      const half = Math.ceil(chunk.length / 2);
-      return (await Promise.all([lookup(chunk.slice(0, half)), lookup(chunk.slice(half))])).flat();
-    }
+// An Attio person reduced to what a chat needs.
+function toContact(p) {
+  const v = (p && p.values) || {};
+  const name = first(v.name);
+  const phone = first(v.phone_numbers);
+  const email = first(v.email_addresses);
+  return {
+    id: p && p.id && p.id.record_id,
+    name: (name && (name.full_name || [name.first_name, name.last_name].filter(Boolean).join(' '))) || (email && email.email_address) || '',
+    phone: (phone && phone.phone_number) || '',
+    email: (email && email.email_address) || '',
+    title: ((first(v.job_title) || {}).value) || '',
   };
-  const chunks = [];
-  for (let i = 0; i < ids.length; i += 50) chunks.push(ids.slice(i, i + 50));
-  const people = (await Promise.all(chunks.map(lookup))).flat();
-  const receivers = people.map((p) => {
-    const v = p.values || {};
-    const name = first(v.name);
-    const phone = first(v.phone_numbers);
-    const email = first(v.email_addresses);
-    return {
-      id: p.id && p.id.record_id,
-      name: (name && (name.full_name || [name.first_name, name.last_name].filter(Boolean).join(' '))) || '',
-      phone: (phone && phone.phone_number) || '',
-      email: (email && email.email_address) || '',
-      title: ((first(v.job_title) || {}).value) || '',
-    };
-  }).filter((r) => r.id && r.name).sort((a, b) => a.name.localeCompare(b.name));
-  await env.BLUEPRINT_AUTH.put(RECEIVERS_KEY, JSON.stringify(receivers), { expirationTtl: RECEIVERS_TTL });
-  return receivers;
+}
+
+// US/Canada numbers typed any way become E.164; anything else must already
+// carry its +country code.
+export function normalizePhone(raw) {
+  const s = (raw || '').toString().trim();
+  const d = s.replace(/\D/g, '');
+  if (s.startsWith('+') && d.length >= 8 && d.length <= 15) return '+' + d;
+  if (d.length === 10) return '+1' + d;
+  if (d.length === 11 && d[0] === '1') return '+' + d;
+  return '';
+}
+
+// Every Attio person (not one list) matching the typed text, by name, email
+// or phone. Attio's filter dialects differ per attribute type, so the first
+// shape Attio accepts wins.
+export async function searchContacts(env, q) {
+  const text = (q || '').toString().trim().slice(0, 80);
+  if (text.length < 2) return [];
+  const digits = text.replace(/\D/g, '');
+  const shapes = text.includes('@')
+    ? [{ email_addresses: { email_address: { $contains: text } } }]
+    : digits.length >= 4 && /^[\d\s()+.-]+$/.test(text)
+      ? [{ phone_numbers: { phone_number: { $contains: digits } } }, { phone_numbers: { original_phone_number: { $contains: digits } } }]
+      : [
+        { $or: [{ name: { full_name: { $contains: text } } }, { email_addresses: { email_address: { $contains: text } } }] },
+        { name: { full_name: { $contains: text } } },
+        { $or: [{ name: { first_name: { $contains: text } } }, { name: { last_name: { $contains: text } } }] },
+      ];
+  let lastErr;
+  for (const filter of shapes) {
+    try {
+      const people = await attio(env, '/objects/people/records/query', { filter, limit: 25 });
+      return (people || []).map(toContact).filter((c) => c.id && c.name).sort((a, b) => a.name.localeCompare(b.name));
+    } catch (err) {
+      if (err.status !== 400) throw err;
+      lastErr = err;
+    }
+  }
+  throw lastErr;
+}
+
+export async function getContact(env, id) {
+  return toContact(await attio(env, `/objects/people/records/${encodeURIComponent(id)}`, null, 'GET'));
+}
+
+// Adds the number to the Attio person (PATCH appends to multi-value
+// attributes, so existing numbers stay) and returns the updated contact.
+export async function addContactPhone(env, id, phone) {
+  const p = await attio(env, `/objects/people/records/${encodeURIComponent(id)}`, { data: { values: { phone_numbers: [{ original_phone_number: phone }] } } }, 'PATCH');
+  const c = toContact(p);
+  return { ...c, phone: c.phone || phone };
+}
+
+// ── Quo (OpenPhone) texting ──
+async function quo(env, path, { method = 'GET', body, query } = {}) {
+  const qs = query ? '?' + new URLSearchParams(query).toString() : '';
+  const resp = await fetch(quoBase(env) + path + qs, {
+    method,
+    headers: { Authorization: env.QUO_API_KEY, 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    const msg = data.message || data.title || (Array.isArray(data.errors) && data.errors.map((e) => e.message).join('; ')) || `HTTP ${resp.status}`;
+    throw new Error(`Quo: ${String(msg).slice(0, 300)}`);
+  }
+  return data;
+}
+
+// QUO_PHONE_NUMBER may be the Quo number id (PN...) or the number itself;
+// the id is resolved once and cached for a day.
+async function quoNumberId(env) {
+  const v = (env.QUO_PHONE_NUMBER || '').trim();
+  if (/^PN/i.test(v)) return v;
+  const key = 'quo:pn:' + v.replace(/\D/g, '');
+  const cached = await env.BLUEPRINT_AUTH.get(key);
+  if (cached) return cached;
+  const want = normalizePhone(v);
+  const hit = (await quoNumbers(env)).find((n) => n.number === want);
+  if (!hit) throw new Error(`Quo: ${v} isn't a number on this Quo workspace.`);
+  await env.BLUEPRINT_AUTH.put(key, hit.id, { expirationTtl: 86400 });
+  return hit.id;
+}
+
+export async function quoNumbers(env) {
+  const data = await quo(env, '/phone-numbers');
+  return (data.data || []).map((n) => ({ id: n.id, number: n.number, name: n.name || n.formattedNumber || '' }));
+}
+
+const toMsg = (m) => ({ id: m.id, text: m.text || m.body || m.content || '', out: m.direction === 'outgoing', at: m.createdAt, status: m.status || '' });
+
+export async function quoSend(env, to, content) {
+  const from = await quoNumberId(env);
+  const data = await quo(env, '/messages', { method: 'POST', body: { from, to: [to], content } });
+  return toMsg(data.data || {});
+}
+
+// The conversation with one number on our Quo line, oldest first.
+export async function quoThread(env, phone) {
+  const phoneNumberId = await quoNumberId(env);
+  const data = await quo(env, '/messages', { query: { phoneNumberId, participants: phone, maxResults: '100' } });
+  return (data.data || []).map(toMsg).sort((a, b) => String(a.at).localeCompare(String(b.at)));
 }
 
 // One Tremendous order, one reward, delivered as a link we hand out

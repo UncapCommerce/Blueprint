@@ -23,7 +23,7 @@ import { prefillAnswersFromDoc, prefillAnswersFromTranscript, b64ToBytes } from 
 import { QUESTION_CATALOG } from "./discovery-questions.js";
 import { buildBlueprintContent } from "./blueprint-content.js";
 import { buildBlueprintSite } from "./blueprint-site.js";
-import { INCENTIVE_TYPES, incentivesConfig, loadReceivers, sendTremendousReward, tremendousRewardLink, tremendousSetup } from "./incentives.js";
+import { INCENTIVE_TYPES, incentivesConfig, searchContacts, getContact, addContactPhone, normalizePhone, quoNumbers, quoSend, quoThread, sendTremendousReward, tremendousRewardLink, tremendousSetup } from "./incentives.js";
 
 const CODE_TTL_SECONDS       = 10 * 60;             // 10 minutes
 const SESSION_TTL_SECONDS    = 2 * 60 * 60;         // 2 hours (client blueprint sessions)
@@ -394,8 +394,17 @@ export default {
     if (url.pathname === '/api/admin/incentives' && request.method === 'GET') {
       return handleAdminIncentives(request, env);
     }
-    if (url.pathname === '/api/admin/incentives/receivers' && request.method === 'GET') {
-      return handleAdminIncentiveReceivers(request, env);
+    if (url.pathname === '/api/admin/incentives/contacts' && request.method === 'GET') {
+      return handleAdminIncentiveContacts(request, env);
+    }
+    if (url.pathname === '/api/admin/incentives/phone' && request.method === 'POST') {
+      return handleAdminIncentivePhone(request, env);
+    }
+    if (url.pathname === '/api/admin/incentives/chat' && (request.method === 'GET' || request.method === 'POST')) {
+      return request.method === 'GET' ? handleAdminIncentiveChat(request, env) : handleAdminIncentiveOpenChat(request, env);
+    }
+    if (url.pathname === '/api/admin/incentives/message' && request.method === 'POST') {
+      return handleAdminIncentiveMessage(request, env);
     }
     if (url.pathname === '/api/admin/incentives/setup' && request.method === 'GET') {
       return handleAdminIncentiveSetup(request, env);
@@ -406,8 +415,8 @@ export default {
     if (url.pathname === '/api/admin/incentives/remove' && request.method === 'POST') {
       return handleAdminRemoveIncentive(request, env);
     }
-    if (url.pathname === '/api/admin/incentives/send' && request.method === 'POST') {
-      return handleAdminSendIncentive(request, env, ctx);
+    if (url.pathname === '/api/admin/incentives/reward' && request.method === 'POST') {
+      return handleAdminIncentiveReward(request, env, ctx);
     }
     if (url.pathname === '/api/admin/attio/company-people' && request.method === 'GET') {
       return handleAdminAttioCompanyPeople(request, env);
@@ -2856,26 +2865,145 @@ async function blueprintIsSigned(env, id) {
   return list.keys.length > 0;
 }
 
+// Every incentive is a chat: incchat:<attio person id> holds the contact,
+// and its KV metadata (name, phone, last line, time) lets the list render
+// from one list() call. Messages themselves live in Quo, never in KV.
+// Owner-only reward types (General Referral) are sent by the Admin and seen
+// only by these viewers.
+const INCENTIVE_PRIVATE_VIEWERS = [SUPER_ADMIN_EMAIL, 'mj@uncap.com'];
+const seesPrivateIncentives = (email) => INCENTIVE_PRIVATE_VIEWERS.includes((email || '').toLowerCase());
+const incentiveTypesFor = (email) => Object.fromEntries(Object.entries(INCENTIVE_TYPES).filter(([, t]) => !t.owner || isSuperAdmin(email)));
+const chatKey = (id) => `incchat:${id}`;
+const ATTIO_ID_RE = /^[0-9a-f-]{36}$/i;
+
+// Incentive records this viewer may see, newest first.
+async function listIncentives(env, email) {
+  const list = await env.BLUEPRINT_AUTH.list({ prefix: 'incentive:', limit: 1000 });
+  const recs = await Promise.all(list.keys.map((k) => env.BLUEPRINT_AUTH.get(k.name, 'json')));
+  const all = seesPrivateIncentives(email);
+  return recs.filter((r) => r && (all || !r.private));
+}
+
+// Gate shared by every chat endpoint: signed in, Admin or Management, and
+// (for writes) same origin.
+async function incentiveSession(request, env, write) {
+  const sess = await getAdminSession(request, env);
+  if (!sess) return { error: json(401, { ok: false, error: 'Not signed in' }) };
+  if (write && !sameOrigin(request)) return { error: json(403, { ok: false, error: 'Bad origin' }) };
+  if (!(await adminCanDelete(env, sess.email))) return { error: json(403, { ok: false, error: 'Only Admin or Management can use incentives.' }) };
+  return { sess };
+}
+
+async function saveChat(env, chat, last) {
+  const meta = { name: chat.contact.name.slice(0, 80), phone: chat.contact.phone, at: last ? last.at : chat.updatedAt, last: last ? last.text.slice(0, 90) : (chat.lastText || ''), out: last ? !!last.out : true };
+  chat.updatedAt = meta.at;
+  chat.lastText = meta.last;
+  await env.BLUEPRINT_AUTH.put(chatKey(chat.id), JSON.stringify(chat), { metadata: meta });
+}
+
 async function handleAdminIncentives(request, env) {
   const sess = await getAdminSession(request, env);
   if (!sess) return json(401, { ok: false, error: 'Not signed in' });
-  const list = await env.BLUEPRINT_AUTH.list({ prefix: 'incentive:', limit: 100 });
-  const recs = await Promise.all(list.keys.map((k) => env.BLUEPRINT_AUTH.get(k.name, 'json')));
-  // Sends Tremendous refused moved no money; drop any left from before they
-  // stopped being recorded.
-  const refused = (r) => r && r.status === 'FAILED' && /^Tremendous:/.test(r.error || '');
-  await Promise.all(list.keys.filter((k, i) => refused(recs[i])).map((k) => env.BLUEPRINT_AUTH.delete(k.name)));
-  const incentives = recs.filter((r) => r && !refused(r));
-  return json(200, { ok: true, incentives, types: INCENTIVE_TYPES, config: incentivesConfig(env) });
+  const [incentives, chatList] = await Promise.all([
+    listIncentives(env, sess.email),
+    env.BLUEPRINT_AUTH.list({ prefix: 'incchat:', limit: 1000 }),
+  ]);
+  const chats = chatList.keys.map((k) => ({ id: k.name.slice(8), ...(k.metadata || {}) }))
+    .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+  return json(200, { ok: true, chats, incentives, types: incentiveTypesFor(sess.email), config: incentivesConfig(env) });
 }
 
-async function handleAdminIncentiveReceivers(request, env) {
-  const sess = await getAdminSession(request, env);
-  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
+// Any Attio person, not one list.
+async function handleAdminIncentiveContacts(request, env) {
+  const g = await incentiveSession(request, env, false);
+  if (g.error) return g.error;
   if (!env.ATTIO_API_KEY) return json(503, { ok: false, error: 'Attio isn\'t connected: add ATTIO_API_KEY in the Cloudflare dashboard.' });
   try {
-    const receivers = await loadReceivers(env, new URL(request.url).searchParams.get('fresh') === '1');
-    return json(200, { ok: true, receivers });
+    return json(200, { ok: true, contacts: await searchContacts(env, new URL(request.url).searchParams.get('q')) });
+  } catch (err) {
+    return json(502, { ok: false, error: err.message });
+  }
+}
+
+// Saves a mobile number onto the Attio person, so Attio stays the source of
+// truth, and onto an open chat with them.
+async function handleAdminIncentivePhone(request, env) {
+  const g = await incentiveSession(request, env, true);
+  if (g.error) return g.error;
+  let body;
+  try { body = await request.json(); } catch { return json(400, { ok: false, error: 'Invalid JSON' }); }
+  const id = (body.contactId || '').toString();
+  const phone = normalizePhone(body.phone);
+  if (!ATTIO_ID_RE.test(id)) return json(400, { ok: false, error: 'Bad contact' });
+  if (!phone) return json(400, { ok: false, error: 'Enter a mobile number, e.g. (312) 555-0123 or +44 7700 900123.' });
+  try {
+    const contact = await addContactPhone(env, id, phone);
+    const chat = await env.BLUEPRINT_AUTH.get(chatKey(id), 'json');
+    if (chat) { chat.contact = { ...chat.contact, phone }; await saveChat(env, chat); }
+    return json(200, { ok: true, contact });
+  } catch (err) {
+    return json(502, { ok: false, error: err.message });
+  }
+}
+
+// Opens (or reopens) the chat with an Attio contact who has a phone.
+async function handleAdminIncentiveOpenChat(request, env) {
+  const g = await incentiveSession(request, env, true);
+  if (g.error) return g.error;
+  let body;
+  try { body = await request.json(); } catch { return json(400, { ok: false, error: 'Invalid JSON' }); }
+  const id = (body.contactId || '').toString();
+  if (!ATTIO_ID_RE.test(id)) return json(400, { ok: false, error: 'Bad contact' });
+  let contact;
+  try { contact = await getContact(env, id); } catch (err) { return json(502, { ok: false, error: err.message }); }
+  if (!contact.phone) return json(400, { ok: false, error: `${contact.name} has no phone number in Attio yet.`, needsPhone: true, contact });
+  const chat = (await env.BLUEPRINT_AUTH.get(chatKey(id), 'json')) || { id, createdBy: g.sess.email, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+  chat.contact = contact;
+  await saveChat(env, chat);
+  return json(200, { ok: true, chat });
+}
+
+// One chat: the contact, the Quo thread and the rewards sent in it. Links of
+// rewards this viewer may not see are masked in the thread too.
+async function handleAdminIncentiveChat(request, env) {
+  const g = await incentiveSession(request, env, false);
+  if (g.error) return g.error;
+  const id = new URL(request.url).searchParams.get('id') || '';
+  if (!ATTIO_ID_RE.test(id)) return json(400, { ok: false, error: 'Bad chat' });
+  const chat = await env.BLUEPRINT_AUTH.get(chatKey(id), 'json');
+  if (!chat) return json(404, { ok: false, error: 'Chat not found' });
+  const [all, messages] = await Promise.all([
+    listIncentives(env, SUPER_ADMIN_EMAIL),
+    quoThread(env, chat.contact.phone).catch((err) => ({ error: err.message })),
+  ]);
+  const mine = all.filter((r) => r.chatId === id || (r.receiver && r.receiver.id === id));
+  const seesAll = seesPrivateIncentives(g.sess.email);
+  const rewards = mine.filter((r) => seesAll || !r.private);
+  if (messages.error) return json(200, { ok: true, chat, rewards, messages: [], error: messages.error });
+  const hidden = mine.filter((r) => r.private && r.link).map((r) => r.link);
+  const masked = messages.map((m) => (hidden.some((l) => m.text.includes(l)) ? { ...m, text: 'Private reward' } : m));
+  // Keep the list's preview (seen by everyone) current with replies that
+  // arrived in Quo.
+  const last = masked[masked.length - 1];
+  if (last && last.at && last.at !== chat.updatedAt) await saveChat(env, chat, last);
+  return json(200, { ok: true, chat, rewards, messages: seesAll ? messages : masked });
+}
+
+async function handleAdminIncentiveMessage(request, env) {
+  const g = await incentiveSession(request, env, true);
+  if (g.error) return g.error;
+  let body;
+  try { body = await request.json(); } catch { return json(400, { ok: false, error: 'Invalid JSON' }); }
+  const id = (body.id || '').toString();
+  const text = (body.text || '').toString().trim().slice(0, 1600);
+  if (!ATTIO_ID_RE.test(id) || !text) return json(400, { ok: false, error: 'Type a message.' });
+  const chat = await env.BLUEPRINT_AUTH.get(chatKey(id), 'json');
+  if (!chat) return json(404, { ok: false, error: 'Chat not found' });
+  try {
+    const msg = await quoSend(env, chat.contact.phone, text);
+    const sent = { ...msg, text: msg.text || text, out: true, at: msg.at || new Date().toISOString() };
+    await saveChat(env, chat, sent);
+    return json(200, { ok: true, message: sent });
   } catch (err) {
     return json(502, { ok: false, error: err.message });
   }
@@ -2887,12 +3015,12 @@ async function handleAdminIncentiveSetup(request, env) {
   const sess = await getAdminSession(request, env);
   if (!sess) return json(401, { ok: false, error: 'Not signed in' });
   if (!isSuperAdmin(sess.email)) return json(403, { ok: false, error: 'Admin only.' });
-  if (!env.TREMENDOUS_API_KEY) return json(503, { ok: false, error: 'Add TREMENDOUS_API_KEY in the Cloudflare dashboard first.' });
-  try {
-    return json(200, { ok: true, ...(await tremendousSetup(env)), config: incentivesConfig(env) });
-  } catch (err) {
-    return json(502, { ok: false, error: err.message });
-  }
+  const fail = (err) => ({ error: err.message });
+  const [tremendous, quoLines] = await Promise.all([
+    env.TREMENDOUS_API_KEY ? tremendousSetup(env).catch(fail) : { error: 'Add TREMENDOUS_API_KEY in the Cloudflare dashboard.' },
+    env.QUO_API_KEY ? quoNumbers(env).catch(fail) : { error: 'Add QUO_API_KEY in the Cloudflare dashboard.' },
+  ]);
+  return json(200, { ok: true, tremendous, quo: quoLines, config: incentivesConfig(env) });
 }
 
 // Admin-only: drop a history row (e.g. a test reward canceled in Tremendous)
@@ -2919,7 +3047,7 @@ async function findIncentive(request, env) {
   try { body = await request.json(); } catch { return { error: json(400, { ok: false, error: 'Invalid JSON' }) }; }
   const id = (body.id || '').toString();
   if (!/^inc_[a-z0-9_]+$/i.test(id)) return { error: json(400, { ok: false, error: 'Bad id' }) };
-  const list = await env.BLUEPRINT_AUTH.list({ prefix: 'incentive:', limit: 100 });
+  const list = await env.BLUEPRINT_AUTH.list({ prefix: 'incentive:', limit: 1000 });
   const key = list.keys.map((k) => k.name).find((n) => n.endsWith(':' + id));
   if (!key) return { error: json(404, { ok: false, error: 'Not found' }) };
   return { key, rec: await env.BLUEPRINT_AUTH.get(key, 'json') };
@@ -2936,6 +3064,7 @@ async function handleAdminIncentiveLink(request, env) {
   if (found.error) return found.error;
   const { key, rec } = found;
   if (!rec || !rec.rewardId) return json(400, { ok: false, error: 'This incentive has no Tremendous reward.' });
+  if (rec.private && !seesPrivateIncentives(sess.email)) return json(404, { ok: false, error: 'Not found' });
   try {
     rec.link = await tremendousRewardLink(env, rec.rewardId);
   } catch (err) {
@@ -2946,68 +3075,94 @@ async function handleAdminIncentiveLink(request, env) {
   return json(200, { ok: true, link: rec.link });
 }
 
-async function handleAdminSendIncentive(request, env, ctx) {
-  const sess = await getAdminSession(request, env);
-  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
-  if (!sameOrigin(request)) return json(403, { ok: false, error: 'Bad origin' });
-  if (!(await adminCanDelete(env, sess.email))) return json(403, { ok: false, error: 'Only Admin or Management can send incentives.' });
+// Drops a reward into a chat: Tremendous makes a LINK reward, then Quo texts
+// the message with the link in place of {link}. Signed types need a signed
+// blueprint (and pay once per blueprint + type + contact); the Admin's
+// General Referral takes a typed amount and stays private.
+async function handleAdminIncentiveReward(request, env, ctx) {
+  const g = await incentiveSession(request, env, true);
+  if (g.error) return g.error;
+  const { sess } = g;
   const cfg = incentivesConfig(env);
   if (!cfg.ready) return json(503, { ok: false, error: `Incentives aren't set up yet: add ${cfg.missing.join(', ')} in the Cloudflare dashboard.` });
 
   let body;
   try { body = await request.json(); } catch { return json(400, { ok: false, error: 'Invalid JSON' }); }
-  const blueprintId = normalizeBlueprintId((body.blueprintId || '').toString());
-  const receiverId = (body.receiverId || '').toString().slice(0, 64);
+  const chatId = (body.chatId || '').toString();
   const type = (body.type || '').toString();
   const kind = Object.prototype.hasOwnProperty.call(INCENTIVE_TYPES, type) ? INCENTIVE_TYPES[type] : null;
-  if (!blueprintId || !receiverId || !kind) return json(400, { ok: false, error: 'Pick a blueprint, an incentive type and a receiver.' });
-  const known = BLUEPRINT_REGISTRY.some((b) => b.id === blueprintId) || (await env.BLUEPRINT_AUTH.get(`bp:${blueprintId}`));
-  if (!known) return json(404, { ok: false, error: 'Blueprint not found.' });
-
-  // The amount comes from the type, and signed types need the server's own
-  // view of the blueprint to be signed.
-  let signed, receivers, bpName;
-  try {
-    [signed, receivers, bpName] = await Promise.all([blueprintIsSigned(env, blueprintId), loadReceivers(env), bpDisplayName(env, blueprintId)]);
-  } catch (err) {
-    return json(502, { ok: false, error: err.message });
+  if (!ATTIO_ID_RE.test(chatId) || !kind) return json(400, { ok: false, error: 'Pick a reward.' });
+  if (kind.owner && !isSuperAdmin(sess.email)) return json(403, { ok: false, error: `Only the Admin can send ${kind.label}.` });
+  const amount = Math.round(Number(body.amount) || 0);
+  if (kind.amounts ? !kind.amounts.includes(amount) : kind.custom ? !(amount >= 1 && amount <= kind.max) : amount !== kind.amount) {
+    return json(400, { ok: false, error: kind.custom ? `Enter an amount from $1 to $${kind.max.toLocaleString('en-US')}.` : 'Pick one of the listed amounts.' });
   }
-  const receiver = receivers.find((r) => r.id === receiverId);
-  if (!receiver) return json(404, { ok: false, error: 'That contact isn\'t on the Attio Shopify list.' });
-  if (kind.signed && !signed) return json(400, { ok: false, error: `${kind.label} needs a signed blueprint, and ${bpName} isn't signed yet.` });
-  const { amount, label } = kind;
+  const chat = await env.BLUEPRINT_AUTH.get(chatKey(chatId), 'json');
+  if (!chat) return json(404, { ok: false, error: 'Chat not found' });
+  const receiver = chat.contact;
 
-  // Claim the blueprint + type + receiver slot before paying, so a double
-  // click or a second teammate can't send the same reward twice.
-  const lockKey = `incsent:${blueprintId}:${type}:${receiverId}`;
-  if (await env.BLUEPRINT_AUTH.get(lockKey)) {
-    return json(409, { ok: false, error: `${receiver.name} already received the ${label} incentive for ${bpName}.` });
+  let blueprintId = '', bpName = '';
+  if (kind.signed) {
+    blueprintId = normalizeBlueprintId((body.blueprintId || '').toString());
+    if (!blueprintId) return json(400, { ok: false, error: `${kind.label} needs the signed blueprint it's for.` });
+    const [known, signed, name] = await Promise.all([
+      BLUEPRINT_REGISTRY.some((b) => b.id === blueprintId) || env.BLUEPRINT_AUTH.get(`bp:${blueprintId}`),
+      blueprintIsSigned(env, blueprintId),
+      bpDisplayName(env, blueprintId),
+    ]);
+    if (!known) return json(404, { ok: false, error: 'Blueprint not found.' });
+    if (!signed) return json(400, { ok: false, error: `${kind.label} needs a signed blueprint, and ${name} isn't signed yet.` });
+    bpName = name;
+  }
+  const label = kind.label;
+
+  // Claim the blueprint + type + contact slot before paying, so a double
+  // click or a second teammate can't send the same signed reward twice.
+  const lockKey = blueprintId ? `incsent:${blueprintId}:${type}:${receiver.id}` : '';
+  if (lockKey && (await env.BLUEPRINT_AUTH.get(lockKey))) {
+    return json(409, { ok: false, error: `${receiver.name} already received the ${label} reward for ${bpName}.` });
   }
   const ts = Date.now();
   const id = `inc_${ts.toString(36)}_${genRandSlug()}`;
-  await env.BLUEPRINT_AUTH.put(lockKey, id);
+  if (lockKey) await env.BLUEPRINT_AUTH.put(lockKey, id);
 
   const rec = {
-    id, blueprintId, blueprintName: bpName, type, label, amount,
+    id, chatId, blueprintId, blueprintName: bpName, type, label, amount,
     receiver: { id: receiver.id, name: receiver.name, phone: receiver.phone },
     sentBy: sess.email, sentAt: new Date(ts).toISOString(), sandbox: cfg.sandbox,
+    ...(kind.owner ? { private: true } : {}),
   };
   try {
     Object.assign(rec, await sendTremendousReward(env, { id, amount, receiver }));
     rec.status = rec.status || 'SENT';
   } catch (err) {
     // Tremendous said no: nothing was ordered, so free the slot and keep no
-    // record (the form shows the error). A dropped connection may still have
-    // placed the order, so that case is recorded and stays locked.
+    // record. A dropped connection may still have placed the order, so that
+    // case is recorded and stays locked.
     if (err.refused) {
-      await env.BLUEPRINT_AUTH.delete(lockKey);
+      if (lockKey) await env.BLUEPRINT_AUTH.delete(lockKey);
       return json(502, { ok: false, error: err.message });
     }
     rec.status = 'FAILED';
     rec.error = err.message;
   }
+  // Text the link. No link yet (order waiting for approval) means nothing is
+  // texted; the chat offers Get link to send it later.
+  if (rec.link) {
+    const tpl = (body.text || '').toString().slice(0, 1400);
+    const text = tpl.includes('{link}') ? tpl.split('{link}').join(rec.link) : `${tpl ? tpl + ' ' : ''}${rec.link}`;
+    try {
+      const msg = await quoSend(env, receiver.phone, text);
+      rec.texted = true;
+      await saveChat(env, chat, { ...msg, text: kind.owner ? 'Private reward' : (msg.text || text), out: true, at: msg.at || new Date().toISOString() });
+    } catch (err) {
+      rec.textError = err.message;
+    }
+  }
   await env.BLUEPRINT_AUTH.put(`incentive:${(9_999_999_999_999 - ts).toString(36).padStart(10, '0')}:${id}`, JSON.stringify(rec));
-  await logActivity(env, ctx, { type: 'incentive', entity: 'blueprint', id: blueprintId, name: bpName, actor: sess.email, detail: `$${amount.toLocaleString('en-US')} ${label} incentive to ${receiver.name}${rec.status === 'FAILED' ? ' (failed)' : ''}` }, request);
+  if (!kind.owner) {
+    await logActivity(env, ctx, { type: 'incentive', entity: blueprintId ? 'blueprint' : 'incentive', id: blueprintId || chatId, name: bpName || receiver.name, actor: sess.email, detail: `$${amount.toLocaleString('en-US')} ${label} reward to ${receiver.name}${rec.status === 'FAILED' ? ' (failed)' : ''}` }, request);
+  }
   return rec.status === 'FAILED'
     ? json(502, { ok: false, error: rec.error, incentive: rec })
     : json(200, { ok: true, incentive: rec });

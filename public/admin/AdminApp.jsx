@@ -1089,49 +1089,52 @@
     );
   }
 
-  // ── Incentives: referral rewards texted through Tremendous ───────────
-  // Pick a blueprint, an incentive type (signed types need a signed blueprint;
-  // the server checks) and a contact from the Attio "Shopify" list. Tremendous
-  // returns a reward link the team copies and sends by hand. Admin + Management send;
-  // everyone approved sees the history.
+  // ── Incentives: every incentive is a text chat over Quo ──────────────
+  // Pick any Attio contact (a missing mobile is added here and saved back to
+  // Attio), then text back and forth. "+ Reward" in the chat bar makes a
+  // Tremendous reward link and texts it; signed-deal rewards ask for the
+  // signed blueprint they're for. Admin + Management only.
   const incMoney = (n) => '$' + (n || 0).toLocaleString('en-US');
-  const incPhone = (p) => (p ? p.slice(0, 2) + ' ••• ' + p.slice(-4) : '');
   const incCopy = (text) => { const ask = () => window.prompt('Copy the reward link:', text); try { navigator.clipboard.writeText(text).catch(ask); } catch (_) { ask(); } };
-
-  // The reward link with a one-tap copy.
-  function IncentiveLink({ link }) {
-    const [copied, setCopied] = useState(false);
-    return (
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <input readOnly value={link} onFocus={(e) => e.target.select()} style={{ ...S.input, flex: '1 1 220px', fontFamily: T.mono, fontSize: 16 }}/>
-        <button type="button" style={S.btnLime} onClick={() => { incCopy(link); setCopied(true); }}>{copied ? 'Copied' : 'Copy link'}</button>
-      </div>
-    );
-  }
+  const incWhen = (iso) => {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    return d.toDateString() === new Date().toDateString()
+      ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+      : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  };
+  const incChatPath = () => {
+    const segs = window.location.pathname.split('/').filter(Boolean);
+    return segs[segs[0] === 'admin' ? 2 : 1] || '';
+  };
   const INC_STATUS = {
     EXECUTED: ['Ready', '#E3F5E8', '#1E6B3A'], SENT: ['Ready', '#E3F5E8', '#1E6B3A'],
     PENDING_APPROVAL: ['Pending approval', '#FFF4D6', '#7A5A00'], FAILED: ['Failed', '#FDE7E4', '#B3261E'],
   };
+  const incAmounts = (k) => (k.amounts || (k.custom ? [] : [k.amount]));
 
   // Shown only while setup is incomplete.
   function IncentiveSetup({ cfg, me }) {
     const [setup, setSetup] = useState(null);
     const [err, setErr] = useState('');
     const check = async () => { setErr(''); try { setSetup(await api('/api/admin/incentives/setup')); } catch (e) { setErr(e.message); } };
+    const tr = setup && setup.tremendous, quo = setup && setup.quo;
     return (
-      <div style={{ ...S.card, padding: 18, marginBottom: 20, borderColor: '#E9C46A', background: '#FFFBEA' }}>
-        <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 14, color: T.fg1 }}>Incentives aren&rsquo;t connected yet</div>
+      <div style={{ ...S.card, padding: 18, marginBottom: 16, borderColor: '#E9C46A', background: '#FFFBEA' }}>
+        <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 14, color: T.fg1 }}>Incentives aren&rsquo;t fully connected yet</div>
         <div style={{ fontFamily: T.sans, fontSize: 13, color: T.fg2, marginTop: 6, lineHeight: 1.5 }}>
           Missing in the Cloudflare dashboard: <b>{(cfg.missing || []).join(', ')}</b>.
         </div>
         {me.isSuper ? (
           <div style={{ marginTop: 12 }}>
-            <button type="button" style={S.btnGhost} onClick={check}>Check Tremendous setup</button>
+            <button type="button" style={S.btnGhost} onClick={check}>Check Quo + Tremendous</button>
             {err ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12, marginTop: 8 }}>{err}</div> : null}
             {setup ? (
               <div style={{ marginTop: 10, fontFamily: T.mono, fontSize: 12, color: T.fg2, lineHeight: 1.7, overflowWrap: 'anywhere' }}>
-                {setup.campaigns.map((c) => <div key={c.id}>Campaign · {c.name} · {c.id}</div>)}
-                {setup.fundingSources.map((f) => <div key={f.id}>Payment method · {f.method}{f.label ? ' · ' + f.label : ''} · {f.id}</div>)}
+                {quo.error ? <div style={{ color: '#B3261E' }}>{quo.error}</div> : quo.map((n) => <div key={n.id}>Quo number · {n.name ? n.name + ' · ' : ''}{n.number} · {n.id}</div>)}
+                {tr.error ? <div style={{ color: '#B3261E' }}>{tr.error}</div> : null}
+                {(tr.campaigns || []).map((c) => <div key={c.id}>Tremendous campaign · {c.name} · {c.id}</div>)}
+                {(tr.fundingSources || []).map((f) => <div key={f.id}>Payment method · {f.method}{f.label ? ' · ' + f.label : ''} · {f.id}</div>)}
               </div>
             ) : null}
           </div>
@@ -1140,180 +1143,319 @@
     );
   }
 
-  function NewIncentive({ types, onClose, onSent }) {
-    const [bps, setBps] = useState(null);
-    const [people, setPeople] = useState(null);
-    const [loadErr, setLoadErr] = useState('');
-    const [bpId, setBpId] = useState('');
-    const [type, setType] = useState('');
+  // Step 1 of a new incentive: any Attio contact; a missing mobile is added
+  // here and written back to Attio before the chat opens.
+  function NewIncentive({ onClose, onOpen }) {
     const [q, setQ] = useState('');
+    const [found, setFound] = useState(null);
     const [who, setWho] = useState(null);
+    const [phone, setPhone] = useState('');
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
-    const [done, setDone] = useState(null);
-    const loadPeople = (fresh) => api('/api/admin/incentives/receivers' + (fresh ? '?fresh=1' : '')).then((d) => setPeople(d.receivers)).catch((e) => { setLoadErr(e.message); setPeople([]); });
     useEffect(() => {
-      api('/api/admin/blueprints').then((d) => setBps((d.blueprints || []).slice().sort((a, b) => (parseInt(b.num, 10) || 0) - (parseInt(a.num, 10) || 0))))
-        .catch((e) => { setLoadErr(e.message); setBps([]); });
-      loadPeople(false);
-    }, []);
-    const bp = (bps || []).find((b) => b.id === bpId);
-    const kind = types[type];
-    const amount = kind ? kind.amount : 0;
-    const typeOk = (k) => !types[k].signed || !!(bp && bp.signature);
-    useEffect(() => { if (type && !typeOk(type)) setType(''); }, [bpId]);
-    const needle = q.trim().toLowerCase();
-    const matches = (people || []).filter((p) => !needle || (p.name + ' ' + p.email + ' ' + p.title + ' ' + p.phone).toLowerCase().includes(needle)).slice(0, 60);
-    const send = async () => {
+      const text = q.trim();
+      if (text.length < 2) { setFound(null); return undefined; }
+      const t = setTimeout(() => {
+        api('/api/admin/incentives/contacts?q=' + encodeURIComponent(text))
+          .then((d) => { setFound(d.contacts); setErr(''); })
+          .catch((e) => { setErr(e.message); setFound([]); });
+      }, 300);
+      return () => clearTimeout(t);
+    }, [q]);
+    const open = async (c) => {
       setBusy(true); setErr('');
-      try { setDone((await api('/api/admin/incentives/send', { method: 'POST', body: JSON.stringify({ blueprintId: bpId, type, receiverId: who.id }) })).incentive); }
-      catch (e) { setErr(e.message); }
-      setBusy(false);
+      try { onOpen((await api('/api/admin/incentives/chat', { method: 'POST', body: JSON.stringify({ contactId: c.id }) })).chat.id); }
+      catch (e) { setErr(e.message); setBusy(false); }
+    };
+    const pick = (c) => { if (c.phone) open(c); else { setWho(c); setPhone(''); } };
+    const savePhone = async () => {
+      setBusy(true); setErr('');
+      try {
+        await api('/api/admin/incentives/phone', { method: 'POST', body: JSON.stringify({ contactId: who.id, phone }) });
+        await open(who);
+      } catch (e) { setErr(e.message); setBusy(false); }
     };
     return (
-      <Modal title="New incentive" sub="Creates a Tremendous reward link" onClose={done ? onSent : onClose} width={560}>
-        {done ? (
-          <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <div style={{ fontFamily: T.sans, fontSize: 14, color: T.fg1, lineHeight: 1.5 }}>
-              <b>{incMoney(done.amount)} {done.label}</b> for {done.receiver.name} is ready. Copy the link and send it to them.
-            </div>
-            {done.link ? <IncentiveLink link={done.link}/> : <div style={{ fontFamily: T.sans, fontSize: 13, color: T.fg2 }}>Tremendous hasn&rsquo;t issued the link yet (the order may need approval there). Use Get link on its row once it&rsquo;s approved.</div>}
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}><button type="button" style={S.btnGhost} onClick={onSent}>Done</button></div>
-          </div>
-        ) : (
-        <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {loadErr ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{loadErr}</div> : null}
-          <div>
-            <label style={S.label}>1 · Blueprint</label>
-            <select style={S.input} value={bpId} onChange={(e) => setBpId(e.target.value)} disabled={!bps}>
-              <option value="">{bps ? 'Choose a blueprint' : 'Loading blueprints…'}</option>
-              {(bps || []).map((b) => <option key={b.id} value={b.id}>{(b.num ? b.num + ' · ' : '') + b.name + (b.signature ? ' · Signed' : ' · Intro')}</option>)}
-            </select>
-          </div>
-          <div>
-            <label style={S.label}>2 · Incentive</label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
-              {Object.keys(types).map((k) => {
-                const on = type === k, ok = typeOk(k);
-                return (
-                  <button key={k} type="button" disabled={!ok} onClick={() => setType(k)} style={{ textAlign: 'left', minHeight: 52, padding: '10px 12px', borderRadius: 6, cursor: ok ? 'pointer' : 'not-allowed', opacity: ok ? 1 : 0.45, border: `1px solid ${on ? T.black : T.line}`, background: on ? T.black : T.paper, color: on ? '#fff' : T.fg1 }}>
-                    <span style={{ display: 'block', fontFamily: T.sans, fontWeight: 700, fontSize: 13 }}>{types[k].label}</span>
-                    <span style={{ display: 'block', fontFamily: T.mono, fontSize: 12, marginTop: 2, color: on ? T.signal : T.fg3 }}>{incMoney(types[k].amount)}{!ok ? ' · needs signed blueprint' : ''}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
-              <label style={S.label}>3 · Receiver (Attio Shopify list)</label>
-              <button type="button" onClick={() => { setPeople(null); loadPeople(true); }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: T.mono, fontSize: 10, color: T.fg3, textDecoration: 'underline' }}>Refresh</button>
-            </div>
-            {who ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', border: `1px solid ${T.line}`, borderRadius: 6, background: T.cream }}>
-                <div style={{ flex: '1 1 auto', minWidth: 0 }}>
-                  <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 14, color: T.fg1 }}>{who.name}</div>
-                  <div style={{ fontFamily: T.mono, fontSize: 11, color: T.fg3 }}>{[incPhone(who.phone) || who.email, who.title].filter(Boolean).join(' · ')}</div>
-                </div>
-                <button type="button" style={S.btnGhost} onClick={() => setWho(null)}>Change</button>
+      <Modal title="New incentive" sub={who ? 'Add a mobile number' : 'Pick any Attio contact'} onClose={onClose} width={520}>
+        <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {who ? (
+            <>
+              <div style={{ fontFamily: T.sans, fontSize: 14, color: T.fg1, lineHeight: 1.5 }}>
+                <b>{who.name}</b> has no phone number in Attio. Add their mobile to start texting; it&rsquo;s saved to their Attio record too.
               </div>
-            ) : (
-              <>
-                <input style={S.input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={people ? `Search ${people.length} contacts` : 'Loading contacts…'} disabled={!people}/>
-                <div style={{ marginTop: 6, maxHeight: 260, overflowY: 'auto', border: `1px solid ${T.line}`, borderRadius: 6 }}>
-                  {matches.length === 0 ? <div style={{ padding: 14, fontFamily: T.sans, fontSize: 13, color: T.fg3 }}>{people ? 'No matches.' : 'Loading…'}</div> : matches.map((p) => (
-                    <button key={p.id} type="button" onClick={() => setWho(p)} style={{ display: 'flex', width: '100%', textAlign: 'left', alignItems: 'center', gap: 10, minHeight: 44, padding: '8px 12px', border: 'none', borderBottom: `1px solid ${T.line}`, background: 'transparent', cursor: 'pointer' }}>
-                      <span style={{ flex: '1 1 auto', minWidth: 0 }}>
-                        <span style={{ display: 'block', fontFamily: T.sans, fontWeight: 600, fontSize: 13.5, color: T.fg1 }}>{p.name}</span>
-                        {p.title ? <span style={{ display: 'block', fontFamily: T.sans, fontSize: 12, color: T.fg3 }}>{p.title}</span> : null}
-                      </span>
-                      <span style={{ flexShrink: 0, maxWidth: '45%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: T.mono, fontSize: 11, color: T.fg3 }}>{incPhone(p.phone) || p.email}</span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-          {bp && kind && who ? (
-            <div style={{ padding: '12px 14px', borderRadius: 6, background: T.black, color: '#fff', fontFamily: T.sans, fontSize: 13.5, lineHeight: 1.5 }}>
-              Creates a <b style={{ color: T.signal }}>{incMoney(amount)}</b> reward link ({kind.label} for {bp.name}) for <b>{who.name}</b>. Nothing is sent; you share the link.
-            </div>
-          ) : null}
-          {err ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{err}</div> : null}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" style={S.btnGhost} onClick={onClose}>Cancel</button>
-            <button type="button" style={{ ...S.btnLime, opacity: bp && kind && who && !busy ? 1 : 0.5 }} disabled={!bp || !kind || !who || busy} onClick={send}>{busy ? 'Creating…' : bp && kind && who ? 'Create ' + incMoney(amount) + ' link' : 'Create link'}</button>
-          </div>
+              <div>
+                <label style={S.label}>Mobile number</label>
+                <input style={S.input} type="tel" inputMode="tel" autoComplete="off" autoFocus value={phone} onChange={(e) => setPhone(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && phone.trim() && !busy) savePhone(); }} placeholder="(312) 555-0123"/>
+              </div>
+              {err ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{err}</div> : null}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
+                <button type="button" style={S.btnGhost} onClick={() => { setWho(null); setErr(''); }}>Back</button>
+                <button type="button" style={{ ...S.btnLime, opacity: phone.trim() && !busy ? 1 : 0.5 }} disabled={!phone.trim() || busy} onClick={savePhone}>{busy ? 'Saving…' : 'Save to Attio & start chat'}</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <input style={S.input} autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search Attio by name, email or phone"/>
+              {err ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{err}</div> : null}
+              <div style={{ maxHeight: 320, overflowY: 'auto', border: `1px solid ${T.line}`, borderRadius: 6 }}>
+                {!found ? (
+                  <div style={{ padding: 14, fontFamily: T.sans, fontSize: 13, color: T.fg3 }}>Type at least 2 letters.</div>
+                ) : found.length === 0 ? (
+                  <div style={{ padding: 14, fontFamily: T.sans, fontSize: 13, color: T.fg3 }}>No contacts match.</div>
+                ) : found.map((c) => (
+                  <button key={c.id} type="button" disabled={busy} onClick={() => pick(c)} style={{ display: 'flex', width: '100%', textAlign: 'left', alignItems: 'center', gap: 10, minHeight: 48, padding: '8px 12px', border: 'none', borderBottom: `1px solid ${T.line}`, background: 'transparent', cursor: 'pointer' }}>
+                    <span style={{ flex: '1 1 auto', minWidth: 0 }}>
+                      <span style={{ display: 'block', fontFamily: T.sans, fontWeight: 600, fontSize: 14, color: T.fg1 }}>{c.name}</span>
+                      <span style={{ display: 'block', fontFamily: T.sans, fontSize: 12, color: T.fg3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{[c.title, c.email].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    <span style={{ flexShrink: 0, fontFamily: T.mono, fontSize: 11, color: c.phone ? T.fg2 : '#B3261E' }}>{c.phone || 'No phone'}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
-        )}
       </Modal>
     );
   }
 
-  function Incentives({ me }) {
-    const [data, setData] = useState(null);
-    const [open, setOpen] = useState(false);
-    const load = async () => { try { setData(await api('/api/admin/incentives')); } catch (e) { setData({ incentives: [], types: {}, config: { ready: false, missing: [] }, error: e.message }); } };
-    useEffect(() => { load(); }, []);
-    const cfg = (data && data.config) || {};
-    const types = (data && data.types) || {};
-    const list = (data && data.incentives) || [];
-    const canSend = me.canDelete && cfg.ready;
-    const remove = async (it) => {
-      if (!window.confirm(`Remove the ${incMoney(it.amount)} incentive to ${it.receiver && it.receiver.name} from this list?\n\nThis does not cancel the reward. Cancel it in Tremendous first if needed.`)) return;
-      try { await api('/api/admin/incentives/remove', { method: 'POST', body: JSON.stringify({ id: it.id }) }); load(); }
-      catch (e) { window.alert(e.message); }
-    };
-    const [copied, setCopied] = useState('');
-    const copyLink = async (it) => {
-      let link = it.link;
-      if (!link) {
-        try { link = (await api('/api/admin/incentives/link', { method: 'POST', body: JSON.stringify({ id: it.id }) })).link; load(); }
-        catch (e) { window.alert(e.message); return; }
+  // The reward picker that opens above the chat bar.
+  function RewardComposer({ chat, types, onCancel, onSent }) {
+    const [type, setType] = useState('');
+    const [amount, setAmount] = useState(0);
+    const [bps, setBps] = useState(null);
+    const [bpId, setBpId] = useState('');
+    const [text, setText] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [err, setErr] = useState('');
+    const kind = types[type];
+    const bp = (bps || []).find((b) => b.id === bpId);
+    const firstName = (chat.contact.name || '').split(' ')[0];
+    useEffect(() => {
+      if (kind && kind.signed && !bps) {
+        api('/api/admin/blueprints').then((d) => setBps((d.blueprints || []).filter((b) => b.signature).sort((a, b) => (parseInt(b.num, 10) || 0) - (parseInt(a.num, 10) || 0))))
+          .catch((e) => { setErr(e.message); setBps([]); });
       }
-      incCopy(link); setCopied(it.id);
+    }, [type]);
+    // A ready-to-send message; {link} becomes the reward link.
+    useEffect(() => {
+      if (!kind) return;
+      const why = kind.signed ? (bp ? `helping us close ${bp.name}` : 'helping us close the deal') : 'the referral';
+      setText(`Hi ${firstName}, thank you for ${why}! Here's your ${amount ? incMoney(amount) + ' ' : ''}Uncap reward: {link}`);
+    }, [type, amount, bpId]);
+    const choose = (k) => { setType(k); setErr(''); const a = incAmounts(types[k]); setAmount(a.length === 1 ? a[0] : 0); };
+    const ready = kind && amount > 0 && (!kind.signed || bp) && !busy;
+    const send = async () => {
+      if (!window.confirm(`Send a ${incMoney(amount)} ${kind.label} reward to ${chat.contact.name} by text?`)) return;
+      setBusy(true); setErr('');
+      try { onSent((await api('/api/admin/incentives/reward', { method: 'POST', body: JSON.stringify({ chatId: chat.id, type, amount, blueprintId: bpId, text }) })).incentive); }
+      catch (e) { setErr(e.message); setBusy(false); }
     };
     return (
-      <Page>
-        <PageHead eyebrow="Referrals" title="Incentives" action={me.canDelete ? <button type="button" style={{ ...S.btnLime, opacity: canSend ? 1 : 0.5 }} disabled={!canSend} onClick={() => setOpen(true)}>+ New incentive</button> : null}/>
-        {data && !cfg.ready ? <IncentiveSetup cfg={cfg} me={me}/> : null}
-        {cfg.sandbox ? <div style={{ ...S.card, padding: '10px 14px', marginBottom: 16, fontFamily: T.mono, fontSize: 11, color: T.fg2 }}>SANDBOX · rewards go to Tremendous test mode, no money moves</div> : null}
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 20 }}>
-          {Object.keys(types).map((k) => (
-            <div key={k} style={{ ...S.card, padding: '12px 16px', flex: '1 1 160px' }}>
-              <div style={S.eyebrow}>{types[k].label}</div>
-              <div style={{ marginTop: 6, fontFamily: T.hero, fontWeight: 800, fontSize: 24, letterSpacing: '-0.03em', color: T.fg1 }}>{incMoney(types[k].amount)}</div>
+      <div style={{ borderTop: `1px solid ${T.line}`, padding: 14, display: 'flex', flexDirection: 'column', gap: 12, background: '#FAFAF7', maxHeight: '72%', overflowY: 'auto', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span style={S.eyebrow}>Insert reward</span>
+          <button type="button" onClick={onCancel} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36 }}>Cancel</button>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
+          {Object.keys(types).map((k) => {
+            const on = type === k, t = types[k], a = incAmounts(t);
+            return (
+              <button key={k} type="button" onClick={() => choose(k)} style={{ textAlign: 'left', minHeight: 50, padding: '8px 11px', borderRadius: 6, cursor: 'pointer', border: `1px solid ${on ? T.black : T.line}`, background: on ? T.black : T.paper, color: on ? '#fff' : T.fg1 }}>
+                <span style={{ display: 'block', fontFamily: T.sans, fontWeight: 700, fontSize: 13 }}>{t.label}</span>
+                <span style={{ display: 'block', fontFamily: T.mono, fontSize: 11.5, marginTop: 2, color: on ? T.signal : T.fg3 }}>{t.custom ? 'Any amount' : a.map(incMoney).join(' / ')}{t.owner ? ' · private' : ''}</span>
+              </button>
+            );
+          })}
+        </div>
+        {kind && kind.amounts ? (
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {kind.amounts.map((a) => (
+              <button key={a} type="button" onClick={() => setAmount(a)} style={{ ...S.btnGhost, minHeight: 40, fontFamily: T.mono, ...(amount === a ? { background: T.black, color: '#fff', borderColor: T.black } : {}) }}>{incMoney(a)}</button>
+            ))}
+          </div>
+        ) : null}
+        {kind && kind.custom ? (
+          <div>
+            <label style={S.label}>Amount (USD, up to {incMoney(kind.max)})</label>
+            <input style={{ ...S.input, maxWidth: 200 }} type="number" inputMode="numeric" min="1" max={kind.max} value={amount || ''} onChange={(e) => setAmount(Math.max(0, Math.min(kind.max, Math.round(Number(e.target.value) || 0))))} placeholder="500"/>
+          </div>
+        ) : null}
+        {kind && kind.signed ? (
+          <div>
+            <label style={S.label}>Signed blueprint</label>
+            <select style={S.input} value={bpId} onChange={(e) => setBpId(e.target.value)} disabled={!bps}>
+              <option value="">{!bps ? 'Loading blueprints…' : bps.length ? 'Choose the signed blueprint' : 'No signed blueprints yet'}</option>
+              {(bps || []).map((b) => <option key={b.id} value={b.id}>{(b.num ? b.num + ' · ' : '') + b.name}</option>)}
+            </select>
+          </div>
+        ) : null}
+        {kind ? (
+          <div>
+            <label style={S.label}>Text message ({'{link}'} becomes the reward link)</label>
+            <textarea style={{ ...S.input, minHeight: 72, resize: 'vertical' }} value={text} onChange={(e) => setText(e.target.value)}/>
+          </div>
+        ) : null}
+        {err ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{err}</div> : null}
+        {kind ? (
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" style={{ ...S.btnLime, opacity: ready ? 1 : 0.5 }} disabled={!ready} onClick={send}>{busy ? 'Sending…' : `Text ${amount ? incMoney(amount) + ' ' : ''}reward`}</button>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  // A reward sent in the chat, with its link.
+  function RewardCard({ r, onDraft, onChanged }) {
+    const [copied, setCopied] = useState(false);
+    const st = INC_STATUS[r.status] || [r.status || 'Sent', '#EEE', T.fg2];
+    const getLink = async () => {
+      try {
+        const { link } = await api('/api/admin/incentives/link', { method: 'POST', body: JSON.stringify({ id: r.id }) });
+        onDraft(`Here's your ${incMoney(r.amount)} Uncap reward: ${link}`);
+        onChanged();
+      } catch (e) { window.alert(e.message); }
+    };
+    return (
+      <div style={{ alignSelf: 'center', width: 'min(100%, 420px)', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 8, border: `1px dashed ${T.line}`, background: T.paper }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <span style={{ fontFamily: T.mono, fontSize: 13, fontWeight: 700, color: T.fg1 }}>{incMoney(r.amount)}</span>
+          <span style={{ fontFamily: T.sans, fontSize: 13, fontWeight: 600, color: T.fg1 }}>{r.label}</span>
+          <span style={{ fontFamily: T.mono, fontSize: 9.5, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', padding: '3px 7px', borderRadius: 999, background: st[1], color: st[2] }}>{st[0]}{r.sandbox ? ' · test' : ''}{r.private ? ' · private' : ''}</span>
+        </div>
+        <div style={{ fontFamily: T.sans, fontSize: 12, color: T.fg3, marginTop: 3 }}>
+          {[r.blueprintName, (r.sentBy || '').split('@')[0], incWhen(r.sentAt), r.texted ? 'texted' : ''].filter(Boolean).join(' · ')}
+        </div>
+        {r.textError ? <div style={{ fontFamily: T.mono, fontSize: 11, color: '#B3261E', marginTop: 4, overflowWrap: 'anywhere' }}>Not texted: {r.textError}</div> : null}
+        {r.error ? <div style={{ fontFamily: T.mono, fontSize: 11, color: '#B3261E', marginTop: 4, overflowWrap: 'anywhere' }}>{r.error}</div> : null}
+        <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+          {r.link ? <button type="button" onClick={() => { incCopy(r.link); setCopied(true); }} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36, fontSize: 12 }}>{copied ? 'Copied' : 'Copy link'}</button> : null}
+          {r.link && !r.texted ? <button type="button" onClick={() => onDraft(`Here's your ${incMoney(r.amount)} Uncap reward: ${r.link}`)} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36, fontSize: 12 }}>Text it</button> : null}
+          {!r.link && r.rewardId ? <button type="button" onClick={getLink} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36, fontSize: 12 }}>Get link</button> : null}
+        </div>
+      </div>
+    );
+  }
+
+  function IncentiveChat({ id, types, onBack, onChanged }) {
+    const isMobile = useIsMobile();
+    const [data, setData] = useState(null);
+    const [draft, setDraft] = useState('');
+    const [reward, setReward] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const [err, setErr] = useState('');
+    const endRef = useRef(null);
+    const load = () => api('/api/admin/incentives/chat?id=' + encodeURIComponent(id)).then(setData).catch((e) => setData({ error: e.message }));
+    useEffect(() => {
+      setData(null); setDraft(''); setReward(false); setErr('');
+      load();
+      // Replies land in Quo; check while the chat is open and visible.
+      const t = setInterval(() => { if (document.visibilityState === 'visible') load(); }, 6000);
+      return () => clearInterval(t);
+    }, [id]);
+    const items = data && data.chat ? [
+      ...(data.messages || []).map((m) => ({ k: 'm' + m.id, at: m.at, m })),
+      ...(data.rewards || []).map((r) => ({ k: 'r' + r.id, at: r.sentAt, r })),
+    ].sort((a, b) => String(a.at).localeCompare(String(b.at))) : [];
+    useEffect(() => { if (endRef.current) endRef.current.scrollIntoView({ block: 'end' }); }, [items.length]);
+    const send = async () => {
+      const text = draft.trim();
+      if (!text || busy) return;
+      setBusy(true); setErr('');
+      try { await api('/api/admin/incentives/message', { method: 'POST', body: JSON.stringify({ id, text }) }); setDraft(''); await load(); onChanged(); }
+      catch (e) { setErr(e.message); }
+      setBusy(false);
+    };
+    if (!data) return <div style={{ padding: 40, textAlign: 'center', color: T.fg3, fontFamily: T.sans, fontSize: 14 }}>Loading…</div>;
+    if (!data.chat) return <div style={{ padding: 40, textAlign: 'center', color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{data.error}</div>;
+    const c = data.chat.contact;
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderBottom: `1px solid ${T.line}` }}>
+          {isMobile ? <button type="button" aria-label="Back to chats" onClick={onBack} style={{ ...S.btnGhost, padding: '8px 12px', minHeight: 40 }}>←</button> : null}
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 15, color: T.fg1 }}>{c.name}</div>
+            <div style={{ fontFamily: T.mono, fontSize: 11, color: T.fg3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{[c.phone, c.title].filter(Boolean).join(' · ')}</div>
+          </div>
+        </div>
+        <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 8, background: T.cream }}>
+          {data.error ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{data.error}</div> : null}
+          {items.length === 0 ? <div style={{ margin: 'auto', color: T.fg3, fontFamily: T.sans, fontSize: 13 }}>No messages yet. Say hi, or insert a reward.</div> : items.map((it) => it.r ? (
+            <RewardCard key={it.k} r={it.r} onDraft={(t) => { setReward(false); setDraft(t); }} onChanged={load}/>
+          ) : (
+            <div key={it.k} style={{ alignSelf: it.m.out ? 'flex-end' : 'flex-start', maxWidth: '80%' }}>
+              <div style={{ padding: '9px 12px', borderRadius: 14, fontFamily: T.sans, fontSize: 14, lineHeight: 1.4, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', background: it.m.out ? T.black : T.paper, color: it.m.out ? '#fff' : T.fg1, border: it.m.out ? 'none' : `1px solid ${T.line}` }}>{it.m.text}</div>
+              <div style={{ fontFamily: T.mono, fontSize: 10, color: T.fg3, marginTop: 3, textAlign: it.m.out ? 'right' : 'left' }}>{incWhen(it.m.at)}{it.m.out && it.m.status ? ' · ' + it.m.status : ''}</div>
             </div>
           ))}
+          <div ref={endRef}/>
         </div>
-        {data === null ? (
-          <div style={{ ...S.card, padding: 40, textAlign: 'center', color: T.fg3, fontFamily: T.sans, fontSize: 14 }}>Loading…</div>
-        ) : list.length === 0 ? (
-          <div style={{ ...S.card, padding: 40, textAlign: 'center', color: T.fg3, fontFamily: T.sans, fontSize: 14 }}>{data.error || 'No incentives sent yet.'}</div>
+        {reward ? (
+          <RewardComposer chat={data.chat} types={types} onCancel={() => setReward(false)} onSent={() => { setReward(false); load(); onChanged(); }}/>
         ) : (
-          <div style={{ ...S.card, overflow: 'hidden' }}>
-            {list.map((it, i) => {
-              const st = INC_STATUS[it.status] || [it.status || 'Sent', '#EEE', T.fg2];
-              return (
-                <div key={it.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 16px', padding: '13px 16px', borderBottom: i < list.length - 1 ? `1px solid ${T.line}` : 'none' }}>
-                  <div style={{ flex: '1 1 240px', minWidth: 0 }}>
-                    <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 14, color: T.fg1 }}>{it.receiver && it.receiver.name}</div>
-                    <div style={{ fontFamily: T.sans, fontSize: 12.5, color: T.fg3, marginTop: 2 }}>{it.label ? it.label + ' · ' : ''}{it.blueprintName}</div>
-                    {it.error ? <div style={{ fontFamily: T.mono, fontSize: 11, color: '#B3261E', marginTop: 4, overflowWrap: 'anywhere' }}>{it.error}</div> : null}
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                    <span style={{ fontFamily: T.mono, fontSize: 13, fontWeight: 700, color: T.fg1 }}>{incMoney(it.amount)}</span>
-                    <span style={{ fontFamily: T.mono, fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', padding: '3px 8px', borderRadius: 999, background: st[1], color: st[2] }}>{st[0]}{it.sandbox ? ' · test' : ''}</span>
-                    <span style={{ fontFamily: T.mono, fontSize: 11, color: T.fg3 }}>{fmtDateShort(new Date(it.sentAt))} · {(it.sentBy || '').split('@')[0]}</span>
-                    {it.link || (it.rewardId && me.canDelete) ? <button type="button" onClick={() => copyLink(it)} style={{ ...S.btnLime, padding: '8px 11px', fontSize: 12, minHeight: 36 }}>{copied === it.id ? 'Copied' : it.link ? 'Copy link' : 'Get link'}</button> : null}
-                    {me.isSuper ? <button type="button" onClick={() => remove(it)} style={{ ...S.btnGhost, padding: '8px 11px', fontSize: 12, minHeight: 36 }}>Remove</button> : null}
-                  </div>
-                </div>
-              );
-            })}
+          <div style={{ borderTop: `1px solid ${T.line}`, padding: 10 }}>
+            {err ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12, marginBottom: 6 }}>{err}</div> : null}
+            <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+              <button type="button" title="Insert a reward" onClick={() => setReward(true)} style={{ ...S.btnGhost, minHeight: 44, flexShrink: 0, color: T.fg1 }}>+ Reward</button>
+              <textarea rows={1} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !isMobile) { e.preventDefault(); send(); } }} placeholder={`Text ${c.name.split(' ')[0]}`} style={{ ...S.input, flex: '1 1 auto', minHeight: 44, maxHeight: 140, resize: 'none', padding: '11px 12px' }}/>
+              <button type="button" onClick={send} disabled={!draft.trim() || busy} style={{ ...S.btnLime, minHeight: 44, flexShrink: 0, opacity: draft.trim() && !busy ? 1 : 0.5 }}>{busy ? '…' : 'Send'}</button>
+            </div>
           </div>
         )}
-        {open ? <NewIncentive types={types} onClose={() => setOpen(false)} onSent={() => { setOpen(false); load(); }}/> : null}
+      </div>
+    );
+  }
+
+  function Incentives({ me }) {
+    const isMobile = useIsMobile();
+    const [data, setData] = useState(null);
+    const [open, setOpen] = useState(false);
+    const [chatId, setChatId] = useState(incChatPath);
+    const load = () => api('/api/admin/incentives').then(setData).catch((e) => setData({ chats: [], types: {}, config: { ready: false, missing: [] }, error: e.message }));
+    useEffect(() => {
+      load();
+      const sync = () => setChatId(incChatPath());
+      window.addEventListener('popstate', sync);
+      return () => window.removeEventListener('popstate', sync);
+    }, []);
+    const go = (id) => { navigate('/admin/incentives' + (id ? '/' + id : '')); setChatId(id); };
+    const cfg = (data && data.config) || {};
+    const chats = (data && data.chats) || [];
+    if (!me.canDelete) {
+      return <Page><PageHead eyebrow="Referrals" title="Incentives"/><div style={{ ...S.card, padding: 40, textAlign: 'center', color: T.fg3, fontFamily: T.sans, fontSize: 14 }}>Incentives are for Admin and Management.</div></Page>;
+    }
+    const list = (
+      <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%', borderRight: isMobile ? 'none' : `1px solid ${T.line}` }}>
+        <div style={{ overflowY: 'auto', flex: '1 1 auto' }}>
+          {data === null ? <div style={{ padding: 20, color: T.fg3, fontFamily: T.sans, fontSize: 13 }}>Loading…</div>
+            : chats.length === 0 ? <div style={{ padding: 20, color: T.fg3, fontFamily: T.sans, fontSize: 13, lineHeight: 1.5 }}>{data.error || 'No chats yet. Start one with + New incentive.'}</div>
+            : chats.map((c) => (
+              <button key={c.id} type="button" onClick={() => go(c.id)} style={{ display: 'block', width: '100%', textAlign: 'left', padding: '12px 14px', minHeight: 60, border: 'none', borderBottom: `1px solid ${T.line}`, cursor: 'pointer', background: c.id === chatId ? T.cream : 'transparent' }}>
+                <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                  <span style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 14, color: T.fg1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
+                  <span style={{ flexShrink: 0, fontFamily: T.mono, fontSize: 10.5, color: T.fg3 }}>{incWhen(c.at)}</span>
+                </span>
+                <span style={{ display: 'block', marginTop: 3, fontFamily: T.sans, fontSize: 12.5, color: T.fg3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.last ? (c.out ? 'You: ' : '') + c.last : c.phone}</span>
+              </button>
+            ))}
+        </div>
+      </div>
+    );
+    const pane = chatId
+      ? <IncentiveChat id={chatId} types={(data && data.types) || {}} onBack={() => go('')} onChanged={load}/>
+      : <div style={{ margin: 'auto', padding: 40, textAlign: 'center', color: T.fg3, fontFamily: T.sans, fontSize: 14 }}>Pick a chat, or start one with + New incentive.</div>;
+    return (
+      <Page>
+        {isMobile && chatId ? null : <>
+        <PageHead eyebrow="Referrals" title="Incentives" action={<button type="button" style={{ ...S.btnLime, opacity: cfg.ready ? 1 : 0.5 }} disabled={!cfg.ready} onClick={() => setOpen(true)}>+ New incentive</button>}/>
+        {data && !cfg.ready ? <IncentiveSetup cfg={cfg} me={me}/> : null}
+        </>}
+        {cfg.sandbox && !(isMobile && chatId) ? <div style={{ ...S.card, padding: '10px 14px', marginBottom: 16, fontFamily: T.mono, fontSize: 11, color: T.fg2 }}>SANDBOX · rewards go to Tremendous test mode, no money moves</div> : null}
+        <div style={{ ...S.card, overflow: 'hidden', height: isMobile ? (chatId ? 'calc(100dvh - 124px)' : 'calc(100dvh - 300px)') : 'calc(100vh - 230px)', minHeight: 460, display: isMobile ? 'flex' : 'grid', gridTemplateColumns: '300px minmax(0, 1fr)', flexDirection: 'column' }}>
+          {isMobile ? (chatId ? pane : list) : <>{list}<div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>{pane}</div></>}
+        </div>
+        {open ? <NewIncentive onClose={() => setOpen(false)} onOpen={(id) => { setOpen(false); go(id); load(); }}/> : null}
       </Page>
     );
   }

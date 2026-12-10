@@ -154,22 +154,33 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   `node scripts/new-blueprint.js` then add the registry row; the URL, portal
   link and signatures carry over. The sign/approve flow (`/api/auth/sign`,
   `window.UncapMSA`) is shared by every tier
-- **Incentives** (`/admin/incentives`, nav "Incentives"): Admin + Management
-  create a referral reward through Tremendous as a LINK (delivery method
-  LINK, nothing is texted or emailed); the team copies the link from the
-  page and sends it by hand (`/link` fetches it later if the order was still
-  pending approval). Pick a blueprint,
-  an incentive type (`INCENTIVE_TYPES`: AE Deal Signed $1,000, SE Deal Signed
-  $250, AE Lead Referred $50, SE Lead Referred $50; the server only allows the
-  signed types on a signed blueprint) and a receiver from the Attio "Shopify" people list
-  (`shopify_teams`, cached 10 min at `incentives:receivers`). Attio +
+- **Incentives** (`/admin/incentives`, nav "Incentives", Admin + Management
+  only): every incentive is a TEXT CHAT over our Quo (ex-OpenPhone) line.
+  "+ New incentive" searches ALL Attio people (`searchContacts`); a contact
+  with no phone must get one first, saved back onto their Attio record
+  (`addContactPhone`, PATCH appends). The chat (`/admin/incentives/<attio id>`)
+  texts back and forth through Quo (messages are read from Quo, polled every
+  6s while open, never stored in KV). "+ Reward" in the chat bar makes a
+  Tremendous LINK reward and Quo texts the message with `{link}` filled in.
+  `INCENTIVE_TYPES`: AE Deal Signed $1,000, SE Deal Signed $250, Partner
+  Referral $1,000/$2,500/$5,000 (these three are signed types: they need a
+  signed blueprint for reference and pay once per blueprint + type + contact),
+  AE/SE Lead Referred $50, and General Referral (any amount up to $10k, sent
+  by the Admin only; its records and texted links are visible only to
+  `INCENTIVE_PRIVATE_VIEWERS` in `worker/index.js`). Attio, Quo and
   Tremendous calls live in `worker/incentives.js`; routes
-  `/api/admin/incentives{,/receivers,/setup,/send,/link,/remove}` in `worker/index.js`.
-  KV: `incentive:<newest-first ts>:<id>` per send, `incsent:<bp>:<type>:<receiver>`
-  blocks paying the same reward twice (released only when Tremendous refuses).
-  Config in the Cloudflare dashboard: `TREMENDOUS_API_KEY` (secret),
-  `TREMENDOUS_CAMPAIGN_ID`, optional `TREMENDOUS_FUNDING_SOURCE` (default
-  balance) and `TREMENDOUS_SANDBOX=1` for testflight
+  `/api/admin/incentives{,/contacts,/phone,/chat,/message,/reward,/link,/remove,/setup}`
+  in `worker/index.js`. KV: `incchat:<attio id>` per chat (list metadata
+  carries name/phone/last line so the inbox is one `list()`),
+  `incentive:<newest-first ts>:<id>` per reward (with `chatId`),
+  `incsent:<bp>:<type>:<contact>` blocks paying a signed reward twice
+  (released only when Tremendous refuses), `quo:pn:<digits>` caches the Quo
+  number id. Config in the Cloudflare dashboard: `QUO_API_KEY` (secret),
+  `QUO_PHONE_NUMBER` (+1 number or PN id of the texting line), optional
+  `QUO_API_BASE`; `TREMENDOUS_API_KEY` (secret), `TREMENDOUS_CAMPAIGN_ID`,
+  optional `TREMENDOUS_FUNDING_SOURCE` (default balance) and
+  `TREMENDOUS_SANDBOX=1` for testflight; `ATTIO_API_KEY` needs record write
+  access for the phone sync
 - Google OAuth Client ID: `GOOGLE_CLIENT_ID_FALLBACK` constant in
   `worker/index.js` (a public value; hardcoded because `--keep-vars`
   means wrangler.toml var edits never reach the worker). A
