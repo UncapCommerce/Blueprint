@@ -1225,30 +1225,39 @@
     const [amount, setAmount] = useState(0);
     const [bps, setBps] = useState(null);
     const [bpId, setBpId] = useState('');
+    const [leads, setLeads] = useState(null);
+    const [leadId, setLeadId] = useState('');
+    const [leadQ, setLeadQ] = useState('');
     const [text, setText] = useState('');
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
     const kind = types[type];
     const bp = (bps || []).find((b) => b.id === bpId);
+    const lead = (leads || []).find((l) => l.id === leadId);
+    const needle = leadQ.trim().toLowerCase();
+    const leadMatches = (leads || []).filter((l) => !needle || (l.name + ' ' + l.domain).toLowerCase().includes(needle)).slice(0, 80);
     const firstName = (chat.contact.name || '').split(' ')[0];
     useEffect(() => {
       if (kind && kind.signed && !bps) {
         api('/api/admin/blueprints').then((d) => setBps((d.blueprints || []).filter((b) => b.signature).sort((a, b) => (parseInt(b.num, 10) || 0) - (parseInt(a.num, 10) || 0))))
           .catch((e) => { setErr(e.message); setBps([]); });
       }
+      if (kind && kind.lead && !leads) {
+        api('/api/admin/incentives/leads').then((d) => setLeads(d.leads)).catch((e) => { setErr(e.message); setLeads([]); });
+      }
     }, [type]);
     // A ready-to-send message; {link} becomes the reward link.
     useEffect(() => {
       if (!kind) return;
-      const why = kind.signed ? (bp ? `helping us close ${bp.name}` : 'helping us close the deal') : 'the referral';
+      const why = kind.signed ? (bp ? `helping us close ${bp.name}` : 'helping us close the deal') : kind.lead ? (lead ? `referring ${lead.name}` : 'the referral') : 'your help';
       setText(`Hi ${firstName}, thank you for ${why}! Here's your ${amount ? incMoney(amount) + ' ' : ''}Uncap reward: {link}`);
-    }, [type, amount, bpId]);
+    }, [type, amount, bpId, leadId]);
     const choose = (k) => { setType(k); setErr(''); const a = incAmounts(types[k]); setAmount(a.length === 1 ? a[0] : 0); };
-    const ready = kind && amount > 0 && (!kind.signed || bp) && !busy;
+    const ready = kind && amount > 0 && (!kind.signed || bp) && (!kind.lead || lead) && !busy;
     const send = async () => {
       if (!window.confirm(`Send a ${incMoney(amount)} ${kind.label} reward to ${chat.contact.name} by text?`)) return;
       setBusy(true); setErr('');
-      try { onSent((await api('/api/admin/incentives/reward', { method: 'POST', body: JSON.stringify({ chatId: chat.id, type, amount, blueprintId: bpId, text }) })).incentive); }
+      try { onSent((await api('/api/admin/incentives/reward', { method: 'POST', body: JSON.stringify({ chatId: chat.id, type, amount, blueprintId: bpId, leadId, text }) })).incentive); }
       catch (e) { setErr(e.message); setBusy(false); }
     };
     return (
@@ -1290,6 +1299,29 @@
             </select>
           </div>
         ) : null}
+        {kind && kind.lead ? (
+          <div>
+            <label style={S.label}>Lead (Attio Leads list)</label>
+            {lead ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', border: `1px solid ${T.line}`, borderRadius: 6, background: T.paper }}>
+                <span style={{ flex: '1 1 auto', minWidth: 0, fontFamily: T.sans, fontWeight: 600, fontSize: 14, color: T.fg1 }}>{lead.name}{lead.domain && lead.domain !== lead.name ? <span style={{ fontWeight: 400, color: T.fg3 }}> · {lead.domain}</span> : null}</span>
+                <button type="button" style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36 }} onClick={() => setLeadId('')}>Change</button>
+              </div>
+            ) : (
+              <>
+                <input style={S.input} value={leadQ} onChange={(e) => setLeadQ(e.target.value)} placeholder={leads ? `Search ${leads.length} leads` : 'Loading leads…'} disabled={!leads}/>
+                <div style={{ marginTop: 6, maxHeight: 180, overflowY: 'auto', border: `1px solid ${T.line}`, borderRadius: 6, background: T.paper }}>
+                  {leadMatches.length === 0 ? <div style={{ padding: 12, fontFamily: T.sans, fontSize: 13, color: T.fg3 }}>{leads ? 'No leads match.' : 'Loading…'}</div> : leadMatches.map((l) => (
+                    <button key={l.id} type="button" onClick={() => { setLeadId(l.id); setLeadQ(''); }} style={{ display: 'flex', width: '100%', textAlign: 'left', alignItems: 'center', gap: 10, minHeight: 42, padding: '6px 12px', border: 'none', borderBottom: `1px solid ${T.line}`, background: 'transparent', cursor: 'pointer' }}>
+                      <span style={{ flex: '1 1 auto', minWidth: 0, fontFamily: T.sans, fontWeight: 600, fontSize: 13.5, color: T.fg1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.name}</span>
+                      {l.domain && l.domain !== l.name ? <span style={{ flexShrink: 0, maxWidth: '45%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: T.mono, fontSize: 11, color: T.fg3 }}>{l.domain}</span> : null}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        ) : null}
         {kind ? (
           <div>
             <label style={S.label}>Text message ({'{link}'} becomes the reward link)</label>
@@ -1325,7 +1357,7 @@
           <span style={{ fontFamily: T.mono, fontSize: 9.5, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', padding: '3px 7px', borderRadius: 999, background: st[1], color: st[2] }}>{st[0]}{r.sandbox ? ' · test' : ''}{r.private ? ' · private' : ''}</span>
         </div>
         <div style={{ fontFamily: T.sans, fontSize: 12, color: T.fg3, marginTop: 3 }}>
-          {[r.blueprintName, (r.sentBy || '').split('@')[0], incWhen(r.sentAt), r.texted ? 'texted' : ''].filter(Boolean).join(' · ')}
+          {[r.blueprintName || r.leadName, (r.sentBy || '').split('@')[0], incWhen(r.sentAt), r.texted ? 'texted' : ''].filter(Boolean).join(' · ')}
         </div>
         {r.textError ? <div style={{ fontFamily: T.mono, fontSize: 11, color: '#B3261E', marginTop: 4, overflowWrap: 'anywhere' }}>Not texted: {r.textError}</div> : null}
         {r.error ? <div style={{ fontFamily: T.mono, fontSize: 11, color: '#B3261E', marginTop: 4, overflowWrap: 'anywhere' }}>{r.error}</div> : null}

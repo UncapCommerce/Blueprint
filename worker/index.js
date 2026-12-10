@@ -23,7 +23,7 @@ import { prefillAnswersFromDoc, prefillAnswersFromTranscript, b64ToBytes } from 
 import { QUESTION_CATALOG } from "./discovery-questions.js";
 import { buildBlueprintContent } from "./blueprint-content.js";
 import { buildBlueprintSite } from "./blueprint-site.js";
-import { INCENTIVE_TYPES, incentivesConfig, searchContacts, getContact, addContactPhone, normalizePhone, quoNumbers, quoSend, quoThread, sendTremendousReward, tremendousRewardLink, tremendousSetup } from "./incentives.js";
+import { INCENTIVE_TYPES, incentivesConfig, loadLeads, searchContacts, getContact, addContactPhone, normalizePhone, quoNumbers, quoSend, quoThread, sendTremendousReward, tremendousRewardLink, tremendousSetup } from "./incentives.js";
 
 const CODE_TTL_SECONDS       = 10 * 60;             // 10 minutes
 const SESSION_TTL_SECONDS    = 2 * 60 * 60;         // 2 hours (client blueprint sessions)
@@ -396,6 +396,9 @@ export default {
     }
     if (url.pathname === '/api/admin/incentives/contacts' && request.method === 'GET') {
       return handleAdminIncentiveContacts(request, env);
+    }
+    if (url.pathname === '/api/admin/incentives/leads' && request.method === 'GET') {
+      return handleAdminIncentiveLeads(request, env);
     }
     if (url.pathname === '/api/admin/incentives/phone' && request.method === 'POST') {
       return handleAdminIncentivePhone(request, env);
@@ -2868,11 +2871,10 @@ async function blueprintIsSigned(env, id) {
 // Every incentive is a chat: incchat:<attio person id> holds the contact,
 // and its KV metadata (name, phone, last line, time) lets the list render
 // from one list() call. Messages themselves live in Quo, never in KV.
-// Owner-only reward types (General Referral) are sent by the Admin and seen
-// only by these viewers.
+// Owner reward types (Custom Reward) are sent and seen only by these two.
 const INCENTIVE_PRIVATE_VIEWERS = [SUPER_ADMIN_EMAIL, 'mj@uncap.com'];
 const seesPrivateIncentives = (email) => INCENTIVE_PRIVATE_VIEWERS.includes((email || '').toLowerCase());
-const incentiveTypesFor = (email) => Object.fromEntries(Object.entries(INCENTIVE_TYPES).filter(([, t]) => !t.owner || isSuperAdmin(email)));
+const incentiveTypesFor = (email) => Object.fromEntries(Object.entries(INCENTIVE_TYPES).filter(([, t]) => !t.owner || seesPrivateIncentives(email)));
 const chatKey = (id) => `incchat:${id}`;
 const ATTIO_ID_RE = /^[0-9a-f-]{36}$/i;
 
@@ -2920,6 +2922,17 @@ async function handleAdminIncentiveContacts(request, env) {
   if (!env.ATTIO_API_KEY) return json(503, { ok: false, error: 'Attio isn\'t connected: add ATTIO_API_KEY in the Cloudflare dashboard.' });
   try {
     return json(200, { ok: true, contacts: await searchContacts(env, new URL(request.url).searchParams.get('q')) });
+  } catch (err) {
+    return json(502, { ok: false, error: err.message });
+  }
+}
+
+// The Attio Leads list, for Referral Lead rewards.
+async function handleAdminIncentiveLeads(request, env) {
+  const g = await incentiveSession(request, env, false);
+  if (g.error) return g.error;
+  try {
+    return json(200, { ok: true, leads: await loadLeads(env, new URL(request.url).searchParams.get('fresh') === '1') });
   } catch (err) {
     return json(502, { ok: false, error: err.message });
   }
@@ -3036,7 +3049,7 @@ async function handleAdminRemoveIncentive(request, env) {
   const { key, rec } = found;
   await Promise.all([
     env.BLUEPRINT_AUTH.delete(key),
-    rec && rec.receiver ? env.BLUEPRINT_AUTH.delete(`incsent:${rec.blueprintId}:${rec.type || rec.tier}:${rec.receiver.id}`) : null,
+    rec && rec.receiver ? env.BLUEPRINT_AUTH.delete(`incsent:${rec.blueprintId || rec.leadId}:${rec.type || rec.tier}:${rec.receiver.id}`) : null,
   ]);
   return json(200, { ok: true });
 }
@@ -3092,7 +3105,7 @@ async function handleAdminIncentiveReward(request, env, ctx) {
   const type = (body.type || '').toString();
   const kind = Object.prototype.hasOwnProperty.call(INCENTIVE_TYPES, type) ? INCENTIVE_TYPES[type] : null;
   if (!ATTIO_ID_RE.test(chatId) || !kind) return json(400, { ok: false, error: 'Pick a reward.' });
-  if (kind.owner && !isSuperAdmin(sess.email)) return json(403, { ok: false, error: `Only the Admin can send ${kind.label}.` });
+  if (kind.owner && !seesPrivateIncentives(sess.email)) return json(403, { ok: false, error: `${kind.label} isn't available to you.` });
   const amount = Math.round(Number(body.amount) || 0);
   if (kind.amounts ? !kind.amounts.includes(amount) : kind.custom ? !(amount >= 1 && amount <= kind.max) : amount !== kind.amount) {
     return json(400, { ok: false, error: kind.custom ? `Enter an amount from $1 to $${kind.max.toLocaleString('en-US')}.` : 'Pick one of the listed amounts.' });
@@ -3114,13 +3127,21 @@ async function handleAdminIncentiveReward(request, env, ctx) {
     if (!signed) return json(400, { ok: false, error: `${kind.label} needs a signed blueprint, and ${name} isn't signed yet.` });
     bpName = name;
   }
+  let lead = null;
+  if (kind.lead) {
+    const leadId = (body.leadId || '').toString();
+    try { lead = (await loadLeads(env)).find((l) => l.id === leadId) || null; } catch (err) { return json(502, { ok: false, error: err.message }); }
+    if (!lead) return json(400, { ok: false, error: `${kind.label} needs the lead it's for, from the Attio Leads list.` });
+  }
   const label = kind.label;
+  const forName = bpName || (lead && lead.name) || '';
 
-  // Claim the blueprint + type + contact slot before paying, so a double
-  // click or a second teammate can't send the same signed reward twice.
-  const lockKey = blueprintId ? `incsent:${blueprintId}:${type}:${receiver.id}` : '';
+  // Claim the blueprint/lead + type + contact slot before paying, so a
+  // double click or a second teammate can't send the same reward twice.
+  const ref = blueprintId || (lead && lead.id) || '';
+  const lockKey = ref ? `incsent:${ref}:${type}:${receiver.id}` : '';
   if (lockKey && (await env.BLUEPRINT_AUTH.get(lockKey))) {
-    return json(409, { ok: false, error: `${receiver.name} already received the ${label} reward for ${bpName}.` });
+    return json(409, { ok: false, error: `${receiver.name} already received the ${label} reward for ${forName}.` });
   }
   const ts = Date.now();
   const id = `inc_${ts.toString(36)}_${genRandSlug()}`;
@@ -3128,6 +3149,7 @@ async function handleAdminIncentiveReward(request, env, ctx) {
 
   const rec = {
     id, chatId, blueprintId, blueprintName: bpName, type, label, amount,
+    ...(lead ? { leadId: lead.id, leadName: lead.name } : {}),
     receiver: { id: receiver.id, name: receiver.name, phone: receiver.phone },
     sentBy: sess.email, sentAt: new Date(ts).toISOString(), sandbox: cfg.sandbox,
     ...(kind.owner ? { private: true } : {}),
@@ -3161,7 +3183,7 @@ async function handleAdminIncentiveReward(request, env, ctx) {
   }
   await env.BLUEPRINT_AUTH.put(`incentive:${(9_999_999_999_999 - ts).toString(36).padStart(10, '0')}:${id}`, JSON.stringify(rec));
   if (!kind.owner) {
-    await logActivity(env, ctx, { type: 'incentive', entity: blueprintId ? 'blueprint' : 'incentive', id: blueprintId || chatId, name: bpName || receiver.name, actor: sess.email, detail: `$${amount.toLocaleString('en-US')} ${label} reward to ${receiver.name}${rec.status === 'FAILED' ? ' (failed)' : ''}` }, request);
+    await logActivity(env, ctx, { type: 'incentive', entity: blueprintId ? 'blueprint' : 'incentive', id: blueprintId || chatId, name: bpName || receiver.name, actor: sess.email, detail: `$${amount.toLocaleString('en-US')} ${label} reward to ${receiver.name}${lead ? ' for ' + lead.name : ''}${rec.status === 'FAILED' ? ' (failed)' : ''}` }, request);
   }
   return rec.status === 'FAILED'
     ? json(502, { ok: false, error: rec.error, incentive: rec })

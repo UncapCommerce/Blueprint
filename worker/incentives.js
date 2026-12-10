@@ -14,19 +14,20 @@
 //   TREMENDOUS_SANDBOX        var, "1" sends to testflight.tremendous.com
 
 // Rewards the team can drop into a chat. "signed" types need a signed
-// blueprint for reference (the server checks); "amounts" offers tiers;
-// "custom" takes a typed amount and "owner" types are sent by the Admin only
-// and seen only by INCENTIVE_PRIVATE_VIEWERS (index.js).
+// blueprint for reference and "lead" types a company from the Attio Leads
+// list (the server checks both). "custom" takes a typed amount; "owner"
+// types are sent and seen only by INCENTIVE_PRIVATE_VIEWERS (index.js).
 export const INCENTIVE_TYPES = {
-  ae_signed: { amount: 1000, label: 'AE Deal Signed', signed: true },
-  se_signed: { amount: 250, label: 'SE Deal Signed', signed: true },
-  partner_signed: { amounts: [1000, 2500, 5000], label: 'Partner Referral', signed: true },
-  ae_referred: { amount: 50, label: 'AE Lead Referred' },
-  se_referred: { amount: 50, label: 'SE Lead Referred' },
-  general: { custom: true, max: 10000, label: 'General Referral', owner: true },
+  partner_deal: { amount: 1000, label: 'Partner Deal', signed: true },
+  support_deal: { amount: 250, label: 'Support Deal', signed: true },
+  referral_lead: { amount: 50, label: 'Referral Lead', lead: true },
+  custom: { custom: true, max: 10000, label: 'Custom Reward', owner: true },
 };
 
 const ATTIO_API = 'https://api.attio.com/v2';
+const LEADS_LIST = 'prospects'; // Attio "Leads" (companies)
+const LEADS_KEY = 'incentives:leads';
+const LEADS_TTL = 10 * 60;
 // Quo is the renamed OpenPhone; its public API still answers here. QUO_API_BASE
 // overrides it if Quo moves the host.
 const quoBase = (env) => (env.QUO_API_BASE || 'https://api.openphone.com/v1').replace(/\/$/, '');
@@ -71,6 +72,41 @@ function toContact(p) {
     email: (email && email.email_address) || '',
     title: ((first(v.job_title) || {}).value) || '',
   };
+}
+
+// Every company on the Attio Leads list, { id, name, domain }, cached in KV
+// for ten minutes so the reward picker opens instantly.
+export async function loadLeads(env, fresh) {
+  if (!fresh) {
+    const cached = await env.BLUEPRINT_AUTH.get(LEADS_KEY, 'json');
+    if (cached) return cached;
+  }
+  const ids = [];
+  for (let offset = 0; offset < 5000; offset += 500) {
+    const page = (await attio(env, `/lists/${LEADS_LIST}/entries/query`, { limit: 500, offset })) || [];
+    for (const e of page) if (e.parent_record_id) ids.push(e.parent_record_id);
+    if (page.length < 500) break;
+  }
+  // Attio caps how many ids one $in filter may carry, so look companies up
+  // in parallel batches and halve any batch Attio still refuses.
+  const lookup = async (chunk) => {
+    try {
+      return (await attio(env, '/objects/companies/records/query', { filter: { record_id: { $in: chunk } }, limit: chunk.length })) || [];
+    } catch (err) {
+      if (chunk.length < 2 || !/too many constraint/i.test(err.message)) throw err;
+      const half = Math.ceil(chunk.length / 2);
+      return (await Promise.all([lookup(chunk.slice(0, half)), lookup(chunk.slice(half))])).flat();
+    }
+  };
+  const chunks = [];
+  for (let i = 0; i < ids.length; i += 50) chunks.push(ids.slice(i, i + 50));
+  const leads = (await Promise.all(chunks.map(lookup))).flat().map((c) => {
+    const v = c.values || {};
+    return { id: c.id && c.id.record_id, name: ((first(v.name) || {}).value) || '', domain: ((first(v.domains) || {}).domain) || '' };
+  }).filter((l) => l.id && (l.name || l.domain)).map((l) => ({ ...l, name: l.name || l.domain }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  await env.BLUEPRINT_AUTH.put(LEADS_KEY, JSON.stringify(leads), { expirationTtl: LEADS_TTL });
+  return leads;
 }
 
 // US/Canada numbers typed any way become E.164; anything else must already

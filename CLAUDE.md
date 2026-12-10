@@ -162,18 +162,20 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   texts back and forth through Quo (messages are read from Quo, polled every
   6s while open, never stored in KV). "+ Reward" in the chat bar makes a
   Tremendous LINK reward and Quo texts the message with `{link}` filled in.
-  `INCENTIVE_TYPES`: AE Deal Signed $1,000, SE Deal Signed $250, Partner
-  Referral $1,000/$2,500/$5,000 (these three are signed types: they need a
-  signed blueprint for reference and pay once per blueprint + type + contact),
-  AE/SE Lead Referred $50, and General Referral (any amount up to $10k, sent
-  by the Admin only; its records and texted links are visible only to
-  `INCENTIVE_PRIVATE_VIEWERS` in `worker/index.js`). Attio, Quo and
+  `INCENTIVE_TYPES`: Partner Deal $1,000 and Support Deal $250 (signed
+  types: need a signed blueprint for reference), Referral Lead $50 (needs a
+  company from the Attio "Leads" list, slug `prospects`, loaded by
+  `loadLeads` and cached 10 min at `incentives:leads`; route `/leads`), and
+  Custom Reward (any amount up to $10k; sent and seen only by
+  `INCENTIVE_PRIVATE_VIEWERS` in `worker/index.js`, texted links masked for
+  everyone else). Blueprint/lead rewards pay once per blueprint-or-lead +
+  type + contact. Attio, Quo and
   Tremendous calls live in `worker/incentives.js`; routes
-  `/api/admin/incentives{,/contacts,/phone,/chat,/message,/reward,/link,/remove,/setup}`
+  `/api/admin/incentives{,/contacts,/leads,/phone,/chat,/message,/reward,/link,/remove,/setup}`
   in `worker/index.js`. KV: `incchat:<attio id>` per chat (list metadata
   carries name/phone/last line so the inbox is one `list()`),
   `incentive:<newest-first ts>:<id>` per reward (with `chatId`),
-  `incsent:<bp>:<type>:<contact>` blocks paying a signed reward twice
+  `incsent:<bp or lead>:<type>:<contact>` blocks paying a reward twice
   (released only when Tremendous refuses), `quo:pn:<digits>` caches the Quo
   number id. Config in the Cloudflare dashboard: `QUO_API_KEY` (secret),
   `QUO_PHONE_NUMBER` (+1 number or PN id of the texting line), optional
