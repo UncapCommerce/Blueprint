@@ -71,7 +71,19 @@ function toContact(p) {
     phone: (phone && phone.phone_number) || '',
     email: (email && email.email_address) || '',
     title: ((first(v.job_title) || {}).value) || '',
+    companyId: ((first(v.company) || {}).target_record_id) || '',
   };
+}
+
+// Fills each contact's company name with one Attio query for all of them.
+async function withCompanies(env, contacts) {
+  const ids = [...new Set(contacts.map((c) => c.companyId).filter(Boolean))];
+  const names = {};
+  if (ids.length) {
+    const rows = (await attio(env, '/objects/companies/records/query', { filter: { record_id: { $in: ids } }, limit: ids.length }).catch(() => [])) || [];
+    for (const r of rows) names[r.id && r.id.record_id] = ((first((r.values || {}).name) || {}).value) || '';
+  }
+  return contacts.map(({ companyId, ...c }) => ({ ...c, company: names[companyId] || '' }));
 }
 
 // Every company on the Attio Leads list, { id, name, domain }, cached in KV
@@ -140,7 +152,7 @@ export async function searchContacts(env, q) {
   for (const filter of shapes) {
     try {
       const people = await attio(env, '/objects/people/records/query', { filter, limit: 25 });
-      return (people || []).map(toContact).filter((c) => c.id && c.name).sort((a, b) => a.name.localeCompare(b.name));
+      return withCompanies(env, (people || []).map(toContact).filter((c) => c.id && c.name).sort((a, b) => a.name.localeCompare(b.name)));
     } catch (err) {
       if (err.status !== 400) throw err;
       lastErr = err;
@@ -150,14 +162,14 @@ export async function searchContacts(env, q) {
 }
 
 export async function getContact(env, id) {
-  return toContact(await attio(env, `/objects/people/records/${encodeURIComponent(id)}`, null, 'GET'));
+  return (await withCompanies(env, [toContact(await attio(env, `/objects/people/records/${encodeURIComponent(id)}`, null, 'GET'))]))[0];
 }
 
 // Adds the number to the Attio person (PATCH appends to multi-value
 // attributes, so existing numbers stay) and returns the updated contact.
 export async function addContactPhone(env, id, phone) {
   const p = await attio(env, `/objects/people/records/${encodeURIComponent(id)}`, { data: { values: { phone_numbers: [{ original_phone_number: phone }] } } }, 'PATCH');
-  const c = toContact(p);
+  const [c] = await withCompanies(env, [toContact(p)]);
   return { ...c, phone: c.phone || phone };
 }
 

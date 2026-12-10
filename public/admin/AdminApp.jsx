@@ -1205,7 +1205,7 @@
                 ) : found.map((c) => (
                   <button key={c.id} type="button" disabled={busy} onClick={() => pick(c)} style={{ display: 'flex', width: '100%', textAlign: 'left', alignItems: 'center', gap: 10, minHeight: 48, padding: '8px 12px', border: 'none', borderBottom: `1px solid ${T.line}`, background: 'transparent', cursor: 'pointer' }}>
                     <span style={{ flex: '1 1 auto', minWidth: 0 }}>
-                      <span style={{ display: 'block', fontFamily: T.sans, fontWeight: 600, fontSize: 14, color: T.fg1 }}>{c.name}</span>
+                      <span style={{ display: 'block', fontFamily: T.sans, fontWeight: 600, fontSize: 14, color: T.fg1 }}>{c.name}{c.company ? <span style={{ fontWeight: 400, color: T.fg3 }}> · {c.company}</span> : null}</span>
                       <span style={{ display: 'block', fontFamily: T.sans, fontSize: 12, color: T.fg3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{[c.title, c.email].filter(Boolean).join(' · ')}</span>
                     </span>
                     <span style={{ flexShrink: 0, fontFamily: T.mono, fontSize: 11, color: c.phone ? T.fg2 : '#B3261E' }}>{c.phone || 'No phone'}</span>
@@ -1407,7 +1407,7 @@
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderBottom: `1px solid ${T.line}` }}>
           {isMobile ? <button type="button" aria-label="Back to chats" onClick={onBack} style={{ ...S.btnGhost, padding: '8px 12px', minHeight: 40 }}>←</button> : null}
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 15, color: T.fg1 }}>{c.name}</div>
+            <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 15, color: T.fg1 }}>{c.name}{c.company ? <span style={{ fontWeight: 500, color: T.fg3 }}> · {c.company}</span> : null}</div>
             <div style={{ fontFamily: T.mono, fontSize: 11, color: T.fg3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{[c.phone, c.title].filter(Boolean).join(' · ')}</div>
           </div>
         </div>
@@ -1465,7 +1465,7 @@
             : chats.map((c) => (
               <button key={c.id} type="button" onClick={() => go(c.id)} style={{ display: 'block', width: '100%', textAlign: 'left', padding: '12px 14px', minHeight: 60, border: 'none', borderBottom: `1px solid ${T.line}`, cursor: 'pointer', background: c.id === chatId ? T.cream : 'transparent' }}>
                 <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                  <span style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 14, color: T.fg1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
+                  <span style={{ minWidth: 0, fontFamily: T.sans, fontWeight: 700, fontSize: 14, color: T.fg1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}{c.company ? <span style={{ fontWeight: 500, color: T.fg3 }}> · {c.company}</span> : null}</span>
                   <span style={{ flexShrink: 0, fontFamily: T.mono, fontSize: 10.5, color: T.fg3 }}>{incWhen(c.at)}</span>
                 </span>
                 <span style={{ display: 'block', marginTop: 3, fontFamily: T.sans, fontSize: 12.5, color: T.fg3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.last ? (c.out ? 'You: ' : '') + c.last : c.phone}</span>

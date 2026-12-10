@@ -2897,7 +2897,7 @@ async function incentiveSession(request, env, write) {
 }
 
 async function saveChat(env, chat, last) {
-  const meta = { name: chat.contact.name.slice(0, 80), phone: chat.contact.phone, at: last ? last.at : chat.updatedAt, last: last ? last.text.slice(0, 90) : (chat.lastText || ''), out: last ? !!last.out : true };
+  const meta = { name: chat.contact.name.slice(0, 80), company: (chat.contact.company || '').slice(0, 60), phone: chat.contact.phone, at: last ? last.at : chat.updatedAt, last: last ? last.text.slice(0, 90) : (chat.lastText || ''), out: last ? !!last.out : true };
   chat.updatedAt = meta.at;
   chat.lastText = meta.last;
   await env.BLUEPRINT_AUTH.put(chatKey(chat.id), JSON.stringify(chat), { metadata: meta });
@@ -2985,6 +2985,11 @@ async function handleAdminIncentiveChat(request, env) {
   if (!ATTIO_ID_RE.test(id)) return json(400, { ok: false, error: 'Bad chat' });
   const chat = await env.BLUEPRINT_AUTH.get(chatKey(id), 'json');
   if (!chat) return json(404, { ok: false, error: 'Chat not found' });
+  // Chats opened before company names were kept pick theirs up once.
+  if (chat.contact.company === undefined) {
+    const fresh = await getContact(env, id).catch(() => null);
+    if (fresh) { chat.contact = { ...fresh, phone: chat.contact.phone || fresh.phone }; await saveChat(env, chat); }
+  }
   const [all, messages] = await Promise.all([
     listIncentives(env, SUPER_ADMIN_EMAIL),
     quoThread(env, chat.contact.phone).catch((err) => ({ error: err.message })),
