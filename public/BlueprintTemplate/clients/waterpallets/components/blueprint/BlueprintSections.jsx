@@ -350,8 +350,8 @@ function BPSummary() {
             workflows together with your team.
           </p>
           <p style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 'clamp(16px, 1.4vw, 20px)', lineHeight: 1.55, color: 'var(--fg-2)' }}>
-            Phase 1 is sized to your March 1 goal: the pallet builder, the catalog, delivery
-            zones, and B2B accounts. Everything else follows in Phase 2.
+            The build runs about 16 weeks. Your March 1 goal sets the order: the pallet
+            builder, the catalog, delivery zones, and B2B accounts come first.
           </p>
         </div>
       </div>
@@ -363,7 +363,7 @@ function BPSummary() {
         borderTop: '1px solid var(--line-1)', borderBottom: '1px solid var(--line-1)'
       }}>
         {[
-          { v: 'Phase 1', l: 'Sized to your March 1 goal: builder, catalog, zones, B2B' },
+          { v: '16 weeks', l: 'Estimated timeline to launch on Shopify' },
           { v: 'B2B-first', l: 'Location pricing, net terms and accounts for business buyers' },
           { v: 'Simplified', l: 'Sidekick-friendly system to self-manage your store' },
           { v: 'Integrated', l: 'QuickBooks Online, your logistics platform, AfterShip and Avalara' }
@@ -678,7 +678,7 @@ function BPBuildLayer({ L }) {
 
 function BPScope() {
   const layers = [
-    { code: '01', t: 'Commerce Strategy', d: 'Best practices for a B2B-first pallet business, and a clear, phased plan of execution.' },
+    { code: '01', t: 'Commerce Strategy', d: 'Best practices for a B2B-first pallet business, and a clear plan of execution.' },
     { code: '02', t: 'Experience Design', d: 'Conversion-led UX/UI built from your brand guidelines, on web and mobile.' },
     { code: '03', t: 'Solution Architecture', d: 'A future-proof tech stack, systems, and integrations, engineered for scale and security.' },
     { code: '04', t: 'B2B Enablement',    d: 'Login with location pricing, net 15/30 terms, credit applications, and online invoices.' },
@@ -769,19 +769,21 @@ function BPGanttRow({ task }) {
 
 function BPGantt() {
   const groups = [
-    { name: 'Phase 1 · March 1 goal', range: 'WK 01–11', tasks: [
+    { name: 'Foundation', range: 'WK 01–05', tasks: [
       { n: '01', t: 'Onboarding & Kickoff',       tag: 'Setup',    s: 1, e: 1,  range: 'W1' },
-      { n: '02', t: 'Deep Dive Workshops',        tag: 'Zones · Pricing · Builder rules',   s: 1, e: 2,  range: 'W1–2' },
-      { n: '03', t: 'Experience Design',          tag: 'UX/UI Design · Web · Mobile',   s: 2, e: 4,  range: 'W2–4' },
-      { n: '04', t: 'Store & B2B Build',          tag: 'Catalog · Zones · Accounts · Terms', s: 3, e: 10, range: 'W3–10' },
-      { n: '05', t: 'Pallet Builder App',         tag: 'Custom app · 3D preview', s: 3, e: 10, range: 'W3–10' },
-      { n: '06', t: 'Data Migration',             tag: 'Migrate',  s: 6, e: 10, range: 'W6–10' },
-      { n: '07', t: 'QA, UAT & Cutover',          tag: 'Go-live · off hours',  s: 9, e: 11, range: 'W9–11' }
+      { n: '02', t: 'Deep Dive Workshops',        tag: 'Zones · Pricing · Builder rules',   s: 1, e: 3,  range: 'W1–3' },
+      { n: '03', t: 'Experience Design',          tag: 'UX/UI Design · Web · Mobile',   s: 3, e: 5,  range: 'W3–5' },
+      { n: '04', t: 'Approval',                   tag: 'Tech Stack Review & Design Sign-off', s: 5, e: 5,  range: 'W5' }
     ] },
-    { name: 'Phase 2', range: 'WK 11–16', tasks: [
-      { n: '08', t: 'B2B Subscriptions',          tag: 'Custom app',  s: 10, e: 14, range: 'W10–14' },
-      { n: '09', t: 'Integrations & Automation',  tag: 'QuickBooks · Logistics · Flow', s: 9, e: 14, range: 'W9–14' },
-      { n: '10', t: 'Hypercare & Handoff',        tag: 'Training',  s: 14, e: 16, range: 'W14–16' }
+    { name: 'Production', range: 'WK 05–14', tasks: [
+      { n: '05', t: 'Store & B2B Build',          tag: 'Catalog · Zones · Accounts · Terms', s: 5, e: 12, range: 'W5–12' },
+      { n: '06', t: 'Pallet Builder App',         tag: 'Builder · 3D preview · Subscriptions', s: 5, e: 12, range: 'W5–12' },
+      { n: '07', t: 'Integrations',               tag: 'QuickBooks · Logistics · AfterShip · Avalara', s: 8, e: 13, range: 'W8–13' },
+      { n: '08', t: 'Data Migration',             tag: 'Migrate',  s: 9, e: 13, range: 'W9–13' },
+      { n: '09', t: 'QA & Testing',               tag: 'Verify',   s: 12, e: 14, range: 'W12–14' }
+    ] },
+    { name: 'Audit', range: 'WK 14–16', tasks: [
+      { n: '10', t: 'Client UAT & Launch',        tag: 'Go-live · off-hours cutover',  s: 14, e: 16, range: 'W14–16' }
     ] }
   ];
   return (
@@ -815,7 +817,7 @@ function BPGantt() {
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-3)'
       }}>
-        <span>WK 01 → WK 16 · Dates firm up after the workshops</span>
+        <span>WK 01 → WK 16 · ~4 Months</span>
         <span>Overlapping phases · single team</span>
       </div>
     </div>
@@ -2329,17 +2331,17 @@ window.BPMigration = BPMigration;
 function BPDelivery() {
   const milestones = [
     { wk: 'WK 01', t: 'Kickoff + workshops', s: 'Zones, pricing, and builder rules agreed.' },
-    { wk: 'WK 04', t: 'Design sign-off', s: 'Storefront and B2B flows approved.' },
-    { wk: 'WK 06', t: 'Store alpha', s: 'Catalog, zones, and login in staging.' },
-    { wk: 'WK 10', t: 'Builder + migration', s: 'Pallet builder and data in staging.' },
-    { wk: 'WK 11', t: 'Phase 1 live', s: 'Your March 1 goal, cut over off hours.' },
-    { wk: 'WK 16', t: 'Phase 2 complete', s: 'Subscriptions, integrations, handoff.' }
+    { wk: 'WK 05', t: 'Design sign-off', s: 'Storefront and B2B flows approved.' },
+    { wk: 'WK 08', t: 'Store alpha', s: 'Catalog, zones, and login in staging.' },
+    { wk: 'WK 12', t: 'Builder + integrations', s: 'Pallet builder and systems connected.' },
+    { wk: 'WK 14', t: 'Migration + QA', s: 'Data moved, redirects, full QA pass.' },
+    { wk: 'WK 16', t: 'Launch', s: 'Off-hours cutover + 30-day support begins.' }
   ];
   return (
     <BPSection id="delivery" n="13" label="Delivery" paper tail="TIMELINE">
       <BPHeadline>
-        Two phases,{' '}
-        <BPSerif>sized to March 1.</BPSerif>
+        Sixteen weeks,{' '}
+        <BPSerif>phase by phase.</BPSerif>
       </BPHeadline>
 
       {/* Gantt timeline */}
@@ -2387,9 +2389,9 @@ function BPRiskAssessment() {
     High:   { c: 'var(--uc-error)',  label: 'High' }
   };
   const risks = [
-    { t: 'A tight window to March 1', sev: 'Medium',
-      d: 'About 11 weeks from a mid-December kickoff, holidays included, against a typical 16.',
-      m: 'Phase 1 holds only the builder, catalog, zones, and B2B; everything else moves to Phase 2.' },
+    { t: 'Your March 1 goal', sev: 'Medium',
+      d: 'A 16-week build from a mid-December kickoff, holidays included, runs past March 1.',
+      m: 'The builder, catalog, zones, and B2B go first, and we sharpen the date after the workshops.' },
     { t: 'Logistics platform still in build', sev: 'Medium',
       d: 'Orders flow to a new internal platform that is still a prototype.',
       m: 'Agree the webhook and API contract early, and test against a stand-in until it is ready.' },
@@ -3233,7 +3235,7 @@ function BPNext() {
   const steps = [
     { n: '01', t: 'Approve this Blueprint', d: 'Sign off on scope, timeline, and investment.' },
     { n: '02', t: 'Onboard within one week', d: 'Discovery session + access to systems.' },
-    { n: '03', t: 'Phase 1 toward March 1', d: 'Builder, catalog, zones, and B2B first, then Phase 2.' }
+    { n: '03', t: 'Ship in 16 weeks', d: 'Launch live, then move into Growth.' }
   ];
   return (
     <BPSection id="next" n="20" label="Next" paper tail="LET'S GO">
