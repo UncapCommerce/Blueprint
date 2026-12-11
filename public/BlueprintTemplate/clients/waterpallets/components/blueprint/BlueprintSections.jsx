@@ -1615,7 +1615,6 @@ function BPTechStack() {
     { name: 'Pallet Builder App',          fn: 'Custom app: DIY pallet builder + 3D preview', pri: 'start', cost: '$18k build' },
     { name: 'B2B Subscription App',        fn: 'Custom app: recurring B2B orders',    pri: 'start', cost: '$24k build' },
     { name: 'Avalara AvaTax',              fn: 'Sales tax + filing, 28 nexus states',  pri: 'launch', cost: 'TBD' },
-    { name: 'Magical Surcharges & Fees',   fn: 'Taxable bottle deposits by state',    pri: 'launch', cost: 'TBD' },
     { name: 'Sufio',                       fn: 'PDF invoices for B2B',                pri: 'launch', cost: 'TBD' },
     { name: 'AfterShip',                   fn: 'Order tracking to customers',         pri: 'launch', cost: 'Existing' },
     { name: 'QuickBooks Online sync',      fn: 'Orders, invoices, payments & fees',   pri: 'launch', cost: 'TBD' },
@@ -1648,7 +1647,7 @@ function BPTechStack() {
           const layers = [
             { tier:'04', name:'Growth & Intelligence', note:'After launch', tools:[['Shopify Flow','launch'],['Shopify Knowledge Base','launch'],['AfterShip','launch']] },
             { tier:'03', name:'Experience & Engagement', note:'Customer-facing', tools:[['Shopify Search & Discovery','launch'],['Shopify Checkout Blocks','launch'],['Pallet Builder App','start'],['B2B Subscription App','start']] },
-            { tier:'02', name:'Data & Integration', note:'System of record', tools:[['QuickBooks Online sync','launch'],['Avalara AvaTax','launch'],['Magical Surcharges & Fees','launch'],['Sufio','launch'],['Matrixify','start']] },
+            { tier:'02', name:'Data & Integration', note:'System of record', tools:[['QuickBooks Online sync','launch'],['Avalara AvaTax','launch'],['Sufio','launch'],['Matrixify','start']] },
             { tier:'01', name:'Commerce Core', note:'Foundation', tools:[['Shopify Plus','start'],['Shopify Payments','start']], core:true }
           ];
           const chip = { start:{ bg:'var(--uc-signal)', fg:'var(--uc-black)' }, launch:{ bg:'#FF8B37', fg:'var(--uc-black)' }, future:{ bg:'transparent', fg:'var(--uc-stone-300)', outline:true } };
