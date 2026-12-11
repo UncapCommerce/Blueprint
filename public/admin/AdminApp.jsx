@@ -2946,6 +2946,10 @@
       } catch (err) { setError(err.message); }
     };
 
+    // Who created the blueprint, tucked in the corner of its row/card.
+    const creatorTag = (bp) => bp.createdByName
+      ? <span title={bp.createdBy} style={{ display: 'block', textAlign: 'right', marginLeft: 'auto', fontFamily: T.mono, fontSize: 10.5, color: T.fg3, whiteSpace: 'nowrap', flexShrink: 0 }}>by {bp.createdByName}</span>
+      : null;
     const statusChip = (bp) => {
       if (bp.disabled) return (
         <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 999, fontFamily: T.mono, fontSize: 9.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', background: T.black, color: '#fff', border: `1px solid ${T.black}` }}>Disabled</span>
@@ -3133,6 +3137,7 @@
                     <div style={{ fontFamily: T.sans, fontWeight: 700, fontSize: 15, color: T.fg1 }}>{bp.name}</div>
                     <span style={{ fontFamily: T.mono, fontSize: 10.5, color: T.fg3, flexShrink: 0 }}>{bp.num || 'draft'}</span>
                   </div>
+                  {creatorTag(bp)}
                   <div style={{ marginTop: 7 }}>{statusChip(bp)}</div>
                   <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span style={S.eyebrow}>Channel</span>{channelCell(bp)}
@@ -3155,7 +3160,7 @@
                     <tr key={bp.id}>
                       <td style={{ ...S.td, fontFamily: T.mono, fontSize: 12, color: T.fg3, whiteSpace: 'nowrap' }}>{bp.num || '—'}</td>
                       <td style={S.td}>
-                        <div style={{ fontWeight: 700 }}>{bp.name}</div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}><span style={{ fontWeight: 700 }}>{bp.name}</span>{creatorTag(bp)}</div>
                         {bp.kind !== 'live' && (
                           <div style={{ fontFamily: T.mono, fontSize: 10.5, color: T.fg3, marginTop: 3 }}>
                             {bp.website || 'template generation pending'}

@@ -2248,6 +2248,11 @@ async function handleAdminBlueprints(request, env) {
     } catch { /* skip corrupt record */ }
   }
 
+  // Creator display names: one adminuser read per distinct teammate,
+  // overlapping the per-item enrichment below.
+  const creators = [...new Set(items.map((i) => (i.createdBy || '').toLowerCase()).filter((e) => e.includes('@')))];
+  const creatorsPromise = Promise.all(creators.map((e) => getAdminUser(env, e)));
+
   await Promise.all(items.map(async (i) => {
     // Registry pages and templated drafts that have gone live (contentStatus
     // 'ready') can both be signed, so load signatures for either. The meta
@@ -2280,7 +2285,13 @@ async function handleAdminBlueprints(request, env) {
   // the new /<companyId>/blueprint URL instead of the legacy path.
   const companies = await companiesPromise;
   const byBp = new Map(companies.filter((c) => c.blueprintId).map((c) => [c.blueprintId, c.id]));
-  for (const i of items) i.companyId = byBp.get(i.id) || '';
+  const creatorRecs = await creatorsPromise;
+  const nameOf = new Map(creators.map((e, k) => [e, (creatorRecs[k] && creatorRecs[k].name)
+    || e.split('@')[0].replace(/^./, (ch) => ch.toUpperCase())]));
+  for (const i of items) {
+    i.companyId = byBp.get(i.id) || '';
+    i.createdByName = nameOf.get((i.createdBy || '').toLowerCase()) || '';
+  }
 
   // Blueprint numbers run in creation order. Registry pages carry a hardcoded
   // num; number the remaining blueprints (templated drafts) after the highest
