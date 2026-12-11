@@ -682,10 +682,11 @@ function BPScope() {
     { code: '02', t: 'Experience Design', d: 'Conversion-led UX/UI built from your brand guidelines, on web and mobile.' },
     { code: '03', t: 'Solution Architecture', d: 'A future-proof tech stack, systems, and integrations, engineered for scale and security.' },
     { code: '04', t: 'B2B Enablement',    d: 'Login with location pricing, net 15/30 terms, credit applications, and online invoices.' },
-    { code: '05', t: 'Pallet Builder App', d: 'One custom Shopify app: the DIY pallet builder with 3D preview, plus B2B subscriptions.' },
-    { code: '06', t: 'Integrations',      d: 'QuickBooks Online, your new logistics platform, AfterShip tracking, and Avalara tax.' },
-    { code: '07', t: 'Data Migration',    d: 'Customers, companies, orders, and about 3 years of history, plus SEO redirects.' },
-    { code: '08', t: 'Launch & Hypercare Support',  d: 'Rigorous QA, an off-hours cutover runbook, and 30 days of dedicated post-launch hypercare.', kind: 'base' }
+    { code: '05', t: 'Pallet Builder App', d: 'Your DIY pallet builder with 3D preview, rebuilt as a custom Shopify app.' },
+    { code: '06', t: 'B2B Subscription App', d: 'Recurring B2B orders, schedules, and terms, managed in a custom Shopify app.' },
+    { code: '07', t: 'Integrations',      d: 'QuickBooks Online, your new logistics platform, AfterShip tracking, and Avalara tax.' },
+    { code: '08', t: 'Data Migration',    d: 'Customers, companies, orders, and about 3 years of history, plus SEO redirects.' },
+    { code: '09', t: 'Launch & Hypercare Support',  d: 'Rigorous QA, an off-hours cutover runbook, and 30 days of dedicated post-launch hypercare.', kind: 'base' }
   ];
   return (
     <BPSection id="scope" n="05" label="Scope of Work" tail="THE SYSTEM">
@@ -699,7 +700,7 @@ function BPScope() {
           fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)',
           lineHeight: 1.55, color: 'var(--fg-2)', textWrap: 'pretty'
         }}>
-          Eight workstreams, stacked into one Shopify Plus system — from the storefront
+          Nine workstreams, stacked into one Shopify Plus system — from the storefront
           down to the platform it ships on.
         </p>
       </div>
@@ -1611,7 +1612,8 @@ function BPTechStack() {
     { name: 'Shopify Checkout Blocks',     fn: 'Checkout customizations',             pri: 'launch', cost: 'Free' },
     { name: 'Shopify Flow',                fn: 'High-value order review & automation', pri: 'launch', cost: 'Free' },
     { name: 'Shopify Knowledge Base',      fn: 'Help center & self-service',          pri: 'launch', cost: 'Free' },
-    { name: 'Pallet Builder App',          fn: 'Custom app: DIY builder + B2B subscriptions', pri: 'start', cost: 'In build' },
+    { name: 'Pallet Builder App',          fn: 'Custom app: DIY pallet builder + 3D preview', pri: 'start', cost: '$18k build' },
+    { name: 'B2B Subscription App',        fn: 'Custom app: recurring B2B orders',    pri: 'start', cost: '$24k build' },
     { name: 'Avalara AvaTax',              fn: 'Sales tax + filing, 28 nexus states',  pri: 'launch', cost: 'TBD' },
     { name: 'Magical Surcharges & Fees',   fn: 'Taxable bottle deposits by state',    pri: 'launch', cost: 'TBD' },
     { name: 'Sufio',                       fn: 'PDF invoices for B2B',                pri: 'launch', cost: 'TBD' },
@@ -1645,7 +1647,7 @@ function BPTechStack() {
         {(() => {
           const layers = [
             { tier:'04', name:'Growth & Intelligence', note:'After launch', tools:[['Shopify Flow','launch'],['Shopify Knowledge Base','launch'],['AfterShip','launch']] },
-            { tier:'03', name:'Experience & Engagement', note:'Customer-facing', tools:[['Shopify Search & Discovery','launch'],['Shopify Checkout Blocks','launch'],['Pallet Builder App','start']] },
+            { tier:'03', name:'Experience & Engagement', note:'Customer-facing', tools:[['Shopify Search & Discovery','launch'],['Shopify Checkout Blocks','launch'],['Pallet Builder App','start'],['B2B Subscription App','start']] },
             { tier:'02', name:'Data & Integration', note:'System of record', tools:[['QuickBooks Online sync','launch'],['Avalara AvaTax','launch'],['Magical Surcharges & Fees','launch'],['Sufio','launch'],['Matrixify','start']] },
             { tier:'01', name:'Commerce Core', note:'Foundation', tools:[['Shopify Plus','start'],['Shopify Payments','start']], core:true }
           ];
