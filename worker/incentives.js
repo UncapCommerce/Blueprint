@@ -177,7 +177,9 @@ export async function addContactPhone(env, id, phone) {
 }
 
 // ── Quo (OpenPhone) texting ──
-async function quo(env, path, { method = 'GET', body, query } = {}) {
+// Quo's API now and then answers 5xx for a moment. Reads retry once; a send
+// is never retried (it may have gone out), see quoSend.
+async function quo(env, path, { method = 'GET', body, query } = {}, retried) {
   const qs = query ? '?' + new URLSearchParams(query).toString() : '';
   const resp = await fetch(quoBase(env) + path + qs, {
     method,
@@ -186,8 +188,12 @@ async function quo(env, path, { method = 'GET', body, query } = {}) {
   });
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok) {
+    if (resp.status >= 500 && method === 'GET' && !retried) {
+      await new Promise((r) => setTimeout(r, 600));
+      return quo(env, path, { method, body, query }, true);
+    }
     const msg = data.message || data.title || (Array.isArray(data.errors) && data.errors.map((e) => e.message).join('; ')) || `HTTP ${resp.status}`;
-    throw new Error(`Quo: ${String(msg).slice(0, 300)}`);
+    throw Object.assign(new Error(`Quo: ${String(msg).slice(0, 300)}`), { status: resp.status });
   }
   return data;
 }
@@ -214,10 +220,23 @@ export async function quoNumbers(env) {
 
 const toMsg = (m) => ({ id: m.id, text: m.text || m.body || m.content || '', out: m.direction === 'outgoing', at: m.createdAt, status: m.status || '' });
 
+// A 5xx on send can still deliver the text (it happened), so before calling
+// it a failure, look for the same outgoing text in the thread from the last
+// couple of minutes.
 export async function quoSend(env, to, content) {
   const from = await quoNumberId(env);
-  const data = await quo(env, '/messages', { method: 'POST', body: { from, to: [to], content } });
-  return toMsg(data.data || {});
+  try {
+    const data = await quo(env, '/messages', { method: 'POST', body: { from, to: [to], content } });
+    return toMsg(data.data || {});
+  } catch (err) {
+    if (!(err.status >= 500)) throw err;
+    await new Promise((r) => setTimeout(r, 1500));
+    const since = Date.now() - 120000;
+    const sent = (await quoThread(env, to).catch(() => [])).reverse()
+      .find((m) => m.out && m.text.trim() === content.trim() && Date.parse(m.at) >= since);
+    if (sent) return sent;
+    throw err;
+  }
 }
 
 // The conversation with one number on our Quo line, oldest first.

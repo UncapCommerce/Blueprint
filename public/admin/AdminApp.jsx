@@ -1450,7 +1450,10 @@
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
     const endRef = useRef(null);
-    const load = () => api('/api/admin/incentives/chat?id=' + encodeURIComponent(id)).then(setData).catch((e) => setData({ error: e.message }));
+    // A Quo hiccup on a background refresh keeps the thread on screen.
+    const load = () => api('/api/admin/incentives/chat?id=' + encodeURIComponent(id))
+      .then((d) => setData((prev) => (d.error && prev && prev.chat && (prev.messages || []).length ? { ...d, messages: prev.messages } : d)))
+      .catch((e) => setData((prev) => (prev && prev.chat ? { ...prev, error: e.message } : { error: e.message })));
     useEffect(() => {
       setData(null); setDraft(''); setReward(false); setErr('');
       load();
@@ -1490,7 +1493,7 @@
           {me.isSuper ? <button type="button" onClick={remove} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 40, fontSize: 12, flexShrink: 0 }}>Delete</button> : null}
         </div>
         <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 8, background: T.cream }}>
-          {data.error ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{data.error}</div> : null}
+          {data.error ? <div style={{ color: (data.messages || []).length ? T.fg3 : '#B3261E', fontFamily: T.mono, fontSize: 11 }}>{(data.messages || []).length ? 'Quo is slow to respond; retrying.' : data.error}</div> : null}
           {items.length === 0 ? <div style={{ margin: 'auto', color: T.fg3, fontFamily: T.sans, fontSize: 13 }}>No messages yet. Say hi, or insert a reward.</div> : items.map((it) => it.r ? (
             <RewardCard key={it.k} r={it.r} onDraft={(t) => { setReward(false); setDraft(t); }} onChanged={load}/>
           ) : (
