@@ -210,7 +210,11 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    if (geoBlocked(request)) {
+    // The only exception: the two signed webhooks (Attio sends from outside
+    // North America). They act on nothing without Attio's signature or
+    // Quo's secret token.
+    const signedWebhook = request.method === 'POST' && (url.pathname === '/api/attio/webhook' || url.pathname === '/api/quo/webhook');
+    if (geoBlocked(request) && !signedWebhook) {
       return withSecurityHeaders(new Response(
         '<!doctype html><meta charset="utf-8"><title>Unavailable</title><p style="font:16px system-ui;margin:40px">This service is not available in your region.</p>',
         { status: 403, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } }

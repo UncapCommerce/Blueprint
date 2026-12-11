@@ -38,9 +38,11 @@ ships plain `.js` with no in-browser transpile. Source stays `.jsx`; the
 JSX with a `babel.transform` (that's exactly what the deploy runs).
 
 - **Geo-fence**: the worker 403s every request from outside the USA and
-  Canada, admin included, no exceptions (`geoBlocked`, keyed on
-  `request.cf.country`, checked first in `fetch`). Team abroad uses a
-  US/Canada VPN
+  Canada, admin included (`geoBlocked`, keyed on `request.cf.country`,
+  checked first in `fetch`). Team abroad uses a US/Canada VPN. The one
+  exception, approved by Denis: `POST /api/attio/webhook` and
+  `POST /api/quo/webhook` (Attio sends from outside North America); both act
+  only on a valid Attio signature or Quo token
 - Root page (`/` on `go.uncap.com`): the **customer portal** login
   (`public/index.html` + `public/portal/PortalApp.jsx`). Passwordless
   sign-in (email → 6-digit code) for contacts on portal Companies;

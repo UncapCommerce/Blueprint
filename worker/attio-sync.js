@@ -190,12 +190,18 @@ export async function syncNewAttio(env) {
 // ── Attio webhook: updates as they happen ──
 const HOOK_EVENTS = ['record.created', 'record.updated', 'record.deleted', 'list-entry.created', 'list-entry.deleted'];
 
-// Registers Go's webhook with Attio once (needs the key's webhook scope) and
-// keeps its signing secret in KV.
+// Keeps exactly one Go webhook in Attio (needs the key's webhook scope) with
+// its signing secret in KV. Attio only reveals a secret when a webhook is
+// created, so one Go has no secret for is replaced, and strays are removed.
 export async function ensureAttioWebhook(env, origin) {
-  if (await env.BLUEPRINT_AUTH.get(KEYS.hook)) return;
+  const target = `${origin}/api/attio/webhook`;
+  const [hook, list] = await Promise.all([env.BLUEPRINT_AUTH.get(KEYS.hook, 'json'), attioCall(env, '/webhooks')]);
+  const ours = (list || []).filter((w) => w.target_url === target);
+  const keep = hook && ours.find((w) => w.id && w.id.webhook_id === hook.id);
+  await Promise.all(ours.filter((w) => w !== keep).map((w) => attioCall(env, `/webhooks/${w.id.webhook_id}`, null, 'DELETE').catch(() => {})));
+  if (keep) return;
   const data = await attioCall(env, '/webhooks', { data: {
-    target_url: `${origin}/api/attio/webhook`,
+    target_url: target,
     subscriptions: HOOK_EVENTS.map((event_type) => ({ event_type, filter: null })),
   } });
   const id = data && data.id && data.id.webhook_id;
