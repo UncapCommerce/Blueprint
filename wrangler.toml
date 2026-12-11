@@ -49,7 +49,7 @@ name = "NOTIFY_MAIL"
 NOTIFY_EMAIL = "denis@uncap.com"
 EMAIL_FROM   = "Uncap Blueprint <hey@uncap.com>"
 
-# Every 10 minutes: refresh Go's copy of Attio (people, companies, the Leads
-# list) so pickers and searches read from KV instead of waiting on Attio.
+# Every minute: pull new Attio records into Go's copy (worker/attio-sync.js);
+# every 10th minute a full re-check. Updates arrive by Attio webhook.
 [triggers]
-crons = ["*/10 * * * *"]
+crons = ["* * * * *"]

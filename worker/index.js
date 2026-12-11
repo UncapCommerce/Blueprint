@@ -23,7 +23,7 @@ import { prefillAnswersFromDoc, prefillAnswersFromTranscript, b64ToBytes } from 
 import { QUESTION_CATALOG } from "./discovery-questions.js";
 import { buildBlueprintContent } from "./blueprint-content.js";
 import { buildBlueprintSite } from "./blueprint-site.js";
-import { attioMirror, findCompanies, findPeople, syncAttioOnce } from "./attio-sync.js";
+import { applyAttioEvents, attioMirror, attioWebhookSecret, ensureAttioWebhook, findCompanies, findPeople, syncAttioOnce, syncNewAttio } from "./attio-sync.js";
 import { INCENTIVE_TYPES, incentivesConfig, loadLeads, searchContacts, getContact, addContactPhone, normalizePhone, quoNumbers, quoSend, quoThread, sendTremendousReward, tremendousRewardLink, tremendousSetup } from "./incentives.js";
 
 const CODE_TTL_SECONDS       = 10 * 60;             // 10 minutes
@@ -196,10 +196,16 @@ function legacyBlueprintRedirectPath(pathname) {
 }
 
 export default {
-  // Cron (wrangler.toml [triggers]): keep Go's copy of Attio fresh so every
-  // picker reads from Go, never from Attio.
+  // Cron (wrangler.toml [triggers], every minute): keep Go's copy of Attio
+  // fresh so every picker reads from Go. New records each minute; a full
+  // re-check (and the webhook registration, once) every 10th minute.
   async scheduled(event, env, ctx) {
-    if (env.ATTIO_API_KEY) ctx.waitUntil(syncAttioOnce(env).catch((err) => console.error('attio sync', err.message)));
+    if (!env.ATTIO_API_KEY) return;
+    const full = new Date(event.scheduledTime).getUTCMinutes() % 10 === 0;
+    const run = full
+      ? syncAttioOnce(env).then(() => ensureAttioWebhook(env, 'https://go.uncap.com'))
+      : syncNewAttio(env);
+    ctx.waitUntil(run.catch((err) => console.error('attio sync', err.message)));
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -239,6 +245,9 @@ export default {
     }
     if (url.pathname === '/api/quo/webhook' && request.method === 'POST') {
       return handleQuoWebhook(request, env);
+    }
+    if (url.pathname === '/api/attio/webhook' && request.method === 'POST') {
+      return handleAttioWebhook(request, env, ctx);
     }
     if (url.pathname === '/api/auth/session' && request.method === 'POST') {
       return handleSession(request, env);
@@ -2949,6 +2958,24 @@ async function handleAdminIncentiveDeleteChat(request, env) {
     if (r.blueprintId || r.leadId) del.push(`incsent:${r.blueprintId || r.leadId}:${r.type}:${id}`);
   });
   await Promise.all(del.map((k) => env.BLUEPRINT_AUTH.delete(k)));
+  return json(200, { ok: true });
+}
+
+// Attio tells Go when a person, company or Leads entry changes; the change is
+// applied to Go's copy (attio-sync.js) after answering. Signed with the
+// secret Attio gave when Go registered the webhook: hex HMAC-SHA256 of the
+// raw body in the Attio-Signature header.
+async function handleAttioWebhook(request, env, ctx) {
+  const [raw, secret] = await Promise.all([request.text(), attioWebhookSecret(env)]);
+  const sig = request.headers.get('Attio-Signature') || request.headers.get('X-Attio-Signature') || '';
+  if (!secret || !sig) return json(401, { ok: false });
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(raw)));
+  const hex = [...mac].map((b) => b.toString(16).padStart(2, '0')).join('');
+  if (!timingSafeEqual(hex, sig.trim().toLowerCase())) return json(401, { ok: false });
+  let body;
+  try { body = JSON.parse(raw); } catch { return json(400, { ok: false }); }
+  ctx.waitUntil(applyAttioEvents(env, body.events).catch((err) => console.error('attio webhook', err.message)));
   return json(200, { ok: true });
 }
 

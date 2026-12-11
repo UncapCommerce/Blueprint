@@ -199,11 +199,19 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   `worker/attio-sync.js` keeps a slim copy of Attio people (id, name, email,
   phone, title, companyId), companies (id, name, domain, address) and the
   Leads list in KV (`attio:people`, `attio:companies`, `attio:leads`,
-  `attio:meta` {at, counts}; `attio:sync:lock` stops overlapping syncs). A
-  cron trigger (`[triggers] crons` in `wrangler.toml`, every 10 min, the
-  `scheduled` handler) runs the full sync; `attioMirror(env, ctx)` serves the
-  copy from isolate memory/KV and refreshes it in the background once it is
-  over 10 min old (only the very first read ever waits). Every Attio picker
+  `attio:meta` {at, newAt, counts}; `attio:sync:lock` stops overlapping full
+  syncs). Kept current incrementally: an **Attio webhook** (registered by Go
+  itself via `ensureAttioWebhook`, secret at `attio:webhook`, object ids at
+  `attio:objects`) posts record created/updated/deleted and Leads list-entry
+  changes to `POST /api/attio/webhook` (HMAC-SHA256 `Attio-Signature`), and
+  only those records are re-read and patched (`applyAttioEvents`); the
+  **cron** (`[triggers] crons = ["* * * * *"]` in `wrangler.toml`, the
+  `scheduled` handler) pulls only records created since the last minute
+  (`syncNewAttio`, `created_at` filter) and every 10th minute runs a full
+  re-check (`syncAttio`) that rewrites a list only if it changed.
+  `attioMirror(env, ctx)` serves the copy from isolate memory/KV and catches
+  up in the background if a minute was missed (only the very first read
+  ever waits). Every Attio picker
   reads it: Add company search (`/api/admin/attio/companies`), contact
   pickers (`/attio/people`, `/attio/company-people`), and incentives
   (`searchContacts`, `loadLeads`, `getContact`). Writes Go makes to Attio

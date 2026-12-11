@@ -1,18 +1,26 @@
 // ── Attio mirror ────────────────────────────────────────────────────────────
 // Go keeps its own copy of the Attio data it reads (people, companies and the
 // "Leads" list) in KV, so every picker and search answers from Go instead of
-// waiting on Attio. A cron trigger (wrangler.toml, every 10 minutes) refreshes
-// it, and a read that finds it older than that refreshes it in the background,
-// so reads never wait unless the copy doesn't exist yet. Edits Go makes in
+// waiting on Attio. It stays current three ways, cheapest first:
+//   • Attio webhook: a created/updated/deleted person or company, or a Leads
+//     entry change, is applied to the copy as it happens (applyAttioEvents).
+//   • Every minute (cron): only records created since the last check are
+//     pulled (syncNewAttio), a request or two.
+//   • Every 10th minute: a full re-check (syncAttio) catches anything the
+//     webhook missed; it rewrites a list only if it changed.
+// A read that finds the copy stale also refreshes it in the background, so
+// reads never wait unless the copy doesn't exist yet. Edits Go makes in
 // Attio (e.g. adding a phone) patch the copy right away.
 //
-// KV: attio:people, attio:companies, attio:leads (arrays), attio:meta {at};
-// attio:sync:lock stops two syncs running at once.
+// KV: attio:people, attio:companies, attio:leads (arrays), attio:meta {at,
+// newAt}; attio:sync:lock stops two syncs running at once; attio:webhook
+// {id, secret} and attio:objects {people, companies} (object ids) for the
+// webhook.
 
 const ATTIO_API = 'https://api.attio.com/v2';
 const LEADS_LIST = 'prospects'; // Attio "Leads" (companies)
-const STALE_MS = 10 * 60 * 1000;
-const KEYS = { people: 'attio:people', companies: 'attio:companies', leads: 'attio:leads', meta: 'attio:meta', lock: 'attio:sync:lock' };
+const STALE_MS = 2 * 60 * 1000; // the cron runs every minute; this only covers a missed run
+const KEYS = { people: 'attio:people', companies: 'attio:companies', leads: 'attio:leads', meta: 'attio:meta', lock: 'attio:sync:lock', hook: 'attio:webhook', objects: 'attio:objects' };
 
 const first = (arr) => (Array.isArray(arr) && arr.length ? arr[0] : null);
 
@@ -53,20 +61,19 @@ function slimCompany(c) {
   };
 }
 
-async function attioPost(env, path, body) {
+async function attioCall(env, path, body, method = body ? 'POST' : 'GET') {
   const resp = await fetch(ATTIO_API + path, {
-    method: 'POST',
+    method,
     headers: { Authorization: `Bearer ${env.ATTIO_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: body ? JSON.stringify(body) : undefined,
   });
-  if (!resp.ok) throw new Error(`Attio ${path} failed (${resp.status}): ${(await resp.text().catch(() => '')).slice(0, 200)}`);
-  const data = await resp.json().catch(() => ({}));
-  return Array.isArray(data.data) ? data.data : [];
+  if (!resp.ok) throw Object.assign(new Error(`Attio ${path} failed (${resp.status}): ${(await resp.text().catch(() => '')).slice(0, 200)}`), { status: resp.status });
+  return (await resp.json().catch(() => ({}))).data;
 }
-async function attioAll(env, path) {
+async function attioAll(env, path, filter) {
   const out = [];
   for (let offset = 0; offset < 100000; offset += 500) {
-    const page = await attioPost(env, path, { limit: 500, offset });
+    const page = (await attioCall(env, path, { limit: 500, offset, ...(filter ? { filter } : {}) })) || [];
     out.push(...page);
     if (page.length < 500) break;
   }
@@ -87,11 +94,13 @@ export async function syncAttio(env) {
     leads: [...new Set(entries.map((e) => e.parent_record_id).filter(Boolean))],
     at: new Date().toISOString(),
   };
+  // The sync runs every minute: rewrite a list only when it changed, so a
+  // quiet minute costs one small write (the meta stamp).
+  const next = { [KEYS.people]: JSON.stringify(data.people), [KEYS.companies]: JSON.stringify(data.companies), [KEYS.leads]: JSON.stringify(data.leads) };
+  const prev = await Promise.all(Object.keys(next).map((k) => env.BLUEPRINT_AUTH.get(k)));
   await Promise.all([
-    env.BLUEPRINT_AUTH.put(KEYS.people, JSON.stringify(data.people)),
-    env.BLUEPRINT_AUTH.put(KEYS.companies, JSON.stringify(data.companies)),
-    env.BLUEPRINT_AUTH.put(KEYS.leads, JSON.stringify(data.leads)),
-    env.BLUEPRINT_AUTH.put(KEYS.meta, JSON.stringify({ at: data.at, people: data.people.length, companies: data.companies.length })),
+    ...Object.keys(next).filter((k, i) => prev[i] !== next[k]).map((k) => env.BLUEPRINT_AUTH.put(k, next[k])),
+    env.BLUEPRINT_AUTH.put(KEYS.meta, JSON.stringify({ at: data.at, newAt: data.at, people: data.people.length, companies: data.companies.length })),
   ]);
   mem = { data: index(data), readAt: Date.now() };
   return mem.data;
@@ -121,22 +130,119 @@ export async function attioMirror(env, ctx) {
       env.BLUEPRINT_AUTH.get(KEYS.leads, 'json'), env.BLUEPRINT_AUTH.get(KEYS.meta, 'json'),
     ]);
     if (!people || !companies) return syncAttio(env); // first ever read waits once
-    mem = { data: index({ people, companies, leads: leads || [], at: (meta && meta.at) || '' }), readAt: Date.now() };
+    mem = { data: index({ people, companies, leads: leads || [], at: (meta && (meta.newAt || meta.at)) || '' }), readAt: Date.now() };
   }
   if (Date.now() - Date.parse(mem.data.at || 0) > STALE_MS) {
-    const run = syncAttioOnce(env).catch(() => {});
+    mem.data.at = new Date().toISOString(); // one catch-up per isolate, not one per read
+    const run = syncNewAttio(env).catch(() => {});
     if (ctx && ctx.waitUntil) ctx.waitUntil(run);
   }
   return mem.data;
 }
 
-// Keep the copy in step with a person Go just changed in Attio.
-export async function patchMirrorPerson(env, person) {
-  const people = (await env.BLUEPRINT_AUTH.get(KEYS.people, 'json')) || [];
-  const i = people.findIndex((p) => p.id === person.id);
-  if (i >= 0) people[i] = { ...people[i], ...person }; else people.push(person);
-  await env.BLUEPRINT_AUTH.put(KEYS.people, JSON.stringify(people));
+// Upsert / drop records in the stored copy, writing only the lists touched.
+// With no copy yet there is nothing to patch: the next full sync builds it.
+async function patchCopy(env, { people = [], companies = [], dropIds = [], leads } = {}) {
+  const [P, C] = await Promise.all([env.BLUEPRINT_AUTH.get(KEYS.people, 'json'), env.BLUEPRINT_AUTH.get(KEYS.companies, 'json')]);
+  if (!P || !C) return;
+  const merge = (arr, upd) => {
+    const byId = new Map(arr.map((x) => [x.id, x]));
+    for (const u of upd) byId.set(u.id, { ...byId.get(u.id), ...u });
+    for (const id of dropIds) byId.delete(id);
+    return [...byId.values()];
+  };
+  const dropsP = dropIds.some((id) => P.some((p) => p.id === id));
+  const dropsC = dropIds.some((id) => C.some((c) => c.id === id));
+  await Promise.all([
+    people.length || dropsP ? env.BLUEPRINT_AUTH.put(KEYS.people, JSON.stringify(merge(P, people))) : null,
+    companies.length || dropsC ? env.BLUEPRINT_AUTH.put(KEYS.companies, JSON.stringify(merge(C, companies))) : null,
+    leads ? env.BLUEPRINT_AUTH.put(KEYS.leads, JSON.stringify(leads)) : null,
+  ]);
   if (mem) mem.readAt = 0;
+}
+
+// Keep the copy in step with a person Go just changed in Attio.
+export function patchMirrorPerson(env, person) {
+  return patchCopy(env, { people: [person] });
+}
+
+// Every minute: only people and companies created since the last check (with
+// two minutes of overlap for Attio's indexing lag). Updates come by webhook.
+export async function syncNewAttio(env) {
+  const meta = await env.BLUEPRINT_AUTH.get(KEYS.meta, 'json');
+  if (!meta || !meta.at) return syncAttioOnce(env);
+  const since = new Date(Date.parse(meta.newAt || meta.at) - 120000).toISOString();
+  const now = new Date().toISOString();
+  const filter = { created_at: { $gt: since } };
+  const [people, companies] = await Promise.all([
+    attioAll(env, '/objects/people/records/query', filter),
+    attioAll(env, '/objects/companies/records/query', filter),
+  ]);
+  if (people.length || companies.length) {
+    await patchCopy(env, {
+      people: people.map(slimPerson).filter((p) => p.id),
+      companies: companies.map(slimCompany).filter((c) => c.id && (c.name || c.domain)),
+    });
+  }
+  await env.BLUEPRINT_AUTH.put(KEYS.meta, JSON.stringify({ ...meta, newAt: now }));
+}
+
+// ── Attio webhook: updates as they happen ──
+const HOOK_EVENTS = ['record.created', 'record.updated', 'record.deleted', 'list-entry.created', 'list-entry.deleted'];
+
+// Registers Go's webhook with Attio once (needs the key's webhook scope) and
+// keeps its signing secret in KV.
+export async function ensureAttioWebhook(env, origin) {
+  if (await env.BLUEPRINT_AUTH.get(KEYS.hook)) return;
+  const data = await attioCall(env, '/webhooks', { data: {
+    target_url: `${origin}/api/attio/webhook`,
+    subscriptions: HOOK_EVENTS.map((event_type) => ({ event_type, filter: null })),
+  } });
+  const id = data && data.id && data.id.webhook_id;
+  if (id && data.secret) await env.BLUEPRINT_AUTH.put(KEYS.hook, JSON.stringify({ id, secret: data.secret }));
+}
+
+export async function attioWebhookSecret(env) {
+  const hook = await env.BLUEPRINT_AUTH.get(KEYS.hook, 'json');
+  return (hook && hook.secret) || '';
+}
+
+async function objectIds(env) {
+  let ids = await env.BLUEPRINT_AUTH.get(KEYS.objects, 'json');
+  if (!ids) {
+    const [p, c] = await Promise.all([attioCall(env, '/objects/people'), attioCall(env, '/objects/companies')]);
+    ids = { people: p.id.object_id, companies: c.id.object_id };
+    await env.BLUEPRINT_AUTH.put(KEYS.objects, JSON.stringify(ids));
+  }
+  return ids;
+}
+
+// Webhook events carry ids only: re-read each touched record once, drop the
+// deleted ones, and re-read the Leads list if an entry changed.
+export async function applyAttioEvents(env, events) {
+  const ids = await objectIds(env);
+  const touched = new Map();
+  const dropIds = [];
+  let leadsChanged = false;
+  for (const ev of events || []) {
+    const type = ev.event_type || '';
+    const id = ev.id || {};
+    if (type.startsWith('list-entry.')) { leadsChanged = true; continue; }
+    const kind = id.object_id === ids.people ? 'people' : id.object_id === ids.companies ? 'companies' : '';
+    if (!kind || !id.record_id) continue;
+    if (type === 'record.deleted') dropIds.push(id.record_id);
+    else touched.set(id.record_id, kind);
+  }
+  const people = [], companies = [];
+  await Promise.all([...touched].map(async ([rid, kind]) => {
+    const rec = await attioCall(env, `/objects/${kind}/records/${rid}`).catch(() => null);
+    if (!rec) return;
+    if (kind === 'people') people.push(slimPerson(rec)); else companies.push(slimCompany(rec));
+  }));
+  const leads = leadsChanged
+    ? [...new Set((await attioAll(env, `/lists/${LEADS_LIST}/entries/query`)).map((e) => e.parent_record_id).filter(Boolean))]
+    : undefined;
+  await patchCopy(env, { people, companies: companies.filter((c) => c.name || c.domain), dropIds, leads });
 }
 
 // Case-insensitive search over the copy: name, email or phone digits.
