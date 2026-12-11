@@ -166,8 +166,8 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   Partner-Led Deal $1,000, Partner-Supported Deal $250 and Partner-Assisted
   Deal $100 (signed types: need a signed blueprint for reference),
   Partner-Referral Lead $50 (needs a
-  company from the Attio "Leads" list, slug `prospects`, loaded by
-  `loadLeads` and cached 10 min at `incentives:leads`; route `/leads`), and
+  company from the Attio "Leads" list, slug `prospects`, read by `loadLeads`
+  from the Attio mirror; route `/leads`), and
   Custom Reward (any amount up to $10k; sent and seen only by
   `INCENTIVE_PRIVATE_VIEWERS` in `worker/index.js`, texted links masked for
   everyone else). Blueprint/lead rewards pay once per blueprint-or-lead +
@@ -195,6 +195,21 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   `GET /api/admin/notifications` once a minute while visible, shows the unread
   count, and opening it calls `/api/admin/notifications/seen`
   (`incnoteseen:<email>` = last-read time); each note opens its chat
+- **Attio mirror (Go reads its own copy, never waits on Attio)**:
+  `worker/attio-sync.js` keeps a slim copy of Attio people (id, name, email,
+  phone, title, companyId), companies (id, name, domain, address) and the
+  Leads list in KV (`attio:people`, `attio:companies`, `attio:leads`,
+  `attio:meta` {at, counts}; `attio:sync:lock` stops overlapping syncs). A
+  cron trigger (`[triggers] crons` in `wrangler.toml`, every 10 min, the
+  `scheduled` handler) runs the full sync; `attioMirror(env, ctx)` serves the
+  copy from isolate memory/KV and refreshes it in the background once it is
+  over 10 min old (only the very first read ever waits). Every Attio picker
+  reads it: Add company search (`/api/admin/attio/companies`), contact
+  pickers (`/attio/people`, `/attio/company-people`), and incentives
+  (`searchContacts`, `loadLeads`, `getContact`). Writes Go makes to Attio
+  (adding a phone) go to Attio live and are patched into the copy
+  (`patchMirrorPerson`); `getContact` reads Attio live only for a person the
+  copy lacks or has no phone for
 - Google OAuth Client ID: `GOOGLE_CLIENT_ID_FALLBACK` constant in
   `worker/index.js` (a public value; hardcoded because `--keep-vars`
   means wrangler.toml var edits never reach the worker). A

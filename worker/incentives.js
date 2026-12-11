@@ -1,3 +1,5 @@
+import { attioMirror, findPeople, patchMirrorPerson, slimPerson } from './attio-sync.js';
+
 // ── Incentives ──────────────────────────────────────────────────────────────
 // Every incentive is a text conversation with an Attio contact over our Quo
 // line. From the chat the team drops in a reward: Tremendous makes a LINK
@@ -27,9 +29,6 @@ export const INCENTIVE_TYPES = {
 };
 
 const ATTIO_API = 'https://api.attio.com/v2';
-const LEADS_LIST = 'prospects'; // Attio "Leads" (companies)
-const LEADS_KEY = 'incentives:leads';
-const LEADS_TTL = 10 * 60;
 // Quo is the renamed OpenPhone; its public API still answers here. QUO_API_BASE
 // overrides it if Quo moves the host.
 const quoBase = (env) => (env.QUO_API_BASE || 'https://api.openphone.com/v1').replace(/\/$/, '');
@@ -59,68 +58,20 @@ async function attio(env, path, body, method = 'POST') {
   return data.data;
 }
 
-const first = (arr) => (Array.isArray(arr) && arr.length ? arr[0] : null);
-
-// An Attio person reduced to what a chat needs.
-function toContact(p) {
-  const v = (p && p.values) || {};
-  const name = first(v.name);
-  const phone = first(v.phone_numbers);
-  const email = first(v.email_addresses);
-  return {
-    id: p && p.id && p.id.record_id,
-    name: (name && (name.full_name || [name.first_name, name.last_name].filter(Boolean).join(' '))) || (email && email.email_address) || '',
-    phone: (phone && phone.phone_number) || '',
-    email: (email && email.email_address) || '',
-    title: ((first(v.job_title) || {}).value) || '',
-    companyId: ((first(v.company) || {}).target_record_id) || '',
-  };
+// People and companies come from Go's copy of Attio (attio-sync.js), so the
+// pickers never wait on Attio. A contact gets its company's name from it.
+function toContact(m, p) {
+  if (!p) return null;
+  const co = p.companyId && m.byCompany.get(p.companyId);
+  return { id: p.id, name: p.name || p.email, phone: p.phone, email: p.email, title: p.title, company: (co && co.name) || '' };
 }
 
-// Fills each contact's company name with one Attio query for all of them.
-async function withCompanies(env, contacts) {
-  const ids = [...new Set(contacts.map((c) => c.companyId).filter(Boolean))];
-  const names = {};
-  if (ids.length) {
-    const rows = (await attio(env, '/objects/companies/records/query', { filter: { record_id: { $in: ids } }, limit: ids.length }).catch(() => [])) || [];
-    for (const r of rows) names[r.id && r.id.record_id] = ((first((r.values || {}).name) || {}).value) || '';
-  }
-  return contacts.map(({ companyId, ...c }) => ({ ...c, company: names[companyId] || '' }));
-}
-
-// Every company on the Attio Leads list, { id, name, domain }, cached in KV
-// for ten minutes so the reward picker opens instantly.
-export async function loadLeads(env, fresh) {
-  if (!fresh) {
-    const cached = await env.BLUEPRINT_AUTH.get(LEADS_KEY, 'json');
-    if (cached) return cached;
-  }
-  const ids = [];
-  for (let offset = 0; offset < 5000; offset += 500) {
-    const page = (await attio(env, `/lists/${LEADS_LIST}/entries/query`, { limit: 500, offset })) || [];
-    for (const e of page) if (e.parent_record_id) ids.push(e.parent_record_id);
-    if (page.length < 500) break;
-  }
-  // Attio caps how many ids one $in filter may carry, so look companies up
-  // in parallel batches and halve any batch Attio still refuses.
-  const lookup = async (chunk) => {
-    try {
-      return (await attio(env, '/objects/companies/records/query', { filter: { record_id: { $in: chunk } }, limit: chunk.length })) || [];
-    } catch (err) {
-      if (chunk.length < 2 || !/too many constraint/i.test(err.message)) throw err;
-      const half = Math.ceil(chunk.length / 2);
-      return (await Promise.all([lookup(chunk.slice(0, half)), lookup(chunk.slice(half))])).flat();
-    }
-  };
-  const chunks = [];
-  for (let i = 0; i < ids.length; i += 50) chunks.push(ids.slice(i, i + 50));
-  const leads = (await Promise.all(chunks.map(lookup))).flat().map((c) => {
-    const v = c.values || {};
-    return { id: c.id && c.id.record_id, name: ((first(v.name) || {}).value) || '', domain: ((first(v.domains) || {}).domain) || '' };
-  }).filter((l) => l.id && (l.name || l.domain)).map((l) => ({ ...l, name: l.name || l.domain }))
+// Every company on the Attio Leads list, { id, name, domain }.
+export async function loadLeads(env, ctx) {
+  const m = await attioMirror(env, ctx);
+  return m.leads.map((id) => m.byCompany.get(id)).filter(Boolean)
+    .map((c) => ({ id: c.id, name: c.name || c.domain, domain: c.domain }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  await env.BLUEPRINT_AUTH.put(LEADS_KEY, JSON.stringify(leads), { expirationTtl: LEADS_TTL });
-  return leads;
 }
 
 // US/Canada numbers typed any way become E.164; anything else must already
@@ -135,45 +86,32 @@ export function normalizePhone(raw) {
 }
 
 // Every Attio person (not one list) matching the typed text, by name, email
-// or phone. Name and email use the sub-field filters already proven in the
-// Attio people search; phone has two candidate shapes, and the one Attio
-// accepts is remembered for the life of the isolate so later searches make
-// a single call.
-let phoneShape = 0;
-export async function searchContacts(env, q) {
-  const text = (q || '').toString().trim().slice(0, 80);
-  if (text.length < 2) return [];
-  const digits = text.replace(/\D/g, '');
-  const isPhone = digits.length >= 4 && /^[\d\s()+.-]+$/.test(text);
-  const shapes = text.includes('@')
-    ? [{ email_addresses: { email_address: { $contains: text } } }]
-    : isPhone
-      ? [{ phone_numbers: { phone_number: { $contains: digits } } }, { phone_numbers: { original_phone_number: { $contains: digits } } }].slice(phoneShape)
-      : [{ name: { full_name: { $contains: text } } }];
-  let lastErr;
-  for (let i = 0; i < shapes.length; i++) {
-    try {
-      const people = await attio(env, '/objects/people/records/query', { filter: shapes[i], limit: 20 });
-      if (isPhone) phoneShape += i;
-      return withCompanies(env, (people || []).map(toContact).filter((c) => c.id && c.name).sort((a, b) => a.name.localeCompare(b.name)));
-    } catch (err) {
-      if (err.status !== 400) throw err;
-      lastErr = err;
-    }
-  }
-  throw lastErr;
+// or phone, from Go's copy.
+export async function searchContacts(env, q, ctx) {
+  const m = await attioMirror(env, ctx);
+  return findPeople(m, (q || '').toString().slice(0, 80), 25).map((p) => toContact(m, p)).filter((c) => c.name);
 }
 
-export async function getContact(env, id) {
-  return (await withCompanies(env, [toContact(await attio(env, `/objects/people/records/${encodeURIComponent(id)}`, null, 'GET'))]))[0];
+// The copy answers; a contact it doesn't know yet, or one with no phone there
+// (a number may have been added in Attio since the last sync), is read from
+// Attio live and patched into the copy.
+export async function getContact(env, id, ctx) {
+  const m = await attioMirror(env, ctx);
+  const known = m.byPerson.get(id);
+  if (known && known.phone) return toContact(m, known);
+  const fresh = slimPerson(await attio(env, `/objects/people/records/${encodeURIComponent(id)}`, null, 'GET'));
+  await patchMirrorPerson(env, fresh);
+  return toContact(m, fresh);
 }
 
 // Adds the number to the Attio person (PATCH appends to multi-value
-// attributes, so existing numbers stay) and returns the updated contact.
-export async function addContactPhone(env, id, phone) {
-  const p = await attio(env, `/objects/people/records/${encodeURIComponent(id)}`, { data: { values: { phone_numbers: [{ original_phone_number: phone }] } } }, 'PATCH');
-  const [c] = await withCompanies(env, [toContact(p)]);
-  return { ...c, phone: c.phone || phone };
+// attributes, so existing numbers stay), mirrors it into Go's copy, and
+// returns the updated contact.
+export async function addContactPhone(env, id, phone, ctx) {
+  const p = slimPerson(await attio(env, `/objects/people/records/${encodeURIComponent(id)}`, { data: { values: { phone_numbers: [{ original_phone_number: phone }] } } }, 'PATCH'));
+  const person = { ...p, phone: p.phone || phone };
+  await patchMirrorPerson(env, person);
+  return toContact(await attioMirror(env, ctx), person);
 }
 
 // ── Quo (OpenPhone) texting ──
@@ -277,7 +215,7 @@ export async function sendTremendousReward(env, { id, amount, receiver }) {
     throw Object.assign(new Error(`Tremendous: ${msg.slice(0, 600)}`), { refused: true });
   }
   const order = data.order || {};
-  const reward = first(order.rewards) || {};
+  const reward = (Array.isArray(order.rewards) && order.rewards[0]) || {};
   const link = (reward.delivery && reward.delivery.link) || (reward.id ? await tremendousRewardLink(env, reward.id).catch(() => '') : '');
   return { orderId: order.id || '', rewardId: reward.id || '', status: order.status || '', link };
 }

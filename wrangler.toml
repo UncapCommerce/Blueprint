@@ -48,3 +48,8 @@ name = "NOTIFY_MAIL"
 [vars]
 NOTIFY_EMAIL = "denis@uncap.com"
 EMAIL_FROM   = "Uncap Blueprint <hey@uncap.com>"
+
+# Every 10 minutes: refresh Go's copy of Attio (people, companies, the Leads
+# list) so pickers and searches read from KV instead of waiting on Attio.
+[triggers]
+crons = ["*/10 * * * *"]

@@ -23,6 +23,7 @@ import { prefillAnswersFromDoc, prefillAnswersFromTranscript, b64ToBytes } from 
 import { QUESTION_CATALOG } from "./discovery-questions.js";
 import { buildBlueprintContent } from "./blueprint-content.js";
 import { buildBlueprintSite } from "./blueprint-site.js";
+import { attioMirror, findCompanies, findPeople, syncAttioOnce } from "./attio-sync.js";
 import { INCENTIVE_TYPES, incentivesConfig, loadLeads, searchContacts, getContact, addContactPhone, normalizePhone, quoNumbers, quoSend, quoThread, sendTremendousReward, tremendousRewardLink, tremendousSetup } from "./incentives.js";
 
 const CODE_TTL_SECONDS       = 10 * 60;             // 10 minutes
@@ -195,6 +196,11 @@ function legacyBlueprintRedirectPath(pathname) {
 }
 
 export default {
+  // Cron (wrangler.toml [triggers]): keep Go's copy of Attio fresh so every
+  // picker reads from Go, never from Attio.
+  async scheduled(event, env, ctx) {
+    if (env.ATTIO_API_KEY) ctx.waitUntil(syncAttioOnce(env).catch((err) => console.error('attio sync', err.message)));
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
@@ -389,10 +395,10 @@ export default {
       return handleAdminCreateDiscovery(request, env, ctx);
     }
     if (url.pathname === '/api/admin/attio/companies' && request.method === 'GET') {
-      return handleAdminAttioSearchCompanies(request, env);
+      return handleAdminAttioSearchCompanies(request, env, ctx);
     }
     if (url.pathname === '/api/admin/attio/people' && request.method === 'GET') {
-      return handleAdminAttioSearchPeople(request, env);
+      return handleAdminAttioSearchPeople(request, env, ctx);
     }
     if (url.pathname === '/api/admin/notifications' && request.method === 'GET') {
       return handleAdminNotifications(request, env);
@@ -404,16 +410,16 @@ export default {
       return handleAdminIncentives(request, env);
     }
     if (url.pathname === '/api/admin/incentives/contacts' && request.method === 'GET') {
-      return handleAdminIncentiveContacts(request, env);
+      return handleAdminIncentiveContacts(request, env, ctx);
     }
     if (url.pathname === '/api/admin/incentives/leads' && request.method === 'GET') {
-      return handleAdminIncentiveLeads(request, env);
+      return handleAdminIncentiveLeads(request, env, ctx);
     }
     if (url.pathname === '/api/admin/incentives/phone' && request.method === 'POST') {
-      return handleAdminIncentivePhone(request, env);
+      return handleAdminIncentivePhone(request, env, ctx);
     }
     if (url.pathname === '/api/admin/incentives/chat' && (request.method === 'GET' || request.method === 'POST')) {
-      return request.method === 'GET' ? handleAdminIncentiveChat(request, env) : handleAdminIncentiveOpenChat(request, env);
+      return request.method === 'GET' ? handleAdminIncentiveChat(request, env, ctx) : handleAdminIncentiveOpenChat(request, env, ctx);
     }
     if (url.pathname === '/api/admin/incentives/chat/delete' && request.method === 'POST') {
       return handleAdminIncentiveDeleteChat(request, env);
@@ -434,7 +440,7 @@ export default {
       return handleAdminIncentiveReward(request, env, ctx);
     }
     if (url.pathname === '/api/admin/attio/company-people' && request.method === 'GET') {
-      return handleAdminAttioCompanyPeople(request, env);
+      return handleAdminAttioCompanyPeople(request, env, ctx);
     }
     if (url.pathname === '/api/admin/blueprint-tos' && request.method === 'GET') {
       return handleAdminGetTos(request, env);
@@ -2745,131 +2751,34 @@ async function handleAdminBpToken(request, env) {
 }
 
 // ----------------------------------------------------------------------------
-// Attio CRM proxy. The API token (env.ATTIO_API_KEY) lives only in the
-// Cloudflare dashboard's Variables and Secrets — never in wrangler.toml —
-// and never reaches the browser; the dashboard only ever calls these two
-// admin-authenticated search endpoints, which pass back the minimal fields
-// the company/contact pickers need.
+// Attio pickers (Add company, contact pickers). They answer from Go's own
+// copy of Attio (worker/attio-sync.js, refreshed by the cron and in the
+// background), so nothing here waits on Attio. The API token stays in the
+// Cloudflare dashboard and never reaches the browser.
 // ----------------------------------------------------------------------------
-const ATTIO_API_BASE = 'https://api.attio.com/v2';
-
-async function attioQuery(env, object, filter, limit) {
-  if (!env.ATTIO_API_KEY) {
-    const err = new Error('Attio isn\'t connected yet — add ATTIO_API_KEY in the Cloudflare dashboard.');
-    err.status = 503;
-    throw err;
-  }
-  const resp = await fetch(`${ATTIO_API_BASE}/objects/${object}/records/query`, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${env.ATTIO_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ filter, limit: limit || 8 }),
-  });
-  if (!resp.ok) {
-    const text = await resp.text().catch(() => '');
-    const err = new Error(`Attio ${object} query failed (${resp.status}): ${text.slice(0, 300)}`);
-    err.status = resp.status >= 400 && resp.status < 500 ? 502 : 502;
-    throw err;
-  }
-  const data = await resp.json().catch(() => ({}));
-  return Array.isArray(data.data) ? data.data : [];
-}
-
-// Attio's "text" attribute values come back as e.g. [{ value: "Acme Inc" }].
-function attioFirstText(values) {
-  if (!Array.isArray(values) || !values.length) return '';
-  const v = values[0];
-  return (v && (v.value || v.full_name || v.domain || v.email_address)) || '';
-}
-
-// Best-effort address lookup: Attio workspaces vary in whether/where a
-// company's address lives (custom attribute, or a standard "location"-type
-// field under one of a few common slugs). Tries each candidate and
-// formats whichever is present; blank if the workspace has none of them.
-function attioFirstAddress(values) {
-  const candidates = ['primary_location', 'address', 'location', 'headquarters'];
-  for (const slug of candidates) {
-    const arr = values && values[slug];
-    if (!Array.isArray(arr) || !arr.length) continue;
-    const v = arr[0];
-    if (!v) continue;
-    if (typeof v.value === 'string' && v.value) return v.value;
-    const parts = [v.line_1, v.line_2, v.locality, v.region, v.postcode, v.country_code].filter(Boolean);
-    if (parts.length) return parts.join(', ');
-  }
-  return '';
-}
-
-async function handleAdminAttioSearchCompanies(request, env) {
+async function attioPick(request, env, ctx, pick) {
   const sess = await getAdminSession(request, env);
   if (!sess) return json(401, { ok: false, error: 'Not signed in' });
-
-  const q = (new URL(request.url).searchParams.get('q') || '').trim().slice(0, 200);
-  if (!q) return json(200, { ok: true, companies: [] });
-
-  // Match the name or a domain, so typing "acme.com" finds the company too.
-  // Two queries in parallel; the domain one is best-effort and never blocks
-  // the name search.
-  let records;
   try {
-    const [byName, byDomain] = await Promise.all([
-      attioQuery(env, 'companies', { name: { '$contains': q } }),
-      attioQuery(env, 'companies', { domains: { domain: { '$contains': q.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '') } } }).catch(() => []),
-    ]);
-    const seen = new Set();
-    records = [...byName, ...byDomain].filter((r) => {
-      const id = r.id && r.id.record_id;
-      if (!id || seen.has(id)) return false;
-      seen.add(id);
-      return true;
-    });
+    return json(200, { ok: true, ...pick(await attioMirror(env, ctx), new URL(request.url).searchParams) });
   } catch (err) {
-    return json(err.status || 502, { ok: false, error: err.message });
+    return json(502, { ok: false, error: err.message });
   }
-
-  const companies = records.map((r) => ({
-    attioId: r.id && r.id.record_id,
-    name: attioFirstText(r.values && r.values.name),
-    domain: attioFirstText(r.values && r.values.domains),
-    address: attioFirstAddress(r.values),
-  })).filter((c) => c.attioId);
-
-  return json(200, { ok: true, companies });
 }
 
-async function handleAdminAttioSearchPeople(request, env) {
-  const sess = await getAdminSession(request, env);
-  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
+// Name or domain, so typing "acme.com" finds the company too.
+function handleAdminAttioSearchCompanies(request, env, ctx) {
+  return attioPick(request, env, ctx, (m, p) => ({
+    companies: findCompanies(m, (p.get('q') || '').slice(0, 200), 12)
+      .map((c) => ({ attioId: c.id, name: c.name, domain: c.domain, address: c.address })),
+  }));
+}
 
-  const q = (new URL(request.url).searchParams.get('q') || '').trim().slice(0, 200);
-  if (!q) return json(200, { ok: true, people: [] });
-
-  // Search by email when the query looks like one, name otherwise — Attio
-  // filters a single attribute at a time, so this is a best-effort split
-  // rather than a true OR across both fields. Both are compound
-  // attributes on the People object (personal-name and email-address
-  // respectively), so the filter has to target the actual sub-field —
-  // filtering the bare attribute slug matches nothing.
-  const filter = q.includes('@')
-    ? { email_addresses: { email_address: { '$contains': q } } }
-    : { name: { full_name: { '$contains': q } } };
-
-  let records;
-  try {
-    records = await attioQuery(env, 'people', filter);
-  } catch (err) {
-    return json(err.status || 502, { ok: false, error: err.message });
-  }
-
-  const people = records.map((r) => ({
-    attioId: r.id && r.id.record_id,
-    name: attioFirstText(r.values && r.values.name),
-    email: attioFirstText(r.values && r.values.email_addresses),
-  })).filter((p) => p.attioId && p.email);
-
-  return json(200, { ok: true, people });
+function handleAdminAttioSearchPeople(request, env, ctx) {
+  return attioPick(request, env, ctx, (m, p) => ({
+    people: findPeople(m, (p.get('q') || '').slice(0, 200), 25).filter((x) => x.email)
+      .map((x) => ({ attioId: x.id, name: x.name, email: x.email })),
+  }));
 }
 
 // ── Incentives (Attio + Tremendous calls live in worker/incentives.js) ─────
@@ -2930,23 +2839,22 @@ async function handleAdminIncentives(request, env) {
 }
 
 // Any Attio person, not one list.
-async function handleAdminIncentiveContacts(request, env) {
+async function handleAdminIncentiveContacts(request, env, ctx) {
   const g = await incentiveSession(request, env, false);
   if (g.error) return g.error;
-  if (!env.ATTIO_API_KEY) return json(503, { ok: false, error: 'Attio isn\'t connected: add ATTIO_API_KEY in the Cloudflare dashboard.' });
   try {
-    return json(200, { ok: true, contacts: await searchContacts(env, new URL(request.url).searchParams.get('q')) });
+    return json(200, { ok: true, contacts: await searchContacts(env, new URL(request.url).searchParams.get('q'), ctx) });
   } catch (err) {
     return json(502, { ok: false, error: err.message });
   }
 }
 
 // The Attio Leads list, for Referral Lead rewards.
-async function handleAdminIncentiveLeads(request, env) {
+async function handleAdminIncentiveLeads(request, env, ctx) {
   const g = await incentiveSession(request, env, false);
   if (g.error) return g.error;
   try {
-    return json(200, { ok: true, leads: await loadLeads(env, new URL(request.url).searchParams.get('fresh') === '1') });
+    return json(200, { ok: true, leads: await loadLeads(env, ctx) });
   } catch (err) {
     return json(502, { ok: false, error: err.message });
   }
@@ -2954,7 +2862,7 @@ async function handleAdminIncentiveLeads(request, env) {
 
 // Saves a mobile number onto the Attio person, so Attio stays the source of
 // truth, and onto an open chat with them.
-async function handleAdminIncentivePhone(request, env) {
+async function handleAdminIncentivePhone(request, env, ctx) {
   const g = await incentiveSession(request, env, true);
   if (g.error) return g.error;
   let body;
@@ -2964,7 +2872,7 @@ async function handleAdminIncentivePhone(request, env) {
   if (!ATTIO_ID_RE.test(id)) return json(400, { ok: false, error: 'Bad contact' });
   if (!phone) return json(400, { ok: false, error: 'Enter a mobile number, e.g. (312) 555-0123 or +44 7700 900123.' });
   try {
-    const contact = await addContactPhone(env, id, phone);
+    const contact = await addContactPhone(env, id, phone, ctx);
     const chat = await env.BLUEPRINT_AUTH.get(chatKey(id), 'json');
     if (chat) { chat.contact = { ...chat.contact, phone }; await saveChat(env, chat); }
     return json(200, { ok: true, contact });
@@ -2974,7 +2882,7 @@ async function handleAdminIncentivePhone(request, env) {
 }
 
 // Opens (or reopens) the chat with an Attio contact who has a phone.
-async function handleAdminIncentiveOpenChat(request, env) {
+async function handleAdminIncentiveOpenChat(request, env, ctx) {
   const g = await incentiveSession(request, env, true);
   if (g.error) return g.error;
   let body;
@@ -2982,7 +2890,7 @@ async function handleAdminIncentiveOpenChat(request, env) {
   const id = (body.contactId || '').toString();
   if (!ATTIO_ID_RE.test(id)) return json(400, { ok: false, error: 'Bad contact' });
   let contact;
-  try { contact = await getContact(env, id); } catch (err) { return json(502, { ok: false, error: err.message }); }
+  try { contact = await getContact(env, id, ctx); } catch (err) { return json(502, { ok: false, error: err.message }); }
   if (!contact.phone) return json(400, { ok: false, error: `${contact.name} has no phone number in Attio yet.`, needsPhone: true, contact });
   const chat = (await env.BLUEPRINT_AUTH.get(chatKey(id), 'json')) || { id, createdBy: g.sess.email, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
   chat.contact = contact;
@@ -2992,7 +2900,7 @@ async function handleAdminIncentiveOpenChat(request, env) {
 
 // One chat: the contact, the Quo thread and the rewards sent in it. Links of
 // rewards this viewer may not see are masked in the thread too.
-async function handleAdminIncentiveChat(request, env) {
+async function handleAdminIncentiveChat(request, env, ctx) {
   const g = await incentiveSession(request, env, false);
   if (g.error) return g.error;
   const id = new URL(request.url).searchParams.get('id') || '';
@@ -3001,7 +2909,7 @@ async function handleAdminIncentiveChat(request, env) {
   if (!chat) return json(404, { ok: false, error: 'Chat not found' });
   // Chats opened before company names were kept pick theirs up once.
   if (chat.contact.company === undefined) {
-    const fresh = await getContact(env, id).catch(() => null);
+    const fresh = await getContact(env, id, ctx).catch(() => null);
     if (fresh) { chat.contact = { ...fresh, phone: chat.contact.phone || fresh.phone }; await saveChat(env, chat); }
   }
   const [all, messages] = await Promise.all([
@@ -3226,7 +3134,7 @@ async function handleAdminIncentiveReward(request, env, ctx) {
   let lead = null;
   if (kind.lead) {
     const leadId = (body.leadId || '').toString();
-    try { lead = (await loadLeads(env)).find((l) => l.id === leadId) || null; } catch (err) { return json(502, { ok: false, error: err.message }); }
+    try { lead = (await loadLeads(env, ctx)).find((l) => l.id === leadId) || null; } catch (err) { return json(502, { ok: false, error: err.message }); }
     if (!lead) return json(400, { ok: false, error: `${kind.label} needs the lead it's for, from the Attio Leads list.` });
   }
   const label = kind.label;
@@ -3289,31 +3197,13 @@ async function handleAdminIncentiveReward(request, env, ctx) {
 // Everyone Attio associates with a company, for the new-discovery modal:
 // pick the company, get its people back with name/email/title so the admin
 // only assigns roles instead of searching each person by hand.
-async function handleAdminAttioCompanyPeople(request, env) {
-  const sess = await getAdminSession(request, env);
-  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
-
+function handleAdminAttioCompanyPeople(request, env, ctx) {
   const companyId = (new URL(request.url).searchParams.get('companyId') || '').trim().slice(0, 100);
   if (!companyId) return json(400, { ok: false, error: 'Missing companyId' });
-
-  // People's `company` attribute is a record reference; filter on its
-  // target_record_id sub-field, same pattern as the compound attributes
-  // in the people search above.
-  let records;
-  try {
-    records = await attioQuery(env, 'people', { company: { target_record_id: { '$eq': companyId } } }, 25);
-  } catch (err) {
-    return json(err.status || 502, { ok: false, error: err.message });
-  }
-
-  const people = records.map((r) => ({
-    attioId: r.id && r.id.record_id,
-    name: attioFirstText(r.values && r.values.name),
-    email: attioFirstText(r.values && r.values.email_addresses),
-    title: attioFirstText(r.values && r.values.job_title),
-  })).filter((p) => p.attioId && p.email);
-
-  return json(200, { ok: true, people });
+  return attioPick(request, env, ctx, (m) => ({
+    people: m.people.filter((x) => x.companyId === companyId && x.email).slice(0, 25)
+      .map((x) => ({ attioId: x.id, name: x.name, email: x.email, title: x.title })),
+  }));
 }
 
 async function handleAdminListDiscoveries(request, env) {
