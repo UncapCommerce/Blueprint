@@ -832,7 +832,8 @@ function BPGantt() {
 // Colors in these frames come from the profile palette (--co-prime / --co-accent).
 function CoLogo({ h }) {
   const co = window.__bpCompany;
-  if (co && co.logoUrl) return <img src={co.logoUrl} alt={brandName()} style={{ height: h, width: 'auto', maxWidth: h * 7, display: 'block', objectFit: 'contain' }}/>;
+  // The Waterpallets mark is a round mascot badge, so it needs more height than a wordmark to read.
+  if (co && co.logoUrl) { const lh = Math.round(h * 1.9); return <img src={co.logoUrl} alt={brandName()} style={{ height: lh, width: 'auto', maxWidth: lh * 7, margin: `${-Math.round((lh - h) / 2)}px 0`, display: 'block', objectFit: 'contain' }}/>; }
   return <BrandMark fontSize={Math.round(h * 0.9)} dotColor="var(--co-accent)"/>;
 }
 function GfxChrome({ children }) {
@@ -1613,8 +1614,8 @@ function BPTechStack() {
     { name: 'Shopify Checkout Blocks',     fn: 'Checkout customizations',             pri: 'launch', cost: 'Free' },
     { name: 'Shopify Flow',                fn: 'High-value order review & automation', pri: 'launch', cost: 'Free' },
     { name: 'Shopify Knowledge Base',      fn: 'Help center & self-service',          pri: 'launch', cost: 'Free' },
-    { name: 'Pallet Builder',              fn: 'Custom app: DIY pallet builder + 3D preview', pri: 'start', cost: '$18k build' },
-    { name: 'B2B Subscriptions',           fn: 'Custom app: recurring B2B orders',    pri: 'start', cost: '$24k build' },
+    { name: 'Pallet Builder',              fn: 'Custom app: DIY pallet builder + 3D preview', pri: 'start', cost: 'Hosting fees' },
+    { name: 'B2B Subscriptions',           fn: 'Custom app: recurring B2B orders',    pri: 'start', cost: 'Hosting fees' },
     { name: 'Avalara AvaTax',              fn: 'Sales tax + filing, 28 nexus states',  pri: 'launch', cost: 'TBD' },
     { name: 'Sufio',                       fn: 'PDF invoices for B2B',                pri: 'launch', cost: 'TBD' },
     { name: 'AfterShip',                   fn: 'Order tracking to customers',         pri: 'launch', cost: 'Existing' },
@@ -2114,6 +2115,27 @@ function BPIntegrations() {
     ['AfterShip', 'Order tracking on the site and in customer emails.'],
     ['Bottle deposits', 'Charged by state, shown as their own line.']
   ];
+  // Header for each custom app: number, name, build cost, what it does.
+  const AppHead = ({ n, name, price, d, feats }) => (
+    <div style={{ display:'grid', gridTemplateColumns:'minmax(0, 1fr) auto', gap:'12px 24px', alignItems:'end', paddingBottom:'clamp(16px, 2vw, 22px)', marginBottom:'clamp(16px, 2vw, 22px)', borderBottom:'1px solid var(--line-2)' }}>
+      <div>
+        <div style={{ fontFamily:'var(--font-mono)', fontSize:10.5, fontWeight:700, letterSpacing:'0.14em', textTransform:'uppercase', color:'var(--fg-3)' }}>
+          <span style={{ background:'var(--uc-signal)', color:'var(--uc-black)', padding:'3px 7px', borderRadius:4, marginRight:10 }}>App {n}</span>Custom Shopify app
+        </div>
+        <div style={{ marginTop:12, fontFamily:'var(--font-display)', fontWeight:800, fontSize:'clamp(24px, 2.6vw, 34px)', letterSpacing:'-0.02em', color:'var(--fg-1)' }}>{name}</div>
+        <p style={{ margin:'8px 0 0', maxWidth:620, fontFamily:'var(--font-serif)', fontSize:'clamp(15px, 1.25vw, 17px)', lineHeight:1.5, color:'var(--fg-2)' }}>{d}</p>
+        <div style={{ marginTop:12, display:'flex', flexWrap:'wrap', gap:6 }}>
+          {feats.map(f => (
+            <span key={f} style={{ fontFamily:'var(--font-mono)', fontSize:10, fontWeight:600, letterSpacing:'0.06em', textTransform:'uppercase', color:'var(--fg-1)', border:'1px solid var(--line-2)', borderRadius:4, padding:'4px 8px' }}>{f}</span>
+          ))}
+        </div>
+      </div>
+      <div style={{ textAlign:'right' }}>
+        <div style={{ fontFamily:'var(--font-display)', fontWeight:800, fontSize:'clamp(26px, 3vw, 38px)', letterSpacing:'-0.02em', color:'var(--fg-1)' }}>{price}</div>
+        <div style={{ fontFamily:'var(--font-mono)', fontSize:10, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--fg-3)' }}>Fixed build</div>
+      </div>
+    </div>
+  );
   const Lab = ({ children }) => (
     <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom:16 }}>
       <span aria-hidden="true" style={{ width:16, height:2, background:'var(--uc-signal)' }}/>
@@ -2127,13 +2149,17 @@ function BPIntegrations() {
         <BPSerif>then reorder it on schedule.</BPSerif>
       </BPHeadline>
       <p style={{ marginTop:'clamp(18px, 2.2vw, 26px)', maxWidth:660, fontFamily:'var(--font-serif)', fontSize:'clamp(15px, 1.3vw, 18px)', lineHeight:1.5, color:'var(--fg-2)' }}>
-        Two custom Shopify apps carry what off-the-shelf apps can&rsquo;t. Pallet Builder rebuilds
-        your DIY builder and its 3D preview from your current React app, and B2B Subscriptions runs recurring
-        orders for business accounts. Each custom pallet lands in the cart as one line listing its contents.
+        Two custom Shopify apps carry what off-the-shelf apps can&rsquo;t. Each is scoped and priced
+        on its own.
       </p>
 
       {/* App 1 · Pallet Builder (storefront) */}
-      <div style={{ marginTop:'clamp(30px, 4vw, 52px)', border:'1px solid var(--line-2)', borderRadius:12, overflow:'hidden', background:'#FFFFFF', boxShadow:'0 24px 60px -32px rgba(10,10,10,0.45)' }}>
+      <div style={{ marginTop:'clamp(36px, 4.6vw, 60px)' }}>
+        <AppHead n="01" name="Pallet Builder" price="$18,000"
+          d="Your DIY pallet builder and its 3D preview, rebuilt from your current React app. Each custom pallet lands in the cart as one line listing its contents, at the buyer's own account price."
+          feats={['3D preview', 'Mix & match by layer', 'Builder rules', 'Account pricing', 'One cart line']}/>
+      </div>
+      <div style={{ border:'1px solid var(--line-2)', borderRadius:12, overflow:'hidden', background:'#FFFFFF', boxShadow:'0 24px 60px -32px rgba(10,10,10,0.45)' }}>
         <div style={{ display:'flex', alignItems:'center', gap:12, padding:'10px 16px', background:'#0D3153', color:'#FFFFFF' }}>
           <CoLogo h={22}/>
           <span style={{ fontFamily:pFont, fontSize:13, fontWeight:700 }}>Build your custom pallet</span>
@@ -2178,7 +2204,12 @@ function BPIntegrations() {
       </div>
 
       {/* App 2 · B2B Subscriptions (admin) */}
-      <div style={{ marginTop:16, border:'1px solid var(--line-2)', borderRadius:12, overflow:'hidden', display:'grid', gridTemplateColumns:'minmax(0, 220px) minmax(0, 1fr)', background:'#F1F1F1' }}>
+      <div style={{ marginTop:'clamp(48px, 6vw, 84px)' }}>
+        <AppHead n="02" name="B2B Subscriptions" price="$24,000"
+          d="Recurring orders for business accounts, managed in Shopify admin. Each subscription keeps the company's pallet, schedule, and payment terms, and existing subscribers are migrated in."
+          feats={['Recurring schedules', 'Net 15 / Net 30 terms', 'Company accounts', 'Subscriber migration']}/>
+      </div>
+      <div style={{ border:'1px solid var(--line-2)', borderRadius:12, overflow:'hidden', display:'grid', gridTemplateColumns:'minmax(0, 220px) minmax(0, 1fr)', background:'#F1F1F1' }}>
         <ShopAdminNav activeApp="subs"/>
         <div style={{ padding:'clamp(16px, 2.2vw, 24px)', background:'#F1F1F1' }}>
           <div style={{ fontFamily:pFont, fontSize:'clamp(16px,1.6vw,20px)', fontWeight:700, color:'#1A1A1A' }}>Subscriptions</div>
