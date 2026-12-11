@@ -1321,8 +1321,8 @@
     useEffect(() => {
       if (!kind) return;
       const why = kind.signed ? (bp ? `helping us close ${bp.name}` : 'helping us close the deal') : kind.lead ? (lead ? `referring ${lead.name}` : 'the referral') : 'your help';
-      setText(`Hi ${firstName}, thank you for ${why}! Here's your ${amount ? incMoney(amount) + ' ' : ''}Uncap reward: {link}`);
-    }, [type, amount, bpId, leadId]);
+      setText(`Hi ${firstName}, thank you for ${why}! Here's your Uncap appreciation gift: {link}`);
+    }, [type, bpId, leadId]);
     const choose = (k) => { setType(k); setErr(''); const a = incAmounts(types[k]); setAmount(a.length === 1 ? a[0] : 0); };
     const ready = kind && amount > 0 && (!kind.signed || bp) && (!kind.lead || lead) && !busy;
     const send = async () => {
@@ -1417,7 +1417,7 @@
     const getLink = async () => {
       try {
         const { link } = await api('/api/admin/incentives/link', { method: 'POST', body: JSON.stringify({ id: r.id }) });
-        onDraft(`Here's your ${incMoney(r.amount)} Uncap reward: ${link}`);
+        onDraft(`Here's your Uncap appreciation gift: ${link}`);
         onChanged();
       } catch (e) { window.alert(e.message); }
     };
@@ -1435,7 +1435,7 @@
         {r.error ? <div style={{ fontFamily: T.mono, fontSize: 11, color: '#B3261E', marginTop: 4, overflowWrap: 'anywhere' }}>{r.error}</div> : null}
         <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
           {r.link ? <button type="button" onClick={() => { incCopy(r.link); setCopied(true); }} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36, fontSize: 12 }}>{copied ? 'Copied' : 'Copy link'}</button> : null}
-          {r.link && !r.texted ? <button type="button" onClick={() => onDraft(`Here's your ${incMoney(r.amount)} Uncap reward: ${r.link}`)} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36, fontSize: 12 }}>Text it</button> : null}
+          {r.link && !r.texted ? <button type="button" onClick={() => onDraft(`Here's your Uncap appreciation gift: ${r.link}`)} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36, fontSize: 12 }}>Text it</button> : null}
           {!r.link && r.rewardId ? <button type="button" onClick={getLink} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36, fontSize: 12 }}>Get link</button> : null}
         </div>
       </div>
