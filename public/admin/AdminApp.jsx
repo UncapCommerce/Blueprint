@@ -335,6 +335,63 @@
   }
 
 
+  // Bell by the settings gear: replies to incentive texts (Quo webhook).
+  // Polls once a minute while the tab is visible; opening it marks all read.
+  function NotificationBell() {
+    const isMobile = useIsMobile();
+    const [data, setData] = useState({ notes: [], unread: 0 });
+    const [open, setOpen] = useState(false);
+    const [seenBefore, setSeenBefore] = useState('');
+    const boxRef = useRef(null);
+    useEffect(() => {
+      const load = () => { if (document.visibilityState === 'visible') api('/api/admin/notifications').then(setData).catch(() => {}); };
+      load();
+      const t = setInterval(load, 60000);
+      return () => clearInterval(t);
+    }, []);
+    useEffect(() => {
+      if (!open) return undefined;
+      const away = (e) => { if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false); };
+      document.addEventListener('mousedown', away);
+      return () => document.removeEventListener('mousedown', away);
+    }, [open]);
+    const toggle = () => {
+      const next = !open;
+      setOpen(next);
+      if (next) setSeenBefore(data.seenAt || '');
+      if (next && data.unread) {
+        api('/api/admin/notifications/seen', { method: 'POST', body: '{}' }).catch(() => {});
+        setData((d) => ({ ...d, unread: 0, seenAt: new Date().toISOString() }));
+      }
+    };
+    return (
+      <div ref={boxRef} style={{ position: isMobile ? 'static' : 'relative', flexShrink: 0 }}>
+        <button type="button" onClick={toggle} aria-label={data.unread ? `Notifications, ${data.unread} unread` : 'Notifications'} title="Notifications"
+          style={{ position: 'relative', width: 32, height: 32, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 6, border: 'none', cursor: 'pointer', color: open ? '#0A0A0A' : '#CFCFCF', background: open ? T.signal : 'transparent' }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          {data.unread ? <span style={{ position: 'absolute', top: 2, right: 1, minWidth: 15, height: 15, padding: '0 4px', boxSizing: 'border-box', borderRadius: 999, background: T.signal, color: '#0A0A0A', fontFamily: T.mono, fontSize: 9, fontWeight: 800, lineHeight: '15px', textAlign: 'center' }}>{data.unread > 9 ? '9+' : data.unread}</span> : null}
+        </button>
+        {open ? (
+          <div style={{ position: 'absolute', zIndex: 60, top: isMobile ? 46 : 38, right: isMobile ? 8 : 0, left: isMobile ? 8 : 'auto', width: isMobile ? 'auto' : 360, maxHeight: '70vh', overflowY: 'auto', background: T.paper, border: `1px solid ${T.line}`, borderRadius: 8, boxShadow: '0 18px 50px -12px rgba(0,0,0,0.35)' }}>
+            <div style={{ padding: '12px 14px', borderBottom: `1px solid ${T.line}`, ...S.eyebrow }}>Notifications</div>
+            {data.notes.length === 0 ? (
+              <div style={{ padding: 18, fontFamily: T.sans, fontSize: 13, color: T.fg3, lineHeight: 1.5 }}>No replies yet. When someone texts back in an incentive chat, it shows here.</div>
+            ) : data.notes.map((n) => (
+              <a key={n.id} href={'/admin/incentives/' + n.chatId} onClick={(e) => { e.preventDefault(); setOpen(false); navigate('/admin/incentives/' + n.chatId); }}
+                style={{ display: 'block', padding: '11px 14px', minHeight: 44, borderBottom: `1px solid ${T.line}`, textDecoration: 'none', background: n.at > seenBefore ? '#FBFCE8' : 'transparent' }}>
+                <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: T.sans, fontSize: 13.5, fontWeight: 700, color: T.fg1 }}>{n.name}{n.company ? <span style={{ fontWeight: 500, color: T.fg3 }}> · {n.company}</span> : null}</span>
+                  <span style={{ flexShrink: 0, fontFamily: T.mono, fontSize: 10.5, color: T.fg3 }}>{incWhen(n.at)}</span>
+                </span>
+                <span style={{ marginTop: 3, fontFamily: T.sans, fontSize: 12.5, lineHeight: 1.4, color: T.fg2, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>Replied: {n.text}</span>
+              </a>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
   function TopBar({ me, route, onLogout }) {
     const MONO = 'var(--font-mono, "JetBrains Mono", ui-monospace, monospace)';
     const isMobile = useIsMobile();
@@ -379,6 +436,7 @@
     );
     const account = (
       <div style={{ flex: '0 0 auto', display: 'flex', alignItems: 'center', gap: 10 }}>
+        {me.canDelete ? <NotificationBell/> : null}
         <a href={settingsHome} onClick={navClick(settingsHome)} aria-label="Settings" title="Settings"
           style={{ width: 32, height: 32, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 6, color: inSettings ? '#0A0A0A' : '#CFCFCF', background: inSettings ? T.signal : 'transparent', flexShrink: 0 }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -1469,7 +1527,8 @@
       load();
       const sync = () => setChatId(incChatPath());
       window.addEventListener('popstate', sync);
-      return () => window.removeEventListener('popstate', sync);
+      window.addEventListener('bp:navigate', sync);
+      return () => { window.removeEventListener('popstate', sync); window.removeEventListener('bp:navigate', sync); };
     }, []);
     const go = (id) => { navigate('/admin/incentives' + (id ? '/' + id : '')); setChatId(id); };
     const cfg = (data && data.config) || {};

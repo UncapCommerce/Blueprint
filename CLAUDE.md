@@ -184,7 +184,17 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   `QUO_API_BASE`; `TREMENDOUS_API_KEY` (secret), `TREMENDOUS_CAMPAIGN_ID`,
   optional `TREMENDOUS_FUNDING_SOURCE` (default balance) and
   `TREMENDOUS_SANDBOX=1` for testflight; `ATTIO_API_KEY` needs record write
-  access for the phone sync
+  access for the phone sync. Tremendous only ever gets the contact's name and
+  mobile, never their email.
+  **Reply notifications**: a Quo webhook (`message.received`) posts to
+  `POST /api/quo/webhook?token=<QUO_WEBHOOK_TOKEN>` (secret in the dashboard,
+  same token in the webhook URL set up in Quo). A reply from a number we have
+  a chat with refreshes that chat's preview and writes
+  `incnote:<newest-first ts>:<id>` (note in KV metadata, 30-day TTL). The bell
+  by the settings gear (`NotificationBell`, Admin + Management) polls
+  `GET /api/admin/notifications` once a minute while visible, shows the unread
+  count, and opening it calls `/api/admin/notifications/seen`
+  (`incnoteseen:<email>` = last-read time); each note opens its chat
 - Google OAuth Client ID: `GOOGLE_CLIENT_ID_FALLBACK` constant in
   `worker/index.js` (a public value; hardcoded because `--keep-vars`
   means wrangler.toml var edits never reach the worker). A

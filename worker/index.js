@@ -231,6 +231,9 @@ export default {
     if (url.pathname === '/api/auth/sign' && request.method === 'POST') {
       return handleSign(request, env, ctx);
     }
+    if (url.pathname === '/api/quo/webhook' && request.method === 'POST') {
+      return handleQuoWebhook(request, env);
+    }
     if (url.pathname === '/api/auth/session' && request.method === 'POST') {
       return handleSession(request, env);
     }
@@ -390,6 +393,12 @@ export default {
     }
     if (url.pathname === '/api/admin/attio/people' && request.method === 'GET') {
       return handleAdminAttioSearchPeople(request, env);
+    }
+    if (url.pathname === '/api/admin/notifications' && request.method === 'GET') {
+      return handleAdminNotifications(request, env);
+    }
+    if (url.pathname === '/api/admin/notifications/seen' && request.method === 'POST') {
+      return handleAdminNotificationsSeen(request, env);
     }
     if (url.pathname === '/api/admin/incentives' && request.method === 'GET') {
       return handleAdminIncentives(request, env);
@@ -3032,6 +3041,60 @@ async function handleAdminIncentiveDeleteChat(request, env) {
     if (r.blueprintId || r.leadId) del.push(`incsent:${r.blueprintId || r.leadId}:${r.type}:${id}`);
   });
   await Promise.all(del.map((k) => env.BLUEPRINT_AUTH.delete(k)));
+  return json(200, { ok: true });
+}
+
+// ── Reply notifications ──
+// Quo calls this when a text arrives on our line (webhook set up in Quo with
+// ?token=<QUO_WEBHOOK_TOKEN>). A reply from a contact we have a chat with
+// refreshes that chat's preview and leaves a notification for the team:
+// incnote:<newest-first ts>:<id> (note in metadata), kept 30 days. Each teammate's last-read
+// time is incnoteseen:<email>.
+const NOTE_TTL = 30 * 24 * 3600;
+async function handleQuoWebhook(request, env) {
+  const token = new URL(request.url).searchParams.get('token') || '';
+  if (!env.QUO_WEBHOOK_TOKEN || !timingSafeEqual(token, env.QUO_WEBHOOK_TOKEN)) return json(401, { ok: false });
+  let ev;
+  try { ev = await request.json(); } catch { return json(400, { ok: false }); }
+  const m = (ev && ev.data && ev.data.object) || {};
+  if (ev.type !== 'message.received' || m.direction === 'outgoing') return json(200, { ok: true });
+  const from = normalizePhone(m.from);
+  if (!from) return json(200, { ok: true });
+  const list = await env.BLUEPRINT_AUTH.list({ prefix: 'incchat:', limit: 1000 });
+  const hit = list.keys.find((k) => k.metadata && normalizePhone(k.metadata.phone) === from);
+  if (!hit) return json(200, { ok: true });
+  const chat = await env.BLUEPRINT_AUTH.get(hit.name, 'json');
+  if (!chat) return json(200, { ok: true });
+  const text = String(m.text || m.body || m.content || (Array.isArray(m.media) && m.media.length ? 'Sent a photo' : '')).slice(0, 300);
+  const at = m.createdAt || new Date().toISOString();
+  const ts = Date.parse(at) || Date.now();
+  const id = (m.id || genRandSlug()).toString().replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  await Promise.all([
+    saveChat(env, chat, { text, at, out: false }),
+    // The note lives in the key's metadata, so the bell reads every note
+    // with one list() call.
+    env.BLUEPRINT_AUTH.put(`incnote:${(9_999_999_999_999 - ts).toString(36).padStart(10, '0')}:${id}`, '1',
+      { expirationTtl: NOTE_TTL, metadata: { id, chatId: chat.id, name: chat.contact.name.slice(0, 80), company: (chat.contact.company || '').slice(0, 60), text: text.slice(0, 240), at } }),
+  ]);
+  return json(200, { ok: true });
+}
+
+async function handleAdminNotifications(request, env) {
+  const g = await incentiveSession(request, env, false);
+  if (g.error) return g.error;
+  const [list, seen] = await Promise.all([
+    env.BLUEPRINT_AUTH.list({ prefix: 'incnote:', limit: 40 }),
+    env.BLUEPRINT_AUTH.get(`incnoteseen:${g.sess.email.toLowerCase()}`),
+  ]);
+  const notes = list.keys.map((k) => k.metadata).filter(Boolean);
+  const seenAt = seen || '';
+  return json(200, { ok: true, notes, seenAt, unread: notes.filter((n) => n.at > seenAt).length });
+}
+
+async function handleAdminNotificationsSeen(request, env) {
+  const g = await incentiveSession(request, env, true);
+  if (g.error) return g.error;
+  await env.BLUEPRINT_AUTH.put(`incnoteseen:${g.sess.email.toLowerCase()}`, new Date().toISOString());
   return json(200, { ok: true });
 }
 
