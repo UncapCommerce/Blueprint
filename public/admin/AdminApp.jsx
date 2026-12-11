@@ -1069,6 +1069,7 @@
                 : linkOut(bp.url, bp.draft ? 'Draft' : 'View' + (bp.signed ? ' ✓' : '')))
             : dash)}
         </div>
+        {bp && bp.createdByName ? <div style={{ marginTop: -4, textAlign: 'right', fontFamily: T.mono, fontSize: 10, color: T.fg3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>by {bp.createdByName}</div> : null}
       </div>
     );
   }

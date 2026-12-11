@@ -1340,6 +1340,14 @@ async function getAdminUser(env, email) {
   try { return JSON.parse(raw); } catch { return null; }
 }
 
+// Display names for teammate emails: one adminuser read per distinct email,
+// falling back to the capitalized local part.
+async function adminNames(env, emails) {
+  const list = [...new Set(emails.map((e) => (e || '').toLowerCase()).filter((e) => e.includes('@')))];
+  const recs = await Promise.all(list.map((e) => getAdminUser(env, e)));
+  return new Map(list.map((e, k) => [e, (recs[k] && recs[k].name) || e.split('@')[0].replace(/^./, (ch) => ch.toUpperCase())]));
+}
+
 async function upsertAdminUser(env, email, patch) {
   const e = (email || '').toString().toLowerCase();
   const cur = (await getAdminUser(env, e)) || { email: e, approved: false, createdAt: new Date().toISOString() };
@@ -2248,10 +2256,8 @@ async function handleAdminBlueprints(request, env) {
     } catch { /* skip corrupt record */ }
   }
 
-  // Creator display names: one adminuser read per distinct teammate,
-  // overlapping the per-item enrichment below.
-  const creators = [...new Set(items.map((i) => (i.createdBy || '').toLowerCase()).filter((e) => e.includes('@')))];
-  const creatorsPromise = Promise.all(creators.map((e) => getAdminUser(env, e)));
+  // Creator display names, overlapping the per-item enrichment below.
+  const creatorsPromise = adminNames(env, items.map((i) => i.createdBy));
 
   await Promise.all(items.map(async (i) => {
     // Registry pages and templated drafts that have gone live (contentStatus
@@ -2285,9 +2291,7 @@ async function handleAdminBlueprints(request, env) {
   // the new /<companyId>/blueprint URL instead of the legacy path.
   const companies = await companiesPromise;
   const byBp = new Map(companies.filter((c) => c.blueprintId).map((c) => [c.blueprintId, c.id]));
-  const creatorRecs = await creatorsPromise;
-  const nameOf = new Map(creators.map((e, k) => [e, (creatorRecs[k] && creatorRecs[k].name)
-    || e.split('@')[0].replace(/^./, (ch) => ch.toUpperCase())]));
+  const nameOf = await creatorsPromise;
   for (const i of items) {
     i.companyId = byBp.get(i.id) || '';
     i.createdByName = nameOf.get((i.createdBy || '').toLowerCase()) || '';
@@ -5058,7 +5062,7 @@ async function handleAdminPipeline(request, env) {
           env.BLUEPRINT_AUTH.get(`bpsigned:${clean}`),
         ]);
         const value = pageValue || (draft && draft.content && draft.content.investment && draft.content.investment.total) || '';
-        return { id: co.blueprintId, num: reg ? reg.num : (tpl ? padCompanyNo(co.no) : ''), signed: !!signedRaw, value, draft: tpl && !draft.ready, url: `/blueprint/${co.blueprintId}/` };
+        return { id: co.blueprintId, num: reg ? reg.num : (tpl ? padCompanyNo(co.no) : ''), signed: !!signedRaw, value, draft: tpl && !draft.ready, url: `/blueprint/${co.blueprintId}/`, createdBy: (draft && draft.createdBy) || '' };
       })(),
       (async () => {
         if (!co.hasEstimate) return null;
@@ -5078,6 +5082,13 @@ async function handleAdminPipeline(request, env) {
       stage, estimate, discovery, blueprint,
     };
   }));
+  // Blueprint creator names for the cards (one read per distinct teammate).
+  const names = await adminNames(env, out.map((c) => c.blueprint && c.blueprint.createdBy));
+  for (const c of out) {
+    if (!c.blueprint) continue;
+    c.blueprint.createdByName = names.get((c.blueprint.createdBy || '').toLowerCase()) || '';
+    delete c.blueprint.createdBy;
+  }
   return json(200, { ok: true, companies: out });
 }
 
