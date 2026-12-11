@@ -1292,6 +1292,7 @@
 
   // The reward picker that opens above the chat bar.
   function RewardComposer({ chat, types, onCancel, onSent }) {
+    const isMobile = useIsMobile();
     const [type, setType] = useState('');
     const [amount, setAmount] = useState(0);
     const [bps, setBps] = useState(null);
@@ -1324,7 +1325,9 @@
       setText(`Hi ${firstName}, thank you for ${why}! Here's your Uncap appreciation gift: {link}`);
     }, [type, bpId, leadId]);
     const choose = (k) => { setType(k); setErr(''); const a = incAmounts(types[k]); setAmount(a.length === 1 ? a[0] : 0); };
-    const ready = kind && amount > 0 && (!kind.signed || bp) && (!kind.lead || lead) && !busy;
+    // What still blocks sending; a deal reward can't go out without its signed blueprint.
+    const missing = !kind ? '' : kind.signed && !bp ? 'Choose the signed blueprint this deal is for.' : kind.lead && !lead ? 'Choose the lead this reward is for.' : !(amount > 0) ? 'Enter an amount.' : '';
+    const ready = kind && !missing && !busy;
     const send = async () => {
       if (!window.confirm(`Send a ${incMoney(amount)} ${kind.label} reward to ${chat.contact.name} by text?`)) return;
       setBusy(true); setErr('');
@@ -1337,7 +1340,7 @@
           <span style={S.eyebrow}>Insert reward</span>
           <button type="button" onClick={onCancel} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36 }}>Cancel</button>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : `repeat(${Object.keys(types).length}, minmax(0, 1fr))`, gap: 8 }}>
           {Object.keys(types).map((k) => {
             const on = type === k, t = types[k], a = incAmounts(t);
             return (
@@ -1364,8 +1367,8 @@
         ) : null}
         {kind && kind.signed ? (
           <div>
-            <label style={S.label}>Signed blueprint</label>
-            <select style={S.input} value={bpId} onChange={(e) => setBpId(e.target.value)} disabled={!bps}>
+            <label style={S.label}>Signed blueprint <span style={{ color: '#B3261E' }}>· required</span></label>
+            <select style={{ ...S.input, borderColor: bp ? T.line : '#E0A39C' }} required value={bpId} onChange={(e) => setBpId(e.target.value)} disabled={!bps}>
               <option value="">{!bps ? 'Loading blueprints…' : bps.length ? 'Choose the signed blueprint' : 'No signed blueprints yet'}</option>
               {(bps || []).map((b) => <option key={b.id} value={b.id}>{(b.num ? b.num + ' · ' : '') + b.name}</option>)}
             </select>
@@ -1402,7 +1405,8 @@
         ) : null}
         {err ? <div style={{ color: '#B3261E', fontFamily: T.mono, fontSize: 12 }}>{err}</div> : null}
         {kind ? (
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            {missing ? <span style={{ fontFamily: T.sans, fontSize: 12.5, color: '#B3261E' }}>{missing}</span> : null}
             <button type="button" style={{ ...S.btnLime, opacity: ready ? 1 : 0.5 }} disabled={!ready} onClick={send}>{busy ? 'Sending…' : `Text ${amount ? incMoney(amount) + ' ' : ''}reward`}</button>
           </div>
         ) : null}
