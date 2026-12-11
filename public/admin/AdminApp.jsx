@@ -1560,19 +1560,61 @@
         </div>
       </div>
     );
-    const pane = chatId
-      ? <IncentiveChat id={chatId} types={(data && data.types) || {}} me={me} onBack={() => go('')} onChanged={load} onDeleted={() => { go(''); load(); }}/>
-      : <div style={{ margin: 'auto', padding: 40, textAlign: 'center', color: T.fg3, fontFamily: T.sans, fontSize: 14 }}>Pick a chat, or start one with + New incentive.</div>;
+    // Default view: every reward sent; each row opens that partner's chat.
+    const byId = Object.fromEntries(chats.map((c) => [c.id, c]));
+    const rows = ((data && data.incentives) || []).map((r) => {
+      const cid = r.chatId || (r.receiver && r.receiver.id) || '';
+      const chat = byId[cid];
+      return { ...r, cid: chat ? cid : '', partner: (r.receiver && r.receiver.name) || (chat && chat.name) || 'Partner', company: (chat && chat.company) || '', ref: r.blueprintName || r.leadName || '', isLead: !r.blueprintName && !!r.leadName };
+    });
+    const dim = { color: T.fg3 };
+    const refCell = (r) => r.ref ? <>{r.ref}{r.isLead ? <span style={{ ...dim, fontFamily: T.mono, fontSize: 10.5 }}> · LEAD</span> : null}</> : <span style={dim}>-</span>;
+    const openBtn = (r) => <button type="button" style={{ ...S.btnGhost, minHeight: 40, opacity: r.cid ? 1 : 0.45 }} disabled={!r.cid} onClick={(e) => { e.stopPropagation(); go(r.cid); }}>Open</button>;
+    const rewardList = data === null ? <div style={{ padding: 20, ...dim, fontFamily: T.sans, fontSize: 13 }}>Loading…</div>
+      : rows.length === 0 ? <div style={{ padding: 40, textAlign: 'center', ...dim, fontFamily: T.sans, fontSize: 14 }}>{data.error || 'No incentives sent yet. Start one with + New incentive.'}</div>
+      : isMobile ? rows.map((r) => (
+        <div key={r.id} onClick={() => r.cid && go(r.cid)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderBottom: `1px solid ${T.line}`, cursor: r.cid ? 'pointer' : 'default' }}>
+          <div style={{ flex: '1 1 auto', minWidth: 0, fontFamily: T.sans }}>
+            <div style={{ fontWeight: 700, fontSize: 14, color: T.fg1 }}>{r.partner}{r.company ? <span style={{ fontWeight: 500, ...dim }}> · {r.company}</span> : null}</div>
+            <div style={{ marginTop: 3, fontSize: 12.5, color: T.fg2 }}>{refCell(r)}</div>
+            <div style={{ marginTop: 3, fontSize: 12.5, ...dim }}><b style={{ color: T.fg1 }}>{incMoney(r.amount)}</b> · {r.label} · {incWhen(r.sentAt)}</div>
+          </div>
+          {openBtn(r)}
+        </div>
+      )) : (
+        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <thead><tr><th style={S.th}>Partner</th><th style={S.th}>Company</th><th style={S.th}>Blueprint</th><th style={S.th}>Incentive</th><th style={{ ...S.th, textAlign: 'right' }}></th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id} onClick={() => r.cid && go(r.cid)} style={{ cursor: r.cid ? 'pointer' : 'default' }}>
+                <td style={{ ...S.td, fontWeight: 700 }}>{r.partner}</td>
+                <td style={S.td}>{r.company || <span style={dim}>-</span>}</td>
+                <td style={S.td}>{refCell(r)}</td>
+                <td style={S.td}><b>{incMoney(r.amount)}</b><div style={{ marginTop: 2, fontSize: 12, ...dim }}>{r.label} · {incWhen(r.sentAt)}</div></td>
+                <td style={{ ...S.td, textAlign: 'right', verticalAlign: 'middle' }}>{openBtn(r)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      );
+    const pane = <IncentiveChat id={chatId} types={(data && data.types) || {}} me={me} onBack={() => go('')} onChanged={load} onDeleted={() => { go(''); load(); }}/>;
+    const newBtn = <button type="button" style={{ ...S.btnLime, opacity: cfg.ready ? 1 : 0.5 }} disabled={!cfg.ready} onClick={() => setOpen(true)}>+ New incentive</button>;
+    const action = <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      {chatId ? <button type="button" style={S.btnGhost} onClick={() => go('')}>← All incentives</button>
+        : chats.length ? <button type="button" style={S.btnGhost} onClick={() => go(chats[0].id)}>Chats</button> : null}
+      {newBtn}
+    </div>;
     return (
       <Page>
         {isMobile && chatId ? null : <>
-        <PageHead eyebrow="Referrals" title="Incentives" action={<button type="button" style={{ ...S.btnLime, opacity: cfg.ready ? 1 : 0.5 }} disabled={!cfg.ready} onClick={() => setOpen(true)}>+ New incentive</button>}/>
+        <PageHead eyebrow="Referrals" title="Incentives" action={action}/>
         {data && !cfg.ready ? <IncentiveSetup cfg={cfg} me={me}/> : null}
         </>}
         {cfg.sandbox && !(isMobile && chatId) ? <div style={{ ...S.card, padding: '10px 14px', marginBottom: 16, fontFamily: T.mono, fontSize: 11, color: T.fg2 }}>SANDBOX · rewards go to Tremendous test mode, no money moves</div> : null}
-        <div style={{ ...S.card, overflow: 'hidden', height: isMobile ? (chatId ? 'calc(100dvh - 124px)' : 'calc(100dvh - 300px)') : 'calc(100vh - 230px)', minHeight: 460, display: isMobile ? 'flex' : 'grid', gridTemplateColumns: '300px minmax(0, 1fr)', flexDirection: 'column' }}>
-          {isMobile ? (chatId ? pane : list) : <>{list}<div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>{pane}</div></>}
-        </div>
+        {!chatId ? <div style={{ ...S.card, overflow: 'hidden' }}>{rewardList}</div> : (
+        <div style={{ ...S.card, overflow: 'hidden', height: isMobile ? 'calc(100dvh - 124px)' : 'calc(100vh - 230px)', minHeight: 460, display: isMobile ? 'flex' : 'grid', gridTemplateColumns: '300px minmax(0, 1fr)', flexDirection: 'column' }}>
+          {isMobile ? pane : <>{list}<div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>{pane}</div></>}
+        </div>)}
         {open ? <NewIncentive onClose={() => setOpen(false)} onOpen={(id) => { setOpen(false); go(id); load(); }}/> : null}
       </Page>
     );

@@ -160,7 +160,9 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   only): every incentive is a TEXT CHAT over our Quo (ex-OpenPhone) line.
   "+ New incentive" searches ALL Attio people (`searchContacts`); a contact
   with no phone must get one first, saved back onto their Attio record
-  (`addContactPhone`, PATCH appends). The chat (`/admin/incentives/<attio id>`)
+  (`addContactPhone`, PATCH appends). `/admin/incentives` opens on a list of every reward
+  sent (Partner, Company, Blueprint or lead, amount, Open); Open goes to that
+  partner's chat (`/admin/incentives/<attio id>`), which
   texts back and forth through Quo (messages are read from Quo, polled every
   6s while open, never stored in KV). "+ Reward" in the chat bar makes a
   Tremendous LINK reward and Quo texts the message with `{link}` filled in.
