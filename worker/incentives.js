@@ -17,10 +17,12 @@
 // blueprint for reference and "lead" types a company from the Attio Leads
 // list (the server checks both). "custom" takes a typed amount; "owner"
 // types are sent and seen only by INCENTIVE_PRIVATE_VIEWERS (index.js).
+// `desc` is the one-liner shown under each reward in the picker.
 export const INCENTIVE_TYPES = {
-  partner_deal: { amount: 1000, label: 'Partner Deal', signed: true },
-  support_deal: { amount: 250, label: 'Support Deal', signed: true },
-  referral_lead: { amount: 50, label: 'Referral Lead', lead: true },
+  partner_led: { amount: 1000, label: 'Partner-Led Deal', signed: true, desc: 'A deal this partner introduces and helps Uncap close.' },
+  partner_supported: { amount: 250, label: 'Partner-Supported Deal', signed: true, desc: 'A deal another partner introduces and this partner helps Uncap close.' },
+  partner_assisted: { amount: 100, label: 'Partner-Assisted Deal', signed: true, desc: 'A deal Uncap originates and this partner helps close.' },
+  partner_referral: { amount: 50, label: 'Partner-Referral Lead', lead: true, desc: 'A qualified lead this partner refers to Uncap.' },
   custom: { custom: true, max: 10000, label: 'Custom Reward', owner: true },
 };
 

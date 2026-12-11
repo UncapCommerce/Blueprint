@@ -162,8 +162,10 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   texts back and forth through Quo (messages are read from Quo, polled every
   6s while open, never stored in KV). "+ Reward" in the chat bar makes a
   Tremendous LINK reward and Quo texts the message with `{link}` filled in.
-  `INCENTIVE_TYPES`: Partner Deal $1,000 and Support Deal $250 (signed
-  types: need a signed blueprint for reference), Referral Lead $50 (needs a
+  `INCENTIVE_TYPES` (each with a `desc` line shown in the picker):
+  Partner-Led Deal $1,000, Partner-Supported Deal $250 and Partner-Assisted
+  Deal $100 (signed types: need a signed blueprint for reference),
+  Partner-Referral Lead $50 (needs a
   company from the Attio "Leads" list, slug `prospects`, loaded by
   `loadLeads` and cached 10 min at `incentives:leads`; route `/leads`), and
   Custom Reward (any amount up to $10k; sent and seen only by

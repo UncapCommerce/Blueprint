@@ -1279,13 +1279,14 @@
           <span style={S.eyebrow}>Insert reward</span>
           <button type="button" onClick={onCancel} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36 }}>Cancel</button>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
           {Object.keys(types).map((k) => {
             const on = type === k, t = types[k], a = incAmounts(t);
             return (
               <button key={k} type="button" onClick={() => choose(k)} style={{ textAlign: 'left', minHeight: 50, padding: '8px 11px', borderRadius: 6, cursor: 'pointer', border: `1px solid ${on ? T.black : T.line}`, background: on ? T.black : T.paper, color: on ? '#fff' : T.fg1 }}>
                 <span style={{ display: 'block', fontFamily: T.sans, fontWeight: 700, fontSize: 13 }}>{t.label}</span>
                 <span style={{ display: 'block', fontFamily: T.mono, fontSize: 11.5, marginTop: 2, color: on ? T.signal : T.fg3 }}>{t.custom ? 'Any amount' : a.map(incMoney).join(' / ')}{t.owner ? ' · private' : ''}</span>
+                {t.desc ? <span style={{ display: 'block', fontFamily: T.sans, fontSize: 12, lineHeight: 1.35, marginTop: 5, color: on ? 'rgba(255,255,255,0.75)' : T.fg2 }}>{t.desc}</span> : null}
               </button>
             );
           })}
