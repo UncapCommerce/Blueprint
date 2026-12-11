@@ -366,7 +366,7 @@ function BPSummary() {
           { v: '16 weeks', l: 'Estimated timeline to launch on Shopify' },
           { v: 'B2B-first', l: 'Location pricing, net terms and accounts for business buyers' },
           { v: 'Simplified', l: 'Sidekick-friendly system to self-manage your store' },
-          { v: 'Integrated', l: 'QuickBooks Online, your logistics platform, AfterShip and Avalara' }
+          { v: 'Integrated', l: 'QuickBooks Online, AfterShip, Avalara, and order webhooks out' }
         ].map((s, i) => (
           <div key={i} style={{
             padding: 'clamp(24px, 3vw, 36px)',
@@ -682,9 +682,9 @@ function BPScope() {
     { code: '02', t: 'Experience Design', d: 'Conversion-led UX/UI built from your brand guidelines, on web and mobile.' },
     { code: '03', t: 'Solution Architecture', d: 'A future-proof tech stack, systems, and integrations, engineered for scale and security.' },
     { code: '04', t: 'B2B Enablement',    d: 'Login with location pricing, net 15/30 terms, credit applications, and online invoices.' },
-    { code: '05', t: 'Pallet Builder App', d: 'Your DIY pallet builder with 3D preview, rebuilt as a custom Shopify app.' },
-    { code: '06', t: 'B2B Subscription App', d: 'Recurring B2B orders, schedules, and terms, managed in a custom Shopify app.' },
-    { code: '07', t: 'Integrations',      d: 'QuickBooks Online, your new logistics platform, AfterShip tracking, and Avalara tax.' },
+    { code: '05', t: 'Pallet Builder', d: 'Custom Shopify app: your DIY pallet builder with 3D preview, rebuilt for Shopify.' },
+    { code: '06', t: 'B2B Subscriptions', d: 'Custom Shopify app: recurring B2B orders, schedules, and terms.' },
+    { code: '07', t: 'Integrations',      d: 'QuickBooks Online, AfterShip, Avalara, and order webhooks to your logistics platform.' },
     { code: '08', t: 'Data Migration',    d: 'Customers, companies, orders, and about 3 years of history, plus SEO redirects.' },
     { code: '09', t: 'Launch & Hypercare Support',  d: 'Rigorous QA, an off-hours cutover runbook, and 30 days of dedicated post-launch hypercare.', kind: 'base' }
   ];
@@ -778,13 +778,14 @@ function BPGantt() {
     ] },
     { name: 'Production', range: 'WK 05–14', tasks: [
       { n: '05', t: 'Store & B2B Build',          tag: 'Catalog · Zones · Accounts · Terms', s: 5, e: 12, range: 'W5–12' },
-      { n: '06', t: 'Pallet Builder App',         tag: 'Builder · 3D preview · Subscriptions', s: 5, e: 12, range: 'W5–12' },
-      { n: '07', t: 'Integrations',               tag: 'QuickBooks · Logistics · AfterShip · Avalara', s: 8, e: 13, range: 'W8–13' },
-      { n: '08', t: 'Data Migration',             tag: 'Migrate',  s: 9, e: 13, range: 'W9–13' },
-      { n: '09', t: 'QA & Testing',               tag: 'Verify',   s: 12, e: 14, range: 'W12–14' }
+      { n: '06', t: 'Pallet Builder',             tag: 'Custom app · 3D preview', s: 5, e: 11, range: 'W5–11' },
+      { n: '07', t: 'B2B Subscriptions',          tag: 'Custom app · Recurring orders', s: 7, e: 12, range: 'W7–12' },
+      { n: '08', t: 'Integrations',               tag: 'QuickBooks · AfterShip · Avalara · Order webhooks', s: 8, e: 13, range: 'W8–13' },
+      { n: '09', t: 'Data Migration',             tag: 'Migrate',  s: 9, e: 13, range: 'W9–13' },
+      { n: '10', t: 'QA & Testing',               tag: 'Verify',   s: 12, e: 14, range: 'W12–14' }
     ] },
     { name: 'Audit', range: 'WK 14–16', tasks: [
-      { n: '10', t: 'Client UAT & Launch',        tag: 'Go-live · off-hours cutover',  s: 14, e: 16, range: 'W14–16' }
+      { n: '11', t: 'Client UAT & Launch',        tag: 'Go-live · off-hours cutover',  s: 14, e: 16, range: 'W14–16' }
     ] }
   ];
   return (
@@ -1612,8 +1613,8 @@ function BPTechStack() {
     { name: 'Shopify Checkout Blocks',     fn: 'Checkout customizations',             pri: 'launch', cost: 'Free' },
     { name: 'Shopify Flow',                fn: 'High-value order review & automation', pri: 'launch', cost: 'Free' },
     { name: 'Shopify Knowledge Base',      fn: 'Help center & self-service',          pri: 'launch', cost: 'Free' },
-    { name: 'Pallet Builder App',          fn: 'Custom app: DIY pallet builder + 3D preview', pri: 'start', cost: '$18k build' },
-    { name: 'B2B Subscription App',        fn: 'Custom app: recurring B2B orders',    pri: 'start', cost: '$24k build' },
+    { name: 'Pallet Builder',              fn: 'Custom app: DIY pallet builder + 3D preview', pri: 'start', cost: '$18k build' },
+    { name: 'B2B Subscriptions',           fn: 'Custom app: recurring B2B orders',    pri: 'start', cost: '$24k build' },
     { name: 'Avalara AvaTax',              fn: 'Sales tax + filing, 28 nexus states',  pri: 'launch', cost: 'TBD' },
     { name: 'Sufio',                       fn: 'PDF invoices for B2B',                pri: 'launch', cost: 'TBD' },
     { name: 'AfterShip',                   fn: 'Order tracking to customers',         pri: 'launch', cost: 'Existing' },
@@ -1646,7 +1647,7 @@ function BPTechStack() {
         {(() => {
           const layers = [
             { tier:'04', name:'Growth & Intelligence', note:'After launch', tools:[['Shopify Flow','launch'],['Shopify Knowledge Base','launch'],['AfterShip','launch']] },
-            { tier:'03', name:'Experience & Engagement', note:'Customer-facing', tools:[['Shopify Search & Discovery','launch'],['Shopify Checkout Blocks','launch'],['Pallet Builder App','start'],['B2B Subscription App','start']] },
+            { tier:'03', name:'Experience & Engagement', note:'Customer-facing', tools:[['Shopify Search & Discovery','launch'],['Shopify Checkout Blocks','launch'],['Pallet Builder','start'],['B2B Subscriptions','start']] },
             { tier:'02', name:'Data & Integration', note:'System of record', tools:[['QuickBooks Online sync','launch'],['Avalara AvaTax','launch'],['Sufio','launch'],['Matrixify','start']] },
             { tier:'01', name:'Commerce Core', note:'Foundation', tools:[['Shopify Plus','start'],['Shopify Payments','start']], core:true }
           ];
@@ -1744,7 +1745,7 @@ function BPTechStack() {
   );
 }
 
-// ── Shared Shopify admin left navigation (Pallet Builder app) ─────────
+// ── Shared Shopify admin left navigation (Pallet Builder + B2B Subscriptions apps) ─────────
 function ShopAdminNav({ activeApp }) {
   const pFont = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
   const I = (p) => <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink:0 }}>{p}</svg>;
@@ -1790,7 +1791,14 @@ function ShopAdminNav({ activeApp }) {
       <AppParent label="Pallet Builder" glyph="▦" open={activeApp==='builder'}/>
       {activeApp==='builder' && <>
         <Child label="Builder rules" active/>
-        <Child label="Subscriptions"/>
+        <Child label="Products"/>
+        <Child label="Settings"/>
+      </>}
+      {/* B2B Subscriptions (custom app) — expandable */}
+      <AppParent label="B2B Subscriptions" glyph="↻" open={activeApp==='subs'}/>
+      {activeApp==='subs' && <>
+        <Child label="Subscriptions" active/>
+        <Child label="Schedules"/>
         <Child label="Settings"/>
       </>}
     </div>
@@ -1983,8 +1991,8 @@ const BP_BUILD_ROWS = [
 // Waterpallets: one fixed price built from three line items (Denis, Dec 10).
 const BP_LINES = [
   { t: 'Shopify build', d: 'Core implementation: storefront, B2B, zones, migration, launch.', price: 56000 },
-  { t: 'Pallet builder app', d: 'The DIY pallet builder with 3D preview, rebuilt as a Shopify app.', price: 18000 },
-  { t: 'B2B subscription app', d: 'Recurring B2B orders managed in the same custom app.', price: 24000 }
+  { t: 'Pallet Builder', d: 'Custom app: the DIY pallet builder with 3D preview, rebuilt for Shopify.', price: 18000 },
+  { t: 'B2B Subscriptions', d: 'Custom app: recurring B2B orders, schedules, and terms.', price: 24000 }
 ];
 // Buffer Allowance: hours at a discounted rate ($145 list).
 const BP_BUFFER_HOURS = 140;
@@ -1995,7 +2003,7 @@ const bpK = (n) => '$' + (n / 1000).toLocaleString('en-US') + 'k';
 const bpPick = { build: 'fixed' };
 function bpQuote() {
   const total = BP_LINES.reduce((a, l) => a + l.price, 0);
-  return { build: { id: 'fixed', name: 'Shopify Plus', price: total }, total, summary: 'Shopify build + pallet builder app + B2B subscription app' };
+  return { build: { id: 'fixed', name: 'Shopify Plus', price: total }, total, summary: 'Shopify build + Pallet Builder + B2B Subscriptions' };
 }
 function bpPublishQuote() {
   const q = bpQuote();
@@ -2087,17 +2095,24 @@ function BPIntegrations() {
     ['Katy ISD Athletics', 'Full pallet · monthly', 'Net 15', 'Active'],
     ['Lone Star Offices', 'Half pallet · weekly', 'Prepaid', 'Paused']
   ];
+  // Order flow; `ours` marks what Uncap builds. The rest is the client's.
   const flow = [
-    ['Shopify Plus', 'Orders, B2B, payments'],
-    ['Logistics platform', 'Your new system (webhooks / API)'],
-    ['Trucker Tools', 'Carrier tracking'],
-    ['AfterShip', 'Tracking to the customer']
+    ['Shopify Plus', 'Orders, B2B, payments, sent out by webhook / API', true],
+    ['Logistics platform', 'Your internal system', false],
+    ['Trucker Tools', 'Carrier tracking into your platform', false],
+    ['AfterShip', 'Tracking on the site and to the customer', true]
+  ];
+  const outScope = [
+    ['Logistics platform', 'Built and run by your team. We agree the webhook and API contract and send orders to it.'],
+    ['Trucker Tools', 'Stays connected to your logistics platform.'],
+    ['monday.com', 'Retires on your side as your platform comes online. We migrate its order and subscriber data.'],
+    ['Amazon', 'Stays on your own platform; not connected to Shopify.']
   ];
   const side = [
     ['QuickBooks Online', 'Orders, invoices, payments, and fees, so AR is right.'],
     ['Avalara AvaTax', 'Sales tax and filing across 28 nexus states.'],
-    ['Bottle deposits', 'Taxable surcharges by state, shown as their own line.'],
-    ['Amazon', 'Out of scope: stays on your own platform.']
+    ['AfterShip', 'Order tracking on the site and in customer emails.'],
+    ['Bottle deposits', 'Charged by state, shown as their own line.']
   ];
   const Lab = ({ children }) => (
     <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom:16 }}>
@@ -2106,18 +2121,18 @@ function BPIntegrations() {
     </div>
   );
   return (
-    <BPSection id="integrations" n="11" label="Custom app" tail="BUILT FOR PALLETS">
+    <BPSection id="integrations" n="11" label="Custom apps" tail="BUILT FOR PALLETS">
       <BPHeadline>
         Build the pallet,{' '}
         <BPSerif>then reorder it on schedule.</BPSerif>
       </BPHeadline>
       <p style={{ marginTop:'clamp(18px, 2.2vw, 26px)', maxWidth:660, fontFamily:'var(--font-serif)', fontSize:'clamp(15px, 1.3vw, 18px)', lineHeight:1.5, color:'var(--fg-2)' }}>
-        One custom Shopify app carries the two things off-the-shelf apps can&rsquo;t: the DIY pallet
-        builder with its 3D preview, rebuilt from your current React builder, and B2B subscription
-        management. Each custom pallet lands in the cart as one line listing its contents.
+        Two custom Shopify apps carry what off-the-shelf apps can&rsquo;t. Pallet Builder rebuilds
+        your DIY builder and its 3D preview from your current React app, and B2B Subscriptions runs recurring
+        orders for business accounts. Each custom pallet lands in the cart as one line listing its contents.
       </p>
 
-      {/* Storefront: the pallet builder */}
+      {/* App 1 · Pallet Builder (storefront) */}
       <div style={{ marginTop:'clamp(30px, 4vw, 52px)', border:'1px solid var(--line-2)', borderRadius:12, overflow:'hidden', background:'#FFFFFF', boxShadow:'0 24px 60px -32px rgba(10,10,10,0.45)' }}>
         <div style={{ display:'flex', alignItems:'center', gap:12, padding:'10px 16px', background:'#0D3153', color:'#FFFFFF' }}>
           <CoLogo h={22}/>
@@ -2162,9 +2177,9 @@ function BPIntegrations() {
         </div>
       </div>
 
-      {/* Admin: subscriptions in the same app */}
+      {/* App 2 · B2B Subscriptions (admin) */}
       <div style={{ marginTop:16, border:'1px solid var(--line-2)', borderRadius:12, overflow:'hidden', display:'grid', gridTemplateColumns:'minmax(0, 220px) minmax(0, 1fr)', background:'#F1F1F1' }}>
-        <ShopAdminNav activeApp="builder"/>
+        <ShopAdminNav activeApp="subs"/>
         <div style={{ padding:'clamp(16px, 2.2vw, 24px)', background:'#F1F1F1' }}>
           <div style={{ fontFamily:pFont, fontSize:'clamp(16px,1.6vw,20px)', fontWeight:700, color:'#1A1A1A' }}>Subscriptions</div>
           <div style={{ marginTop:12, background:'#FFFFFF', border:'1px solid #E3E3E3', borderRadius:12, overflow:'hidden' }}>
@@ -2177,7 +2192,7 @@ function BPIntegrations() {
               </div>
             ))}
           </div>
-          <div style={{ marginTop:10, fontFamily:pFont, fontSize:11, color:'#6B6B6B' }}>Sample accounts shown. Subscribers move over from monday.com.</div>
+          <div style={{ marginTop:10, fontFamily:pFont, fontSize:11, color:'#6B6B6B' }}>Sample accounts shown. Existing subscribers are migrated in.</div>
         </div>
       </div>
 
@@ -2186,25 +2201,41 @@ function BPIntegrations() {
         <div>
           <Lab>Order flow</Lab>
           <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
-            {flow.map(([t, d], i) => (
+            {flow.map(([t, d, ours], i) => (
               <div key={t} style={{ display:'grid', gridTemplateColumns:'28px minmax(0,1fr)', gap:12, alignItems:'center' }}>
-                <span style={{ width:26, height:26, borderRadius:999, background: i === 0 ? 'var(--uc-black)' : 'var(--uc-paper)', border:'1px solid var(--line-2)', color: i === 0 ? 'var(--uc-signal)' : 'var(--fg-1)', display:'inline-flex', alignItems:'center', justifyContent:'center', fontFamily:'var(--font-mono)', fontSize:10, fontWeight:700 }}>{i + 1}</span>
-                <span style={{ padding:'10px 14px', background:'var(--uc-paper)', border:'1px solid var(--line-1)', borderRadius:6 }}>
-                  <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:15, color:'var(--fg-1)' }}>{t}</span>
-                  <span style={{ fontFamily:'var(--font-serif)', fontSize:14, color:'var(--fg-2)' }}> · {d}</span>
+                <span style={{ width:26, height:26, borderRadius:999, background: ours ? 'var(--uc-black)' : 'var(--uc-paper)', border:'1px solid var(--line-2)', color: ours ? 'var(--uc-signal)' : 'var(--fg-1)', display:'inline-flex', alignItems:'center', justifyContent:'center', fontFamily:'var(--font-mono)', fontSize:10, fontWeight:700 }}>{i + 1}</span>
+                <span style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap', padding:'10px 14px', background: ours ? 'var(--uc-paper)' : 'transparent', border: ours ? '1px solid var(--line-1)' : '1px dashed var(--uc-stone-500)', borderRadius:6 }}>
+                  <span>
+                    <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:15, color:'var(--fg-1)' }}>{t}</span>
+                    <span style={{ fontFamily:'var(--font-serif)', fontSize:14, color:'var(--fg-2)' }}> · {d}</span>
+                  </span>
+                  <span style={{ marginLeft:'auto', fontFamily:'var(--font-mono)', fontSize:9.5, fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase', whiteSpace:'nowrap', padding:'3px 8px', borderRadius:4, background: ours ? 'var(--uc-signal)' : 'var(--uc-stone-200)', color: 'var(--uc-black)' }}>{ours ? 'Uncap scope' : 'Yours · out of scope'}</span>
                 </span>
               </div>
             ))}
           </div>
           <p style={{ margin:'14px 0 0', fontFamily:'var(--font-serif)', fontSize:14, lineHeight:1.5, color:'var(--fg-2)' }}>
-            monday.com retires as your logistics platform comes online. We agree the webhook and API
-            contract with your engineer early.
+            Uncap builds the Shopify side and sends orders out. Your logistics platform and Trucker
+            Tools stay with your team; we agree the webhook and API contract with your engineer early.
           </p>
         </div>
         <div>
           <Lab>Also connected</Lab>
           {side.map(([t, d]) => (
             <div key={t} style={{ padding:'12px 0', borderTop:'1px solid var(--line-1)' }}>
+              <span style={{ display:'block', fontFamily:'var(--font-display)', fontWeight:700, fontSize:15, color:'var(--fg-1)' }}>{t}</span>
+              <span style={{ display:'block', marginTop:3, fontFamily:'var(--font-serif)', fontSize:14, lineHeight:1.4, color:'var(--fg-2)' }}>{d}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Out of Uncap's scope */}
+      <div style={{ marginTop:'clamp(28px, 3.4vw, 44px)', padding:'clamp(20px, 2.6vw, 30px)', border:'1px dashed var(--uc-stone-500)', borderRadius:12 }}>
+        <Lab>Out of Uncap&rsquo;s scope</Lab>
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(220px, 1fr))', gap:'14px clamp(20px, 3vw, 36px)' }}>
+          {outScope.map(([t, d]) => (
+            <div key={t}>
               <span style={{ display:'block', fontFamily:'var(--font-display)', fontWeight:700, fontSize:15, color:'var(--fg-1)' }}>{t}</span>
               <span style={{ display:'block', marginTop:3, fontFamily:'var(--font-serif)', fontSize:14, lineHeight:1.4, color:'var(--fg-2)' }}>{d}</span>
             </div>
@@ -2226,7 +2257,7 @@ function BPMigration() {
     ['Customers & companies', 'Every buyer and B2B company, so customers log in to their history.'],
     ['Orders', 'About 3 years of orders from Ecwid, monday.com, and payment records.'],
     ['Products', 'About 211 SKUs, consolidated into product pages with options.'],
-    ['Subscriptions', 'Active B2B subscriptions moved into the custom app.']
+    ['Subscriptions', 'Active B2B subscriptions moved into the B2B Subscriptions app.']
   ];
   return (
     <BPSection id="migration" n="12" label="Migration" paper tail="MOVE WITHOUT LOSS" vec="bgVector2">
@@ -2337,7 +2368,7 @@ function BPDelivery() {
     { wk: 'WK 01', t: 'Kickoff + workshops', s: 'Zones, pricing, and builder rules agreed.' },
     { wk: 'WK 05', t: 'Design sign-off', s: 'Storefront and B2B flows approved.' },
     { wk: 'WK 08', t: 'Store alpha', s: 'Catalog, zones, and login in staging.' },
-    { wk: 'WK 12', t: 'Builder + integrations', s: 'Pallet builder and systems connected.' },
+    { wk: 'WK 12', t: 'Apps + integrations', s: 'Pallet Builder, B2B Subscriptions, and systems connected.' },
     { wk: 'WK 14', t: 'Migration + QA', s: 'Data moved, redirects, full QA pass.' },
     { wk: 'WK 16', t: 'Launch', s: 'Off-hours cutover + 30-day support begins.' }
   ];
@@ -2397,7 +2428,7 @@ function BPRiskAssessment() {
       d: 'A 16-week build from a mid-December kickoff, holidays included, runs past March 1.',
       m: 'The builder, catalog, zones, and B2B go first, and we sharpen the date after the workshops.' },
     { t: 'Logistics platform still in build', sev: 'Medium',
-      d: 'Orders flow to a new internal platform that is still a prototype.',
+      d: 'Orders flow to your internal platform, which your team is still building and is outside our scope.',
       m: 'Agree the webhook and API contract early, and test against a stand-in until it is ready.' },
     { t: 'Scope creep mid-build', sev: 'Low',
       d: 'New requests surface once the build is underway and pull at budget and timeline.',
@@ -2551,7 +2582,7 @@ function BPInvestment() {
     'B2B login, location catalogs, net terms, and credit applications',
     'Delivery zones, ZIP availability, and bottle deposits',
     'Flow review for high-value, out-of-pattern orders',
-    'QuickBooks Online, logistics platform, AfterShip, and Avalara connections',
+    'QuickBooks Online, AfterShip, and Avalara connections, plus order webhooks out',
     'Migration: customers, companies, orders, and about 3 years of history',
     'SEO and GEO rewrite with redirects, plus team training and handoff'
   ];
@@ -3302,7 +3333,7 @@ function BPNav() {
     { id: 'techstack',   n: '08', l: 'Architecture' },
     { id: 'b2b',         n: '09', l: 'Unified' },
     { id: 'agentic',     n: '10', l: 'Agentic' },
-    { id: 'integrations',n: '11', l: 'Custom app' },
+    { id: 'integrations',n: '11', l: 'Custom apps' },
     { id: 'migration',   n: '12', l: 'Migration' },
     { id: 'delivery',    n: '13', l: 'Delivery' },
     { id: 'risks',       n: '14', l: 'Risks' },
