@@ -443,6 +443,9 @@ export default {
     if (url.pathname === '/api/admin/incentives/tremendous' && request.method === 'GET') {
       return handleAdminTremendousHistory(request, env);
     }
+    if (url.pathname === '/api/admin/incentives/tremendous/raw' && request.method === 'GET') {
+      return handleAdminTremendousRaw(request, env);
+    }
     if (url.pathname === '/api/admin/incentives/tremendous/links' && request.method === 'POST') {
       return handleAdminTremendousLinks(request, env);
     }
@@ -3112,6 +3115,35 @@ async function handleAdminTremendousHistory(request, env) {
   } catch (err) {
     return json(502, { ok: false, error: err.message });
   }
+}
+
+// TEMPORARY (remove once the redemption fields are known): what Tremendous
+// returns for one real reward, its order and its row in /rewards, with links,
+// contact details and names blanked so the JSON is safe to share. ?id=<reward
+// id> picks a reward; default is the first one /rewards lists.
+async function handleAdminTremendousRaw(request, env) {
+  const sess = await getAdminSession(request, env);
+  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
+  if (!seesPrivateIncentives(sess.email)) return json(403, { ok: false, error: 'Owners only.' });
+  const base = env.TREMENDOUS_SANDBOX === '1' ? 'https://testflight.tremendous.com/api/v2' : 'https://www.tremendous.com/api/v2';
+  const get = async (path) => {
+    const resp = await fetch(base + path, { headers: { Authorization: `Bearer ${env.TREMENDOUS_API_KEY}` } });
+    return { status: resp.status, body: await resp.json().catch(() => null) };
+  };
+  const blank = (v, k = '') => /link|url|email|phone|name|token|key|address/i.test(k) && v != null && typeof v !== 'object' ? '[hidden]'
+    : Array.isArray(v) ? v.map((x) => blank(x))
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([kk, x]) => [kk, blank(x, kk)]))
+    : v;
+  const list = await get('/rewards');
+  const want = new URL(request.url).searchParams.get('id');
+  const rows = (list.body && list.body.rewards) || [];
+  const row = want ? rows.find((r) => r.id === want) || null : rows[0] || null;
+  const id = want || (row && row.id);
+  if (!id) return json(200, { ok: false, list: blank(list) });
+  const reward = await get(`/rewards/${encodeURIComponent(id)}`);
+  const orderId = (reward.body && reward.body.reward && reward.body.reward.order_id) || (row && row.order_id);
+  const order = orderId ? await get(`/orders/${encodeURIComponent(orderId)}`) : null;
+  return json(200, { ok: true, total: list.body && list.body.total_count, listRow: blank(row), reward: blank(reward), order: blank(order) });
 }
 
 // Redemption links for up to 20 rewards the history had none for (dashboard
