@@ -24,7 +24,7 @@ import { QUESTION_CATALOG } from "./discovery-questions.js";
 import { buildBlueprintContent } from "./blueprint-content.js";
 import { buildBlueprintSite } from "./blueprint-site.js";
 import { applyAttioEvents, attioMirror, attioWebhookSecret, ensureAttioWebhook, findCompanies, findPeople, syncAttioOnce, syncNewAttio } from "./attio-sync.js";
-import { INCENTIVE_TYPES, incentivesConfig, loadLeads, searchContacts, getContact, addContactPhone, normalizePhone, quoNumbers, quoSend, quoThread, sendTremendousReward, tremendousRewardLink, tremendousSetup } from "./incentives.js";
+import { INCENTIVE_TYPES, incentivesConfig, loadLeads, searchContacts, getContact, addContactPhone, normalizePhone, quoNumbers, quoSend, quoThread, sendTremendousReward, tremendousRewardLink, tremendousRewards, tremendousSetup } from "./incentives.js";
 
 const CODE_TTL_SECONDS       = 10 * 60;             // 10 minutes
 const SESSION_TTL_SECONDS    = 2 * 60 * 60;         // 2 hours (client blueprint sessions)
@@ -439,6 +439,9 @@ export default {
     }
     if (url.pathname === '/api/admin/incentives/message' && request.method === 'POST') {
       return handleAdminIncentiveMessage(request, env);
+    }
+    if (url.pathname === '/api/admin/incentives/tremendous' && request.method === 'GET') {
+      return handleAdminTremendousHistory(request, env);
     }
     if (url.pathname === '/api/admin/incentives/setup' && request.method === 'GET') {
       return handleAdminIncentiveSetup(request, env);
@@ -3084,6 +3087,27 @@ async function handleAdminIncentiveSetup(request, env) {
     env.QUO_API_KEY ? quoNumbers(env).catch(fail) : { error: 'Add QUO_API_KEY in the Cloudflare dashboard.' },
   ]);
   return json(200, { ok: true, tremendous, quo: quoLines, config: incentivesConfig(env) });
+}
+
+// Every gift card on the Tremendous account, ours or sent from its dashboard.
+// Private viewers only (it includes Custom Rewards). Rows Go sent are joined
+// to their record by reward id for the type and blueprint or lead.
+async function handleAdminTremendousHistory(request, env) {
+  const sess = await getAdminSession(request, env);
+  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
+  if (!seesPrivateIncentives(sess.email)) return json(403, { ok: false, error: 'Only Denis and Michael can see the full Tremendous history.' });
+  if (!env.TREMENDOUS_API_KEY) return json(400, { ok: false, error: 'Add TREMENDOUS_API_KEY in the Cloudflare dashboard.' });
+  try {
+    const [rewards, ours] = await Promise.all([tremendousRewards(env), listIncentives(env, sess.email)]);
+    const byReward = new Map(ours.filter((r) => r.rewardId).map((r) => [r.rewardId, r]));
+    for (const r of rewards) {
+      const g = byReward.get(r.id);
+      r.go = g ? { label: g.label, ref: g.blueprintName || g.leadName || '', chatId: g.chatId || '' } : null;
+    }
+    return json(200, { ok: true, rewards, sandbox: env.TREMENDOUS_SANDBOX === '1' });
+  } catch (err) {
+    return json(502, { ok: false, error: err.message });
+  }
 }
 
 // Admin-only: drop a history row (e.g. a test reward canceled in Tremendous)

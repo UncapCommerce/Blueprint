@@ -232,6 +232,27 @@ export async function tremendousRewardLink(env, rewardId) {
   return (data.reward && data.reward.link) || '';
 }
 
+// Every reward ever created on the Tremendous account (Go's and any sent from
+// the Tremendous dashboard). /rewards pages 100 at a time; after the first page
+// the rest are fetched together.
+export async function tremendousRewards(env) {
+  const page = async (offset) => {
+    const resp = await fetch(`${tremendousBase(env)}/rewards?offset=${offset}`, { headers: { Authorization: `Bearer ${env.TREMENDOUS_API_KEY}` } });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(`Tremendous: ${(data.errors && data.errors.message) || 'rewards failed (' + resp.status + ')'}`);
+    return data;
+  };
+  const first = await page(0);
+  const total = Math.min(first.total_count || 0, 5000);
+  const rest = [];
+  for (let o = 100; o < total; o += 100) rest.push(page(o));
+  const all = [first, ...(await Promise.all(rest))].flatMap((d) => d.rewards || []);
+  return all.map((r) => {
+    const v = r.value || {}, to = r.recipient || {}, d = r.delivery || {};
+    return { id: r.id, orderId: r.order_id || '', at: r.created_at || '', amount: v.denomination || 0, currency: v.currency_code || 'USD', name: to.name || '', email: to.email || '', phone: to.phone || '', method: d.method || '', status: d.status || '' };
+  }).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+
 // Setup helper for the Admin: proves the key works and lists the campaign and
 // funding-source ids to pick from.
 export async function tremendousSetup(env) {

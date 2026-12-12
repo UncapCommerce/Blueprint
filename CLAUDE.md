@@ -162,7 +162,10 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   with no phone must get one first, saved back onto their Attio record
   (`addContactPhone`, PATCH appends). `/admin/incentives` opens on a list of every reward
   sent (Partner, Company, Blueprint or lead, amount, Open); Open goes to that
-  partner's chat (`/admin/incentives/<attio id>`), which
+  partner's chat (`/admin/incentives/<attio id>`). Private viewers also get an
+  "All on Tremendous" tab: every gift card on the account read live from
+  Tremendous `/rewards` (`tremendousRewards`, nothing stored), joined to Go's
+  records by reward id, with a CSV download. The chat
   texts back and forth through Quo (messages are read from Quo, polled every
   6s while open, never stored in KV). "+ Reward" in the chat bar makes a
   Tremendous LINK reward and Quo texts the message with `{link}` filled in.
@@ -177,7 +180,7 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   everyone else). Blueprint/lead rewards pay once per blueprint-or-lead +
   type + contact. Attio, Quo and
   Tremendous calls live in `worker/incentives.js`; routes
-  `/api/admin/incentives{,/contacts,/leads,/phone,/chat,/chat/delete,/message,/reward,/link,/remove,/setup}`
+  `/api/admin/incentives{,/contacts,/leads,/phone,/chat,/chat/delete,/message,/reward,/link,/remove,/setup,/tremendous}`
   in `worker/index.js`. KV: `incchat:<attio id>` per chat (list metadata
   carries name/phone/last line so the inbox is one `list()`),
   `incentive:<newest-first ts>:<id>` per reward (with `chatId`),

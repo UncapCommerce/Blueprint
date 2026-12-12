@@ -1525,9 +1525,69 @@
     );
   }
 
+  // Every gift card on the Tremendous account (private viewers only), with a
+  // CSV download. Rows Go sent show their reward type and blueprint or lead.
+  function TremendousHistory({ go }) {
+    const isMobile = useIsMobile();
+    const [d, setD] = useState(null);
+    useEffect(() => { api('/api/admin/incentives/tremendous').then(setD).catch((e) => setD({ error: e.message })); }, []);
+    const dim = { color: T.fg3 };
+    const rows = (d && d.rewards) || [];
+    const day = (iso) => iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+    const via = (r) => r.go ? r.go.label + (r.go.ref ? ' · ' + r.go.ref : '') : 'Tremendous dashboard';
+    const who = (r) => r.name || r.email || r.phone || 'Unknown';
+    const total = rows.filter((r) => r.status !== 'FAILED').reduce((t, r) => t + (r.amount || 0), 0);
+    const csv = () => {
+      const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const lines = [['Date', 'Recipient', 'Phone', 'Email', 'Amount', 'Currency', 'Status', 'Delivery', 'Sent via', 'Reward ID', 'Order ID']]
+        .concat(rows.map((r) => [day(r.at), r.name, r.phone, r.email, r.amount, r.currency, r.status, r.method, via(r), r.id, r.orderId]));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([lines.map((l) => l.map(q).join(',')).join('\n')], { type: 'text/csv' }));
+      a.download = 'tremendous-gift-cards.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    const status = (s) => <span style={{ fontFamily: T.mono, fontSize: 10.5, color: s === 'FAILED' ? '#B3261E' : s === 'SUCCEEDED' ? '#2E7D32' : T.fg2 }}>{(s || '').toLowerCase()}</span>;
+    const open = (r) => r.go && r.go.chatId ? () => go(r.go.chatId) : undefined;
+    if (!d) return <div style={{ padding: 20, ...dim, fontFamily: T.sans, fontSize: 13 }}>Loading every gift card from Tremendous…</div>;
+    if (d.error) return <div style={{ padding: 20, color: '#B3261E', fontFamily: T.sans, fontSize: 13 }}>{d.error}</div>;
+    return (
+      <div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', padding: '12px 14px', borderBottom: `1px solid ${T.line}` }}>
+          <span style={{ fontFamily: T.sans, fontSize: 13, color: T.fg2 }}><b style={{ color: T.fg1 }}>{rows.length}</b> gift cards · <b style={{ color: T.fg1 }}>{incMoney(total)}</b> sent{d.sandbox ? ' · sandbox' : ''}</span>
+          {rows.length ? <button type="button" style={{ ...S.btnGhost, minHeight: 40 }} onClick={csv}>Download CSV</button> : null}
+        </div>
+        {!rows.length ? <div style={{ padding: 40, textAlign: 'center', ...dim, fontFamily: T.sans, fontSize: 14 }}>No gift cards on Tremendous yet.</div>
+          : isMobile ? rows.map((r) => (
+            <div key={r.id} onClick={open(r)} style={{ padding: '14px 16px', borderBottom: `1px solid ${T.line}`, fontFamily: T.sans, cursor: open(r) ? 'pointer' : 'default' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><b style={{ fontSize: 14, color: T.fg1 }}>{who(r)}</b><b style={{ fontSize: 14 }}>{incMoney(r.amount)}</b></div>
+              <div style={{ marginTop: 3, fontSize: 12.5, color: T.fg2 }}>{via(r)}</div>
+              <div style={{ marginTop: 3, fontSize: 12, ...dim }}>{day(r.at)} · {status(r.status)}</div>
+            </div>
+          )) : (
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead><tr><th style={S.th}>Date</th><th style={S.th}>Recipient</th><th style={S.th}>Sent via</th><th style={S.th}>Status</th><th style={{ ...S.th, textAlign: 'right' }}>Amount</th></tr></thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id} onClick={open(r)} style={{ cursor: open(r) ? 'pointer' : 'default' }}>
+                    <td style={{ ...S.td, fontFamily: T.mono, fontSize: 12, whiteSpace: 'nowrap' }}>{day(r.at)}</td>
+                    <td style={S.td}><b>{who(r)}</b>{r.phone || r.email ? <div style={{ marginTop: 2, fontSize: 12, ...dim }}>{r.phone || r.email}</div> : null}</td>
+                    <td style={S.td}>{via(r)}</td>
+                    <td style={S.td}>{status(r.status)}</td>
+                    <td style={{ ...S.td, textAlign: 'right', fontWeight: 700 }}>{incMoney(r.amount)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+      </div>
+    );
+  }
+
   function Incentives({ me }) {
     const isMobile = useIsMobile();
     const [data, setData] = useState(null);
+    const [tab, setTab] = useState('go');
     const [open, setOpen] = useState(false);
     const [chatId, setChatId] = useState(incChatPath);
     const load = () => api('/api/admin/incentives').then(setData).catch((e) => setData({ chats: [], types: {}, config: { ready: false, missing: [] }, error: e.message }));
@@ -1612,7 +1672,14 @@
         {data && !cfg.ready ? <IncentiveSetup cfg={cfg} me={me}/> : null}
         </>}
         {cfg.sandbox && !(isMobile && chatId) ? <div style={{ ...S.card, padding: '10px 14px', marginBottom: 16, fontFamily: T.mono, fontSize: 11, color: T.fg2 }}>SANDBOX · rewards go to Tremendous test mode, no money moves</div> : null}
-        {!chatId ? <div style={{ ...S.card, overflow: 'hidden' }}>{rewardList}</div> : (
+        {!chatId && data && data.types && data.types.custom ? (
+          <div style={{ display: 'inline-flex', gap: 4, padding: 4, marginBottom: 12, borderRadius: 8, background: T.paper, border: `1px solid ${T.line}` }}>
+            {[['go', 'Sent from Go'], ['all', 'All on Tremendous']].map(([k, l]) => (
+              <button key={k} type="button" onClick={() => setTab(k)} style={{ minHeight: 36, padding: '0 14px', border: 'none', borderRadius: 6, cursor: 'pointer', fontFamily: T.sans, fontSize: 13, fontWeight: 650, background: tab === k ? T.black : 'transparent', color: tab === k ? '#fff' : T.fg2 }}>{l}</button>
+            ))}
+          </div>
+        ) : null}
+        {!chatId ? <div style={{ ...S.card, overflow: 'hidden' }}>{tab === 'all' && data && data.types && data.types.custom ? <TremendousHistory go={go}/> : rewardList}</div> : (
         <div style={{ ...S.card, overflow: 'hidden', height: isMobile ? 'calc(100dvh - 124px)' : 'calc(100vh - 230px)', minHeight: 460, display: isMobile ? 'flex' : 'grid', gridTemplateColumns: '300px minmax(0, 1fr)', flexDirection: 'column' }}>
           {isMobile ? pane : <>{list}<div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>{pane}</div></>}
         </div>)}
