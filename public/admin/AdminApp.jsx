@@ -2297,8 +2297,8 @@
         <a href={'/api/admin/company/file?id=' + encodeURIComponent(co.id) + '&fid=' + encodeURIComponent(f.fid)}
           style={{ flex: '1 1 auto', minWidth: 0, fontFamily: T.mono, fontSize: 11.5, color: T.fg1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textDecoration: 'none' }}>{f.name} ↓</a>
         <span style={{ fontFamily: T.mono, fontSize: 10, color: T.fg3, flexShrink: 0 }}>{f.size ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : ''}</span>
-        <button type="button" aria-label={'Delete ' + f.name} onClick={() => deleteFile(f.fid)}
-          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 22, height: 22, borderRadius: 999, border: 'none', background: T.line, color: T.fg1, cursor: 'pointer', fontSize: 11, lineHeight: 1, padding: 0, flexShrink: 0 }}>✕</button>
+        {me && me.canDelete ? <button type="button" aria-label={'Delete ' + f.name} onClick={() => deleteFile(f.fid)}
+          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 22, height: 22, borderRadius: 999, border: 'none', background: T.line, color: T.fg1, cursor: 'pointer', fontSize: 11, lineHeight: 1, padding: 0, flexShrink: 0 }}>✕</button> : null}
       </div>
     );
 

@@ -617,18 +617,39 @@
       }));
     }, [activeStepIdx, scale, contentH, fontsReady, sceneReady]);
 
-    // Admin autosave (debounced). Clients persist only on Submit.
+    // Admin autosave (debounced; live dictation changes a field every few
+    // seconds). Clients persist only on Submit. An unchanged body is not
+    // re-sent; a failed save isn't remembered, so the next change retries it.
+    const lastSaved = useRef('');
+    const pendingSave = useRef('');
+    // Leaving the page inside the debounce window still saves (keepalive
+    // outlives the page).
+    useEffect(() => {
+      const flush = () => {
+        const body = pendingSave.current;
+        if (!body || body === lastSaved.current) return;
+        pendingSave.current = '';
+        fetch('/api/discovery/answers', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'content-type': 'application/json' }, body }).catch(() => {});
+      };
+      window.addEventListener('pagehide', flush);
+      return () => window.removeEventListener('pagehide', flush);
+    }, []);
     const scheduleSave = useCallback((nextAnswers, aIdx, uIdx) => {
       if (!isAdmin) return;
       setSaveState('saving');
       if (saveTimer.current) clearTimeout(saveTimer.current);
+      pendingSave.current = JSON.stringify({ handle: HANDLE, answers: nextAnswers, activeStepIdx: aIdx, unlockedIdx: uIdx });
       saveTimer.current = setTimeout(async () => {
+        const body = pendingSave.current;
+        pendingSave.current = '';
+        if (!body || body === lastSaved.current) { setSaveState(''); return; }
         try {
-          await api('/api/discovery/answers', { method: 'POST', body: JSON.stringify({ handle: HANDLE, answers: nextAnswers, activeStepIdx: aIdx, unlockedIdx: uIdx }) });
+          await api('/api/discovery/answers', { method: 'POST', body });
+          lastSaved.current = body;
           setSaveState('saved');
           setTimeout(() => setSaveState((s) => (s === 'saved' ? '' : s)), 1600);
         } catch (_) { setSaveState(''); }
-      }, 700);
+      }, 1500);
     }, [isAdmin]);
 
     const currentStep = () => steps[activeStepIdx];

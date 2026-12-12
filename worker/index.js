@@ -1995,6 +1995,11 @@ async function handleAdminMarkSigned(request, env) {
     return json(200, { ok: true, blueprintId: id, signature: null });
   }
 
+  // A manual mark never replaces a client's real digital signature (it is the
+  // audit trail, and it gates the signed-deal incentives).
+  const existing = await env.BLUEPRINT_AUTH.get(`bpsigned:${id}`, 'json').catch(() => null);
+  if (existing && existing.email) return json(409, { ok: false, error: 'This blueprint already has a digital signature.' });
+
   const record = {
     blueprintId: id,
     email: '',
@@ -2292,7 +2297,7 @@ async function handleAdminBlueprints(request, env) {
   const liveIds = new Set(items.map((i) => i.id));
   const liveNames = new Set(items.map((i) => normalizeBlueprintId(i.name)));
 
-  const draftList = await env.BLUEPRINT_AUTH.list({ prefix: 'bp:', limit: 100 });
+  const draftList = { keys: await listAllKeys(env, 'bp:') };
   const draftRecs = await Promise.all(draftList.keys.map((k) => env.BLUEPRINT_AUTH.get(k.name)));
   for (const raw of draftRecs) {
     if (!raw) continue;
@@ -4170,12 +4175,19 @@ async function handleDiscoveryRequestCode(request, env) {
   const emailRaw = (body.email || '').toString().trim();
   if (!emailRaw || emailRaw.length > 254 || !EMAIL_RE.test(emailRaw)) return json(400, { ok: false, error: 'Enter a valid email' });
   const email = emailRaw.toLowerCase();
+  // Per-IP limits first, so the allowlist answer below can't be used to probe
+  // which emails belong to a discovery at any speed.
+  const ip = clientIp(request);
+  if (!memoryLimit(`disccode:${ip}`, 10, 15 * 60)) return json(429, { ok: false, error: 'Too many code requests. Wait a few minutes and try again.' });
+  if (ip && !(await rateLimit(env, `disccode:ip:${ip}`, 10, 15 * 60))) {
+    return json(429, { ok: false, error: 'Too many code requests. Wait a few minutes and try again.' });
+  }
   const disc = await getDiscoveryByHandle(env, body.handle);
   if (!disc) return json(404, { ok: false, error: 'Discovery not found' });
 
   // Strict allowlist: only the clients assigned to this discovery (lead +
   // associated contacts) can ever request a passcode. The Uncap team opens
-  // it through the admin dashboard (cookie auth), not this gate — except the
+  // it through the admin dashboard (cookie auth), not this gate, except the
   // training demo, which any @uncap.com teammate can unlock by passcode.
   const allow = discoveryAllowlist(disc);
   const allowed = allow.includes(email) || (disc.demo && email.endsWith('@uncap.com'));
@@ -4183,11 +4195,6 @@ async function handleDiscoveryRequestCode(request, env) {
     return json(403, { ok: false, error: 'This discovery is restricted. Use the email it was sent to.' });
   }
   {
-    const ip = clientIp(request);
-    if (!memoryLimit(`disccode:${ip}`, 10, 15 * 60)) return json(429, { ok: false, error: 'Too many code requests. Wait a few minutes and try again.' });
-    if (ip && !(await rateLimit(env, `disccode:ip:${ip}`, 10, 15 * 60))) {
-      return json(429, { ok: false, error: 'Too many code requests. Wait a few minutes and try again.' });
-    }
     const okEmail = await rateLimit(env, `disccode:email:${disc.id}:${encodeURIComponent(email)}`, 3, 15 * 60);
     const okDay = await rateLimit(env, `disccode:day:${disc.id}:${encodeURIComponent(email)}`, 10, 24 * 60 * 60);
     if (!okEmail || !okDay) return json(429, { ok: false, error: 'Too many code requests. Wait a few minutes and try again.' });
@@ -4738,11 +4745,24 @@ async function putCompany(env, rec) {
   return rec;
 }
 
+// Every key under a prefix, following list() cursors, so a record past the
+// first page is never silently dropped.
+async function listAllKeys(env, prefix) {
+  const keys = [];
+  let cursor;
+  do {
+    const page = await env.BLUEPRINT_AUTH.list({ prefix, cursor, limit: 1000 });
+    keys.push(...page.keys);
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return keys;
+}
+
 async function listCompanies(env) {
   if (_coCacheJson && (Date.now() - _coCacheAt) < CO_CACHE_MS) {
     return JSON.parse(_coCacheJson); // fresh copy; callers may mutate
   }
-  const list = await env.BLUEPRINT_AUTH.list({ prefix: 'company:', limit: 500 });
+  const list = { keys: await listAllKeys(env, 'company:') };
   const rows = (await Promise.all(list.keys.map((k) => env.BLUEPRINT_AUTH.get(k.name).then((v) => {
     try { return JSON.parse(v); } catch { return null; }
   }).catch(() => null)))).filter(Boolean).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
@@ -5447,6 +5467,7 @@ async function handleAdminCompanyFileDelete(request, env) {
   try { body = await request.json(); } catch { return json(400, { ok: false, error: 'Invalid JSON' }); }
   const rec = await getCompany(env, body.id);
   if (!rec) return json(404, { ok: false, error: 'Company not found' });
+  if (!(await adminCanDelete(env, sess.email))) return json(403, { ok: false, error: 'Only Admin or Management can delete files.' });
   const fid = (body.fid || '').toString();
   await env.BLUEPRINT_AUTH.delete(`cofile:${rec.id}:${fid}`).catch(() => {});
   rec.files = (rec.files || []).filter((f) => f.fid !== fid);

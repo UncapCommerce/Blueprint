@@ -87,18 +87,20 @@ export async function syncAttio(env) {
   const [people, companies, entries] = await Promise.all([
     attioAll(env, '/objects/people/records/query'),
     attioAll(env, '/objects/companies/records/query'),
-    attioAll(env, `/lists/${LEADS_LIST}/entries/query`).catch(() => []),
+    // A Leads read that fails keeps the stored list rather than emptying it.
+    attioAll(env, `/lists/${LEADS_LIST}/entries/query`).catch(() => null),
   ]);
   const data = {
     people: people.map(slimPerson).filter((p) => p.id),
     companies: companies.map(slimCompany).filter((c) => c.id && (c.name || c.domain)),
-    leads: [...new Set(entries.map((e) => e.parent_record_id).filter(Boolean))],
+    leads: entries ? [...new Set(entries.map((e) => e.parent_record_id).filter(Boolean))] : null,
     at: new Date().toISOString(),
   };
   // Rewrite a list only when it changed, so a quiet run costs one small
   // write (the meta stamp, every 10 minutes).
-  const next = { [KEYS.people]: JSON.stringify(data.people), [KEYS.companies]: JSON.stringify(data.companies), [KEYS.leads]: JSON.stringify(data.leads) };
+  const next = { [KEYS.people]: JSON.stringify(data.people), [KEYS.companies]: JSON.stringify(data.companies), ...(data.leads ? { [KEYS.leads]: JSON.stringify(data.leads) } : {}) };
   const prev = await Promise.all(Object.keys(next).map((k) => env.BLUEPRINT_AUTH.get(k)));
+  if (!data.leads) data.leads = (await env.BLUEPRINT_AUTH.get(KEYS.leads, 'json')) || [];
   await Promise.all([
     ...Object.keys(next).filter((k, i) => prev[i] !== next[k]).map((k) => env.BLUEPRINT_AUTH.put(k, next[k])),
     env.BLUEPRINT_AUTH.put(KEYS.meta, JSON.stringify({ at: data.at, newAt: data.at, people: data.people.length, companies: data.companies.length })),

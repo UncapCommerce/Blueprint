@@ -129,7 +129,15 @@ export async function prefillAnswersFromTranscript(env, transcript, qids) {
       return `- ${q.id} · ${q.step} · ${q.label} → ${kind}`;
     }).join('\n')
     + (scoped ? '' : '\n- skuCountExact · Meta · The exact total SKU/product count, ONLY if the client stated one explicitly → digits with separators as said (e.g. "48,000"), or "" when not stated')
-    + `\n\n--- CALL TRANSCRIPT ---\n${text.slice(0, 300_000)}`;
+    + '\n\n--- CALL TRANSCRIPT ---\n';
+  // The sweep re-sends a transcript that only grows, every ~75s. Fixed 20k
+  // slices are separate blocks, so every slice already sent is byte-identical
+  // and the prompt cache (breakpoint on the last block, which looks back
+  // across earlier block boundaries) bills them as cache reads.
+  const body = text.slice(0, 300_000);
+  const blocks = [{ type: 'text', text: prompt }];
+  for (let i = 0; i < body.length; i += 20_000) blocks.push({ type: 'text', text: body.slice(i, i + 20_000) });
+  blocks[blocks.length - 1].cache_control = { type: 'ephemeral' };
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 120_000);
@@ -148,7 +156,7 @@ export async function prefillAnswersFromTranscript(env, transcript, qids) {
         max_tokens: scoped ? 2000 : 16000,
         thinking: { type: 'adaptive' },
         output_config: { format: { type: 'json_schema', schema: prefillSchema(scoped || undefined) } },
-        messages: [{ role: 'user', content: [{ type: 'text', text: prompt }] }],
+        messages: [{ role: 'user', content: blocks }],
       }),
     });
   } catch (e) {
