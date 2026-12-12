@@ -1555,8 +1555,12 @@
       setBusy(failed ? `${failed} link${failed === 1 ? '' : 's'} not available from Tremendous.` : '');
     };
     const copyAll = () => incCopy(rows.filter((r) => r.link).map((r) => `${who(r)} · ${incMoney(r.amount)} · ${day(r.at)}: ${r.link}`).join('\n'));
+    // The URL itself (opens in a new tab), plus a copy button.
     const linkCell = (r) => r.link
-      ? <button type="button" style={{ ...S.btnGhost, minHeight: 36, padding: '8px 12px' }} onClick={(e) => { e.stopPropagation(); incCopy(r.link); }}>Copy link</button>
+      ? <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          <a href={r.link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} title={r.link} style={{ flex: '1 1 auto', minWidth: 0, fontFamily: T.mono, fontSize: 11.5, color: '#2E5AAC', textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.link.replace(/^https?:\/\//, '')}</a>
+          <button type="button" style={{ ...S.btnGhost, flexShrink: 0, minHeight: 36, padding: '8px 12px' }} onClick={(e) => { e.stopPropagation(); incCopy(r.link); }}>Copy</button>
+        </span>
       : <span style={dim}>-</span>;
     const csv = () => {
       const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
@@ -1593,7 +1597,7 @@
             </div>
           )) : (
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead><tr><th style={S.th}>Date</th><th style={S.th}>Recipient</th><th style={S.th}>Sent via</th><th style={S.th}>Status</th><th style={{ ...S.th, textAlign: 'right' }}>Amount</th><th style={{ ...S.th, textAlign: 'right' }}>Link</th></tr></thead>
+              <thead><tr><th style={S.th}>Date</th><th style={S.th}>Recipient</th><th style={S.th}>Sent via</th><th style={S.th}>Status</th><th style={{ ...S.th, textAlign: 'right' }}>Amount</th><th style={S.th}>Link</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} onClick={open(r)} style={{ cursor: open(r) ? 'pointer' : 'default' }}>
@@ -1602,7 +1606,7 @@
                     <td style={S.td}>{via(r)}</td>
                     <td style={S.td}>{status(r.status)}</td>
                     <td style={{ ...S.td, textAlign: 'right', fontWeight: 700 }}>{incMoney(r.amount)}</td>
-                    <td style={{ ...S.td, textAlign: 'right', whiteSpace: 'nowrap' }}>{linkCell(r)}</td>
+                    <td style={{ ...S.td, width: '30%', maxWidth: 0 }}>{linkCell(r)}</td>
                   </tr>
                 ))}
               </tbody>
