@@ -217,7 +217,9 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   **cron** (`[triggers] crons = ["* * * * *"]` in `wrangler.toml`, the
   `scheduled` handler) pulls only records created since the last minute
   (`syncNewAttio`, `created_at` filter) and every 10th minute runs a full
-  re-check (`syncAttio`) that rewrites a list only if it changed.
+  re-check (`syncAttio`) that rewrites a list only if it changed; an idle
+  minute writes nothing to KV, patches write only real changes, and the
+  webhook check (`ensureAttioWebhook`) runs hourly.
   `attioMirror(env, ctx)` serves the copy from isolate memory/KV and catches
   up in the background if a minute was missed (only the very first read
   ever waits). Every Attio picker
@@ -299,6 +301,15 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   the pinned wrangler 3.x — local worker smoke tests fail at startup
   with "No such module". Validate with `wrangler deploy --dry-run` plus
   a babel-transform of changed JSX instead
+- **Cache headers live in the Worker**: with `run_worker_first = true`,
+  Cloudflare does not apply `public/_headers` to responses the Worker returns,
+  so `assetCaching` in `worker/index.js` sets them (vendor/fonts/`*/assets/`
+  and `?v=<deploy hash>` .js/.css immutable, `BlueprintTemplate/assets` one
+  day, HTML must-revalidate). Change both together
+- KV list() pages stop at 1000 keys: use `listAllKeys` (follows cursors) for
+  any scan that must be complete, and keep per-row data in KV metadata where a
+  list is read often (`activity:` rows carry their event in metadata;
+  `readActivity` caps the fallback gets for older rows)
 - Secrets (Anthropic, Attio, Deepgram) live in the Cloudflare dashboard, not
   in env files. `wrangler.toml` only declares vars that are safe in plaintext
 
