@@ -31,7 +31,9 @@ function PortalApp() {
     try {
       // Pass the URL's company slug so an Uncap admin (no portal session) can
       // preview this company's hub exactly as the customer sees it.
-      const resp = await fetch('/api/portal/me' + (URL_SLUG ? '?company=' + encodeURIComponent(URL_SLUG) : ''), { credentials: 'same-origin' });
+      // The first load uses the request index.html already started.
+      const early = window.__meP; window.__meP = null;
+      const resp = await (early || fetch('/api/portal/me' + (URL_SLUG ? '?company=' + encodeURIComponent(URL_SLUG) : ''), { credentials: 'same-origin' }));
       const data = await resp.json();
       if (resp.ok && data.ok) {
         // Everyone lands inside their own company folder.

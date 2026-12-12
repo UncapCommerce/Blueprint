@@ -242,6 +242,13 @@
 
     useEffect(() => {
       let dead = false;
+      // Google's script loads only here, on the sign-in screen, not on every
+      // admin view.
+      if (!document.getElementById('gsi-client')) {
+        const sc = document.createElement('script');
+        sc.id = 'gsi-client'; sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+        document.head.appendChild(sc);
+      }
       (async () => {
         let clientId = '';
         try {

@@ -13,6 +13,14 @@
   #root { min-height: 100vh; }
   button, input, textarea, select { font-family: inherit; }
 </style>
+<script>
+  // Ask who is signed in while the app scripts download (PortalApp reads it once).
+  (function () {
+    var m = location.pathname.match(/^\/([a-z0-9-]+)\/(company|estimate|discovery|blueprint|onboarding|delivery|growth)\/?$/);
+    window.__meP = fetch('/api/portal/me' + (m ? '?company=' + encodeURIComponent(m[1]) : ''), { credentials: 'same-origin' });
+    window.__meP.catch(function () {});
+  })();
+</script>
 </head>
 <body>
 <div id="root"></div>
