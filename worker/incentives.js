@@ -138,16 +138,19 @@ async function quo(env, path, { method = 'GET', body, query } = {}, retried) {
 
 // QUO_PHONE_NUMBER may be the Quo number id (PN...) or the number itself;
 // the id is resolved once and cached for a day.
+const _pnMemo = new Map(); // number -> id for this isolate's life (saves a KV read per 6s chat poll)
 async function quoNumberId(env) {
   const v = (env.QUO_PHONE_NUMBER || '').trim();
   if (/^PN/i.test(v)) return v;
+  if (_pnMemo.has(v)) return _pnMemo.get(v);
   const key = 'quo:pn:' + v.replace(/\D/g, '');
   const cached = await env.BLUEPRINT_AUTH.get(key);
-  if (cached) return cached;
+  if (cached) { _pnMemo.set(v, cached); return cached; }
   const want = normalizePhone(v);
   const hit = (await quoNumbers(env)).find((n) => n.number === want);
   if (!hit) throw new Error(`Quo: ${v} isn't a number on this Quo workspace.`);
   await env.BLUEPRINT_AUTH.put(key, hit.id, { expirationTtl: 86400 });
+  _pnMemo.set(v, hit.id);
   return hit.id;
 }
 
@@ -211,8 +214,11 @@ export async function sendTremendousReward(env, { id, amount, receiver }) {
     const e = data.errors || {};
     const detail = e.payload ? ' ' + JSON.stringify(e.payload) : '';
     const msg = (e.message || `HTTP ${resp.status}`) + detail;
-    // Tremendous answered and refused: nothing was ordered, so a retry is safe.
-    throw Object.assign(new Error(`Tremendous: ${msg.slice(0, 600)}`), { refused: true });
+    // A 4xx is Tremendous refusing the request: nothing was ordered, so a
+    // retry is safe. A 5xx, 429 or timeout may still have placed the order,
+    // so that is not marked refused and the pay-once lock stays.
+    const refused = resp.status >= 400 && resp.status < 500 && ![408, 409, 429].includes(resp.status);
+    throw Object.assign(new Error(`Tremendous: ${msg.slice(0, 600)}`), { refused });
   }
   const order = data.order || {};
   const reward = (Array.isArray(order.rewards) && order.rewards[0]) || {};

@@ -19,7 +19,8 @@
 
 const ATTIO_API = 'https://api.attio.com/v2';
 const LEADS_LIST = 'prospects'; // Attio "Leads" (companies)
-const STALE_MS = 2 * 60 * 1000; // the cron runs every minute; this only covers a missed run
+// The 10-minute full sync stamps the copy; this only covers missed runs.
+const STALE_MS = 12 * 60 * 1000;
 const KEYS = { people: 'attio:people', companies: 'attio:companies', leads: 'attio:leads', meta: 'attio:meta', lock: 'attio:sync:lock', hook: 'attio:webhook', objects: 'attio:objects' };
 
 const first = (arr) => (Array.isArray(arr) && arr.length ? arr[0] : null);
@@ -94,8 +95,8 @@ export async function syncAttio(env) {
     leads: [...new Set(entries.map((e) => e.parent_record_id).filter(Boolean))],
     at: new Date().toISOString(),
   };
-  // The sync runs every minute: rewrite a list only when it changed, so a
-  // quiet minute costs one small write (the meta stamp).
+  // Rewrite a list only when it changed, so a quiet run costs one small
+  // write (the meta stamp, every 10 minutes).
   const next = { [KEYS.people]: JSON.stringify(data.people), [KEYS.companies]: JSON.stringify(data.companies), [KEYS.leads]: JSON.stringify(data.leads) };
   const prev = await Promise.all(Object.keys(next).map((k) => env.BLUEPRINT_AUTH.get(k)));
   await Promise.all([
@@ -151,14 +152,19 @@ async function patchCopy(env, { people = [], companies = [], dropIds = [], leads
     for (const id of dropIds) byId.delete(id);
     return [...byId.values()];
   };
-  const dropsP = dropIds.some((id) => P.some((p) => p.id === id));
-  const dropsC = dropIds.some((id) => C.some((c) => c.id === id));
-  await Promise.all([
-    people.length || dropsP ? env.BLUEPRINT_AUTH.put(KEYS.people, JSON.stringify(merge(P, people))) : null,
-    companies.length || dropsC ? env.BLUEPRINT_AUTH.put(KEYS.companies, JSON.stringify(merge(C, companies))) : null,
-    leads ? env.BLUEPRINT_AUTH.put(KEYS.leads, JSON.stringify(leads)) : null,
+  // Write a list only if the patch actually changed it: the new-record check
+  // re-reads its overlap window and Attio sends updates for fields Go never
+  // keeps, so most patches are no-ops.
+  const putIfChanged = (key, before, after) => {
+    const next = JSON.stringify(after);
+    return next === JSON.stringify(before) ? false : env.BLUEPRINT_AUTH.put(key, next).then(() => true);
+  };
+  const wrote = await Promise.all([
+    people.length || dropIds.length ? putIfChanged(KEYS.people, P, merge(P, people)) : false,
+    companies.length || dropIds.length ? putIfChanged(KEYS.companies, C, merge(C, companies)) : false,
+    leads ? env.BLUEPRINT_AUTH.get(KEYS.leads, 'json').then((L) => putIfChanged(KEYS.leads, L, leads)) : false,
   ]);
-  if (mem) mem.readAt = 0;
+  if (mem && wrote.some(Boolean)) mem.readAt = 0;
 }
 
 // Keep the copy in step with a person Go just changed in Attio.
@@ -166,8 +172,10 @@ export function patchMirrorPerson(env, person) {
   return patchCopy(env, { people: [person] });
 }
 
-// Every minute: only people and companies created since the last check (with
+// Every minute: only people and companies created since the last stamp (with
 // two minutes of overlap for Attio's indexing lag). Updates come by webhook.
+// The stamp moves only when something new arrived; the 10-minute full sync
+// moves it otherwise, so an idle minute writes nothing.
 export async function syncNewAttio(env) {
   const meta = await env.BLUEPRINT_AUTH.get(KEYS.meta, 'json');
   if (!meta || !meta.at) return syncAttioOnce(env);
@@ -178,12 +186,11 @@ export async function syncNewAttio(env) {
     attioAll(env, '/objects/people/records/query', filter),
     attioAll(env, '/objects/companies/records/query', filter),
   ]);
-  if (people.length || companies.length) {
-    await patchCopy(env, {
-      people: people.map(slimPerson).filter((p) => p.id),
-      companies: companies.map(slimCompany).filter((c) => c.id && (c.name || c.domain)),
-    });
-  }
+  if (!people.length && !companies.length) return;
+  await patchCopy(env, {
+    people: people.map(slimPerson).filter((p) => p.id),
+    companies: companies.map(slimCompany).filter((c) => c.id && (c.name || c.domain)),
+  });
   await env.BLUEPRINT_AUTH.put(KEYS.meta, JSON.stringify({ ...meta, newAt: now }));
 }
 

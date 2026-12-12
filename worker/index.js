@@ -23,7 +23,7 @@ import { prefillAnswersFromDoc, prefillAnswersFromTranscript, b64ToBytes } from 
 import { QUESTION_CATALOG } from "./discovery-questions.js";
 import { buildBlueprintContent } from "./blueprint-content.js";
 import { buildBlueprintSite } from "./blueprint-site.js";
-import { applyAttioEvents, attioMirror, attioWebhookSecret, ensureAttioWebhook, findCompanies, findPeople, syncAttioOnce, syncNewAttio } from "./attio-sync.js";
+import { applyAttioEvents, attioMirror, attioWebhookSecret, ensureAttioWebhook, findCompanies, findPeople, syncAttio, syncNewAttio } from "./attio-sync.js";
 import { INCENTIVE_TYPES, incentivesConfig, loadLeads, searchContacts, getContact, addContactPhone, normalizePhone, quoNumbers, quoSend, quoThread, sendTremendousReward, tremendousRewardLink, tremendousRewards, tremendousSetup } from "./incentives.js";
 
 const CODE_TTL_SECONDS       = 10 * 60;             // 10 minutes
@@ -201,9 +201,11 @@ export default {
   // re-check (and the webhook registration, once) every 10th minute.
   async scheduled(event, env, ctx) {
     if (!env.ATTIO_API_KEY) return;
-    const full = new Date(event.scheduledTime).getUTCMinutes() % 10 === 0;
-    const run = full
-      ? syncAttioOnce(env).then(() => ensureAttioWebhook(env, 'https://go.uncap.com'))
+    // Only one cron fires per minute, so the full sync needs no KV lock; the
+    // webhook check runs hourly.
+    const min = new Date(event.scheduledTime).getUTCMinutes();
+    const run = min % 10 === 0
+      ? syncAttio(env).then(() => (min === 0 ? ensureAttioWebhook(env, 'https://go.uncap.com') : null))
       : syncNewAttio(env);
     ctx.waitUntil(run.catch((err) => console.error('attio sync', err.message)));
   },
@@ -653,7 +655,7 @@ export default {
         // Same two-step registry match as the tab route above.
         const entry = co ? (BLUEPRINT_REGISTRY.find((b) => b.id === co.blueprintId)
           || BLUEPRINT_REGISTRY.find((b) => b.id === co.id)
-          || (co.blueprintId ? templateEntry(await blueprintDraft(env, co.blueprintId)) : null)) : null;
+          || (co.blueprintId ? await templateEntryFor(env, co.blueprintId) : null)) : null;
         if (entry) {
           // Proposal component bundles require a signed-in viewer; the page
           // shell, styles, and images stay public for the gate UI.
@@ -667,7 +669,7 @@ export default {
           }
           const assetUrl = new URL(url.toString());
           assetUrl.pathname = `/${entry.dir}/${coBpSub[2]}`;
-          return withSecurityHeaders(await env.ASSETS.fetch(new Request(assetUrl.toString(), request)), url);
+          return withSecurityHeaders(assetCaching(await env.ASSETS.fetch(new Request(assetUrl.toString(), request)), assetUrl), url);
         }
       }
     }
@@ -765,9 +767,34 @@ export default {
       // static-asset/SPA-fallback handling below (same as any other 404).
     }
 
-    return withSecurityHeaders(await env.ASSETS.fetch(request), url);
+    return withSecurityHeaders(assetCaching(await env.ASSETS.fetch(request), url), url);
   },
 };
+
+// With run_worker_first, Cloudflare doesn't apply public/_headers to what the
+// Worker returns, so the cache policy lives here too: byte-stable files
+// (vendor, fonts, asset folders, ?v=<deploy hash> code) cache for a year,
+// HTML always revalidates so a deploy shows at once. A stamp that never got
+// replaced (literal DEPLOY_HASH) is not trusted.
+const IMMUTABLE = 'public, max-age=31536000, immutable';
+function assetCaching(resp, url) {
+  if (resp.status !== 200) return resp;
+  const p = url.pathname;
+  const v = url.searchParams.get('v');
+  const type = resp.headers.get('content-type') || '';
+  let cc = '';
+  if (/^\/(vendor|fonts|assets)\//.test(p) || p === '/favicon-32.png'
+    || /^\/[^/]+\/assets\//.test(p) && !p.startsWith('/BlueprintTemplate/')
+    || (v && v !== 'DEPLOY_HASH' && /\.(js|css)$/.test(p))) cc = IMMUTABLE;
+  // Shared Template images are sometimes replaced in place: a day, refreshed
+  // in the background after that.
+  else if (p.startsWith('/BlueprintTemplate/assets/')) cc = 'public, max-age=86400, stale-while-revalidate=604800';
+  else if (type.startsWith('text/html')) cc = 'public, max-age=0, must-revalidate';
+  if (!cc) return resp;
+  const r = new Response(resp.body, resp);
+  r.headers.set('cache-control', cc);
+  return r;
+}
 
 function disabledBlueprintPage() {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"/>
@@ -1174,8 +1201,30 @@ async function logActivity(env, ctx, ev, request) {
   if (ev.ref) rec.ref = ev.ref.toString().slice(0, 120);
   const cf = (request && request.cf) || null;
   if (cf && cf.city) { rec.city = cf.city.toString().slice(0, 60); rec.region = (cf.regionCode || cf.region || '').toString().slice(0, 40); }
-  const write = env.BLUEPRINT_AUTH.put(key, JSON.stringify(rec), { expirationTtl: ACCESS_LOG_TTL_SECONDS }).catch(() => {});
+  // The event also rides in the key's metadata (trimmed to KV's 1024-byte cap)
+  // so feeds read it from list() alone instead of one get per row.
+  const meta = { ...rec };
+  const bytes = () => new TextEncoder().encode(JSON.stringify(meta)).length;
+  for (const f of ['detail', 'name', 'actor', 'id']) {
+    if (bytes() <= 1000) break;
+    meta[f] = meta[f].slice(0, Math.max(20, meta[f].length - (bytes() - 1000)));
+  }
+  const write = env.BLUEPRINT_AUTH.put(key, JSON.stringify(rec), { expirationTtl: ACCESS_LOG_TTL_SECONDS, ...(bytes() <= 1000 ? { metadata: meta } : {}) }).catch(() => {});
   if (ctx && ctx.waitUntil) ctx.waitUntil(write); else await write;
+}
+
+// Activity rows, newest first: from list metadata where written (every row
+// since metadata shipped), a get only for older rows, capped so a long log
+// can never push a request past Workers' 1000-operation limit.
+async function readActivity(env, limit, maxGets = 300) {
+  const list = await env.BLUEPRINT_AUTH.list({ prefix: 'activity:', limit });
+  let gets = 0;
+  const rows = await Promise.all(list.keys.map((k) => {
+    if (k.metadata && k.metadata.ts) return k.metadata;
+    if (gets++ >= maxGets) return null;
+    return env.BLUEPRINT_AUTH.get(k.name, 'json').catch(() => null);
+  }));
+  return rows.filter(Boolean);
 }
 
 // Best-effort human-readable name for a blueprint id: shipped registry name,
@@ -2838,10 +2887,25 @@ const incentiveTypesFor = (email) => Object.fromEntries(Object.entries(INCENTIVE
 const chatKey = (id) => `incchat:${id}`;
 const ATTIO_ID_RE = /^[0-9a-f-]{36}$/i;
 
+// Every reward record as [{ key, rec }], newest first. The open chat polls
+// every 6s, so the read is shared per isolate for 30s; every write below
+// drops it.
+let _incMemo = null;
+const dropIncentiveMemo = () => { _incMemo = null; };
+function incentiveRecords(env) {
+  if (_incMemo && Date.now() - _incMemo.at < 30000) return _incMemo.p;
+  const p = env.BLUEPRINT_AUTH.list({ prefix: 'incentive:', limit: 1000 }).then(async (list) => {
+    const recs = await Promise.all(list.keys.map((k) => env.BLUEPRINT_AUTH.get(k.name, 'json')));
+    return list.keys.map((k, i) => ({ key: k.name, rec: recs[i] }));
+  });
+  _incMemo = { at: Date.now(), p };
+  p.catch(dropIncentiveMemo);
+  return p;
+}
+
 // Incentive records this viewer may see, newest first.
 async function listIncentives(env, email) {
-  const list = await env.BLUEPRINT_AUTH.list({ prefix: 'incentive:', limit: 1000 });
-  const recs = await Promise.all(list.keys.map((k) => env.BLUEPRINT_AUTH.get(k.name, 'json')));
+  const recs = (await incentiveRecords(env)).map((x) => x.rec);
   const all = seesPrivateIncentives(email);
   return recs.filter((r) => r && (all || !r.private));
 }
@@ -2864,8 +2928,10 @@ async function saveChat(env, chat, last) {
 }
 
 async function handleAdminIncentives(request, env) {
-  const sess = await getAdminSession(request, env);
-  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
+  // Admin + Management only: rows carry live redemption links and phones.
+  const g = await incentiveSession(request, env, false);
+  if (g.error) return g.error;
+  const { sess } = g;
   const [incentives, chatList] = await Promise.all([
     listIncentives(env, sess.email),
     env.BLUEPRINT_AUTH.list({ prefix: 'incchat:', limit: 1000 }),
@@ -2977,15 +3043,15 @@ async function handleAdminIncentiveDeleteChat(request, env) {
   try { body = await request.json(); } catch { return json(400, { ok: false, error: 'Invalid JSON' }); }
   const id = (body.id || '').toString();
   if (!ATTIO_ID_RE.test(id)) return json(400, { ok: false, error: 'Bad chat' });
-  const list = await env.BLUEPRINT_AUTH.list({ prefix: 'incentive:', limit: 1000 });
-  const recs = await Promise.all(list.keys.map((k) => env.BLUEPRINT_AUTH.get(k.name, 'json')));
+  dropIncentiveMemo();
   const del = [chatKey(id)];
-  recs.forEach((r, i) => {
-    if (!r || (r.chatId || (r.receiver && r.receiver.id)) !== id) return;
-    del.push(list.keys[i].name);
+  for (const { key, rec: r } of await incentiveRecords(env)) {
+    if (!r || (r.chatId || (r.receiver && r.receiver.id)) !== id) continue;
+    del.push(key);
     if (r.blueprintId || r.leadId) del.push(`incsent:${r.blueprintId || r.leadId}:${r.type}:${id}`);
-  });
+  }
   await Promise.all(del.map((k) => env.BLUEPRINT_AUTH.delete(k)));
+  dropIncentiveMemo();
   return json(200, { ok: true });
 }
 
@@ -3180,6 +3246,7 @@ async function handleAdminRemoveIncentive(request, env) {
     env.BLUEPRINT_AUTH.delete(key),
     rec && rec.receiver ? env.BLUEPRINT_AUTH.delete(`incsent:${rec.blueprintId || rec.leadId}:${rec.type || rec.tier}:${rec.receiver.id}`) : null,
   ]);
+  dropIncentiveMemo();
   return json(200, { ok: true });
 }
 
@@ -3189,10 +3256,10 @@ async function findIncentive(request, env) {
   try { body = await request.json(); } catch { return { error: json(400, { ok: false, error: 'Invalid JSON' }) }; }
   const id = (body.id || '').toString();
   if (!/^inc_[a-z0-9_]+$/i.test(id)) return { error: json(400, { ok: false, error: 'Bad id' }) };
-  const list = await env.BLUEPRINT_AUTH.list({ prefix: 'incentive:', limit: 1000 });
-  const key = list.keys.map((k) => k.name).find((n) => n.endsWith(':' + id));
-  if (!key) return { error: json(404, { ok: false, error: 'Not found' }) };
-  return { key, rec: await env.BLUEPRINT_AUTH.get(key, 'json') };
+  dropIncentiveMemo(); // about to change one: read it fresh
+  const hit = (await incentiveRecords(env)).find((x) => x.key.endsWith(':' + id));
+  if (!hit) return { error: json(404, { ok: false, error: 'Not found' }) };
+  return hit;
 }
 
 // Fetches a reward's redeem link that wasn't ready at send time (e.g. the
@@ -3214,6 +3281,7 @@ async function handleAdminIncentiveLink(request, env) {
   }
   if (!rec.link) return json(502, { ok: false, error: 'Tremendous has no link for this reward yet.' });
   await env.BLUEPRINT_AUTH.put(key, JSON.stringify(rec));
+  dropIncentiveMemo();
   return json(200, { ok: true, link: rec.link });
 }
 
@@ -3311,6 +3379,7 @@ async function handleAdminIncentiveReward(request, env, ctx) {
     }
   }
   await env.BLUEPRINT_AUTH.put(`incentive:${(9_999_999_999_999 - ts).toString(36).padStart(10, '0')}:${id}`, JSON.stringify(rec));
+  dropIncentiveMemo();
   if (!kind.owner) {
     await logActivity(env, ctx, { type: 'incentive', entity: blueprintId ? 'blueprint' : 'incentive', id: blueprintId || chatId, name: bpName || receiver.name, actor: sess.email, detail: `$${amount.toLocaleString('en-US')} ${label} reward to ${receiver.name}${lead ? ' for ' + lead.name : ''}${rec.status === 'FAILED' ? ' (failed)' : ''}` }, request);
   }
@@ -3387,10 +3456,7 @@ async function handleAdminActivity(request, env) {
   const sess = await getAdminSession(request, env);
   if (!sess) return json(401, { ok: false, error: 'Not signed in' });
 
-  const logged = [];
-  const actList = await env.BLUEPRINT_AUTH.list({ prefix: 'activity:', limit: 300 });
-  const actVals = await Promise.all(actList.keys.map((k) => env.BLUEPRINT_AUTH.get(k.name)));
-  for (const v of actVals) { if (!v) continue; try { logged.push(JSON.parse(v)); } catch {} }
+  const logged = await readActivity(env, 300);
 
   // Entities already covered by a real logged created/signed event.
   const have = new Set(
@@ -3602,7 +3668,8 @@ async function handleAdminDiscoveryTranscriptFill(request, env) {
     updatedAt: new Date().toISOString(),
     updatedBy: sess.email,
   }));
-  await logActivity(env, null, { type: 'disc-update', entity: 'discovery', id: disc.id, name: disc.company || disc.id, actor: sess.email, detail: `Filled ${filled} answers from the live call transcript` }, request);
+  // The sweep runs every ~75s during a call: log only sweeps that filled something.
+  if (filled) await logActivity(env, null, { type: 'disc-update', entity: 'discovery', id: disc.id, name: disc.company || disc.id, actor: sess.email, detail: `Filled ${filled} answers from the live call transcript` }, request);
   return json(200, { ok: true, filled, answers: merged });
 }
 
@@ -4595,11 +4662,16 @@ function companySlug(name) {
   return s || 'company';
 }
 
+// A new company never takes an id that still names someone else's blueprint
+// (a shipped registry page, or a lingering bp:<id> draft): several paths
+// grant a blueprint to the company whose id matches it.
 async function uniqueCompanyId(env, base) {
   if (PORTAL_RESERVED.has(base)) base = `${base}-co`;
   for (let i = 0; i < 20; i++) {
     const candidate = i === 0 ? base : `${base}-${i + 1}`;
-    if (!(await env.BLUEPRINT_AUTH.get(`company:${candidate}`))) return candidate;
+    if (BLUEPRINT_REGISTRY.some((b) => b.id === candidate)) continue;
+    const [co, bp] = await Promise.all([env.BLUEPRINT_AUTH.get(`company:${candidate}`), env.BLUEPRINT_AUTH.get(`bp:${candidate}`)]);
+    if (!co && !bp) return candidate;
   }
   return `${base}-${genToken().slice(0, 6)}`;
 }
@@ -5273,16 +5345,7 @@ async function handleAdminCompanyActivity(request, env) {
   );
   if (!emails.size) return json(200, { ok: true, events: [] });
 
-  const list = await env.BLUEPRINT_AUTH.list({ prefix: 'activity:', limit: 1000 });
-  const vals = await Promise.all(list.keys.map((k) => env.BLUEPRINT_AUTH.get(k.name)));
-  const events = [];
-  for (const v of vals) {
-    if (!v) continue;
-    try {
-      const e = JSON.parse(v);
-      if (emails.has((e.actor || '').trim().toLowerCase())) events.push(e);
-    } catch { /* skip unparseable */ }
-  }
+  const events = (await readActivity(env, 1000)).filter((e) => emails.has((e.actor || '').trim().toLowerCase()));
   events.sort((a, b) => new Date(b.ts || 0) - new Date(a.ts || 0));
   return json(200, { ok: true, events: events.slice(0, 200) });
 }
@@ -5726,6 +5789,19 @@ async function blueprintDraft(env, id) {
   const raw = await env.BLUEPRINT_AUTH.get(`bp:${normalizeBlueprintId(id)}`);
   if (!raw) return null;
   try { return JSON.parse(raw); } catch { return null; }
+}
+
+// A Template blueprint's page folder, for its sub-asset requests (a page view
+// fetches several at once): one shared draft read per id for 5s instead of
+// one per asset. Only the folder mapping is cached, never the draft.
+const _tplEntryMemo = new Map(); // id -> { at, p }
+function templateEntryFor(env, id) {
+  const hit = _tplEntryMemo.get(id);
+  if (hit && Date.now() - hit.at < CO_CACHE_MS) return hit.p;
+  if (_tplEntryMemo.size > 500) _tplEntryMemo.clear();
+  const p = blueprintDraft(env, id).then(templateEntry, () => null);
+  _tplEntryMemo.set(id, { at: Date.now(), p });
+  return p;
 }
 
 // One-time adoption: when a shipped registry page uses the company's folder id
