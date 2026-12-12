@@ -132,6 +132,9 @@
   const IconCheck = () => (
     <svg {...iconProps} strokeWidth={2.5}><polyline points="20 6 9 17 4 12"/></svg>
   );
+  const IconExternal = () => (
+    <svg {...iconProps}><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+  );
   const IconTrash = () => (
     <svg {...iconProps}><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
   );
@@ -1555,10 +1558,10 @@
       setBusy(failed ? `${failed} link${failed === 1 ? '' : 's'} not available from Tremendous.` : '');
     };
     const copyAll = () => incCopy(rows.filter((r) => r.link).map((r) => `${who(r)} · ${incMoney(r.amount)} · ${day(r.at)}: ${r.link}`).join('\n'));
-    // The URL itself (opens in a new tab), plus a copy button.
+    // Open-in-new-tab icon plus a copy button.
     const linkCell = (r) => r.link
-      ? <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-          <a href={r.link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} title={r.link} style={{ flex: '1 1 auto', minWidth: 0, fontFamily: T.mono, fontSize: 11.5, color: '#2E5AAC', textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.link.replace(/^https?:\/\//, '')}</a>
+      ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          <a href={r.link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} title={r.link} aria-label="Open gift card link" style={{ ...S.btnIcon, width: 36, height: 36, color: '#2E5AAC', textDecoration: 'none' }}><IconExternal/></a>
           <button type="button" style={{ ...S.btnGhost, flexShrink: 0, minHeight: 36, padding: '8px 12px' }} onClick={(e) => { e.stopPropagation(); incCopy(r.link); }}>Copy</button>
         </span>
       : <span style={dim}>-</span>;
@@ -1597,7 +1600,7 @@
             </div>
           )) : (
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead><tr><th style={S.th}>Date</th><th style={S.th}>Recipient</th><th style={S.th}>Sent via</th><th style={S.th}>Status</th><th style={{ ...S.th, textAlign: 'right' }}>Amount</th><th style={S.th}>Link</th></tr></thead>
+              <thead><tr><th style={S.th}>Date</th><th style={S.th}>Recipient</th><th style={S.th}>Sent via</th><th style={S.th}>Status</th><th style={{ ...S.th, textAlign: 'right' }}>Amount</th><th style={{ ...S.th, textAlign: 'right' }}>Link</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} onClick={open(r)} style={{ cursor: open(r) ? 'pointer' : 'default' }}>
@@ -1606,7 +1609,7 @@
                     <td style={S.td}>{via(r)}</td>
                     <td style={S.td}>{status(r.status)}</td>
                     <td style={{ ...S.td, textAlign: 'right', fontWeight: 700 }}>{incMoney(r.amount)}</td>
-                    <td style={{ ...S.td, width: '30%', maxWidth: 0 }}>{linkCell(r)}</td>
+                    <td style={{ ...S.td, textAlign: 'right', whiteSpace: 'nowrap' }}>{linkCell(r)}</td>
                   </tr>
                 ))}
               </tbody>
