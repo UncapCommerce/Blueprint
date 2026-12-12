@@ -1530,6 +1530,7 @@
   function TremendousHistory({ go }) {
     const isMobile = useIsMobile();
     const [d, setD] = useState(null);
+    const [busy, setBusy] = useState('');
     useEffect(() => { api('/api/admin/incentives/tremendous').then(setD).catch((e) => setD({ error: e.message })); }, []);
     const dim = { color: T.fg3 };
     const rows = (d && d.rewards) || [];
@@ -1537,10 +1538,30 @@
     const via = (r) => r.go ? r.go.label + (r.go.ref ? ' · ' + r.go.ref : '') : 'Tremendous dashboard';
     const who = (r) => r.name || r.email || r.phone || 'Unknown';
     const total = rows.filter((r) => r.status !== 'FAILED').reduce((t, r) => t + (r.amount || 0), 0);
+    // Fetch redemption links Tremendous didn't list, 20 per request.
+    const missing = rows.filter((r) => !r.link && r.status !== 'FAILED');
+    const getLinks = async () => {
+      const ids = missing.map((r) => r.id), got = {};
+      let failed = 0;
+      for (let i = 0; i < ids.length; i += 20) {
+        setBusy(`Getting links ${Math.min(i + 20, ids.length)}/${ids.length}…`);
+        try {
+          const res = await api('/api/admin/incentives/tremendous/links', { method: 'POST', body: JSON.stringify({ ids: ids.slice(i, i + 20) }) });
+          Object.assign(got, res.links || {});
+          failed += Object.keys(res.errors || {}).length;
+        } catch (_) { failed += ids.slice(i, i + 20).length; }
+      }
+      setD((cur) => ({ ...cur, rewards: cur.rewards.map((r) => got[r.id] ? { ...r, link: got[r.id] } : r) }));
+      setBusy(failed ? `${failed} link${failed === 1 ? '' : 's'} not available from Tremendous.` : '');
+    };
+    const copyAll = () => incCopy(rows.filter((r) => r.link).map((r) => `${who(r)} · ${incMoney(r.amount)} · ${day(r.at)}: ${r.link}`).join('\n'));
+    const linkCell = (r) => r.link
+      ? <button type="button" style={{ ...S.btnGhost, minHeight: 36, padding: '8px 12px' }} onClick={(e) => { e.stopPropagation(); incCopy(r.link); }}>Copy link</button>
+      : <span style={dim}>-</span>;
     const csv = () => {
       const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-      const lines = [['Date', 'Recipient', 'Phone', 'Email', 'Amount', 'Currency', 'Status', 'Delivery', 'Sent via', 'Reward ID', 'Order ID']]
-        .concat(rows.map((r) => [day(r.at), r.name, r.phone, r.email, r.amount, r.currency, r.status, r.method, via(r), r.id, r.orderId]));
+      const lines = [['Date', 'Recipient', 'Phone', 'Email', 'Amount', 'Currency', 'Status', 'Delivery', 'Sent via', 'Link', 'Reward ID', 'Order ID']]
+        .concat(rows.map((r) => [day(r.at), r.name, r.phone, r.email, r.amount, r.currency, r.status, r.method, via(r), r.link, r.id, r.orderId]));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([lines.map((l) => l.map(q).join(',')).join('\n')], { type: 'text/csv' }));
       a.download = 'tremendous-gift-cards.csv';
@@ -1555,18 +1576,24 @@
       <div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', padding: '12px 14px', borderBottom: `1px solid ${T.line}` }}>
           <span style={{ fontFamily: T.sans, fontSize: 13, color: T.fg2 }}><b style={{ color: T.fg1 }}>{rows.length}</b> gift cards · <b style={{ color: T.fg1 }}>{incMoney(total)}</b> sent{d.sandbox ? ' · sandbox' : ''}</span>
-          {rows.length ? <button type="button" style={{ ...S.btnGhost, minHeight: 40 }} onClick={csv}>Download CSV</button> : null}
+          {rows.length ? <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {missing.length ? <button type="button" style={{ ...S.btnGhost, minHeight: 40, opacity: busy && busy.startsWith('Getting') ? 0.5 : 1 }} disabled={busy.startsWith('Getting')} onClick={getLinks}>Get all links ({missing.length})</button> : null}
+            {rows.some((r) => r.link) ? <button type="button" style={{ ...S.btnGhost, minHeight: 40 }} onClick={copyAll}>Copy all links</button> : null}
+            <button type="button" style={{ ...S.btnGhost, minHeight: 40 }} onClick={csv}>Download CSV</button>
+          </div> : null}
         </div>
+        {busy ? <div style={{ padding: '8px 14px', borderBottom: `1px solid ${T.line}`, fontFamily: T.mono, fontSize: 11, color: T.fg2 }}>{busy}</div> : null}
         {!rows.length ? <div style={{ padding: 40, textAlign: 'center', ...dim, fontFamily: T.sans, fontSize: 14 }}>No gift cards on Tremendous yet.</div>
           : isMobile ? rows.map((r) => (
             <div key={r.id} onClick={open(r)} style={{ padding: '14px 16px', borderBottom: `1px solid ${T.line}`, fontFamily: T.sans, cursor: open(r) ? 'pointer' : 'default' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><b style={{ fontSize: 14, color: T.fg1 }}>{who(r)}</b><b style={{ fontSize: 14 }}>{incMoney(r.amount)}</b></div>
               <div style={{ marginTop: 3, fontSize: 12.5, color: T.fg2 }}>{via(r)}</div>
               <div style={{ marginTop: 3, fontSize: 12, ...dim }}>{day(r.at)} · {status(r.status)}</div>
+              {r.link ? <div style={{ marginTop: 8 }}>{linkCell(r)}</div> : null}
             </div>
           )) : (
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead><tr><th style={S.th}>Date</th><th style={S.th}>Recipient</th><th style={S.th}>Sent via</th><th style={S.th}>Status</th><th style={{ ...S.th, textAlign: 'right' }}>Amount</th></tr></thead>
+              <thead><tr><th style={S.th}>Date</th><th style={S.th}>Recipient</th><th style={S.th}>Sent via</th><th style={S.th}>Status</th><th style={{ ...S.th, textAlign: 'right' }}>Amount</th><th style={{ ...S.th, textAlign: 'right' }}>Link</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} onClick={open(r)} style={{ cursor: open(r) ? 'pointer' : 'default' }}>
@@ -1575,6 +1602,7 @@
                     <td style={S.td}>{via(r)}</td>
                     <td style={S.td}>{status(r.status)}</td>
                     <td style={{ ...S.td, textAlign: 'right', fontWeight: 700 }}>{incMoney(r.amount)}</td>
+                    <td style={{ ...S.td, textAlign: 'right', whiteSpace: 'nowrap' }}>{linkCell(r)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -165,7 +165,9 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   partner's chat (`/admin/incentives/<attio id>`). Private viewers also get an
   "All on Tremendous" tab: every gift card on the account read live from
   Tremendous `/rewards` (`tremendousRewards`, nothing stored), joined to Go's
-  records by reward id, with a CSV download. The chat
+  records by reward id, with each card's redemption link (from Tremendous, or Go's
+  record; "Get all links" asks `/tremendous/links` for the rest, 20 per call),
+  Copy all links and a CSV download. The chat
   texts back and forth through Quo (messages are read from Quo, polled every
   6s while open, never stored in KV). "+ Reward" in the chat bar makes a
   Tremendous LINK reward and Quo texts the message with `{link}` filled in.

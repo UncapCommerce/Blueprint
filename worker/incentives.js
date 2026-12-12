@@ -249,7 +249,7 @@ export async function tremendousRewards(env) {
   const all = [first, ...(await Promise.all(rest))].flatMap((d) => d.rewards || []);
   return all.map((r) => {
     const v = r.value || {}, to = r.recipient || {}, d = r.delivery || {};
-    return { id: r.id, orderId: r.order_id || '', at: r.created_at || '', amount: v.denomination || 0, currency: v.currency_code || 'USD', name: to.name || '', email: to.email || '', phone: to.phone || '', method: d.method || '', status: d.status || '' };
+    return { id: r.id, orderId: r.order_id || '', at: r.created_at || '', amount: v.denomination || 0, currency: v.currency_code || 'USD', name: to.name || '', email: to.email || '', phone: to.phone || '', method: d.method || '', status: d.status || '', link: d.link || '' };
   }).sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
 

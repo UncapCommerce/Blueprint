@@ -443,6 +443,9 @@ export default {
     if (url.pathname === '/api/admin/incentives/tremendous' && request.method === 'GET') {
       return handleAdminTremendousHistory(request, env);
     }
+    if (url.pathname === '/api/admin/incentives/tremendous/links' && request.method === 'POST') {
+      return handleAdminTremendousLinks(request, env);
+    }
     if (url.pathname === '/api/admin/incentives/setup' && request.method === 'GET') {
       return handleAdminIncentiveSetup(request, env);
     }
@@ -3103,11 +3106,31 @@ async function handleAdminTremendousHistory(request, env) {
     for (const r of rewards) {
       const g = byReward.get(r.id);
       r.go = g ? { label: g.label, ref: g.blueprintName || g.leadName || '', chatId: g.chatId || '' } : null;
+      if (!r.link && g && g.link) r.link = g.link;
     }
     return json(200, { ok: true, rewards, sandbox: env.TREMENDOUS_SANDBOX === '1' });
   } catch (err) {
     return json(502, { ok: false, error: err.message });
   }
+}
+
+// Redemption links for up to 20 rewards the history had none for (dashboard
+// sends). Five at a time to stay under Tremendous' rate limit; nothing stored.
+async function handleAdminTremendousLinks(request, env) {
+  const sess = await getAdminSession(request, env);
+  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
+  if (!sameOrigin(request)) return json(403, { ok: false, error: 'Bad origin' });
+  if (!seesPrivateIncentives(sess.email)) return json(403, { ok: false, error: 'Only Denis and Michael can see the full Tremendous history.' });
+  const body = await request.json().catch(() => ({}));
+  const ids = [...new Set((Array.isArray(body.ids) ? body.ids : []).map(String).filter((id) => /^[\w-]{1,64}$/.test(id)))].slice(0, 20);
+  const links = {}, errors = {};
+  for (let i = 0; i < ids.length; i += 5) {
+    await Promise.all(ids.slice(i, i + 5).map(async (id) => {
+      try { links[id] = await tremendousRewardLink(env, id) || ''; if (!links[id]) errors[id] = 'No link yet'; }
+      catch (err) { errors[id] = err.message; }
+    }));
+  }
+  return json(200, { ok: true, links, errors });
 }
 
 // Admin-only: drop a history row (e.g. a test reward canceled in Tremendous)
