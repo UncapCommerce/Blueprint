@@ -29,7 +29,6 @@ import { INCENTIVE_TYPES, incentivesConfig, loadLeads, searchContacts, getContac
 const CODE_TTL_SECONDS       = 10 * 60;             // 10 minutes
 const SESSION_TTL_SECONDS    = 2 * 60 * 60;         // 2 hours (client blueprint sessions)
 const ACCESS_LOG_TTL_SECONDS = 180 * 24 * 60 * 60;  // 180 days (access-log PII: email/IP/geo/UA)
-const SIGNATURE_TTL_SECONDS  = 365 * 24 * 60 * 60;  // 1 year (signature = legal audit trail)
 const MAX_CODE_ATTEMPTS      = 5;                   // wrong-code guesses before a code is burned
 
 // The master Terms of Service template every newly created blueprint
@@ -289,7 +288,7 @@ export default {
       if (!(await adminIsApproved(env, gate.email))) {
         return json(403, { ok: false, error: 'Your account is pending approval from denis@uncap.com.' });
       }
-      if (!_finPurged) { _finPurged = true; if (ctx && ctx.waitUntil) ctx.waitUntil(Promise.all([purgeFinancialData(env), resetFinncorpBlueprint(env).then(() => publishFinncorpBlueprint(env)).then(() => applyCompanyFixes(env)), applyContactFixes(env)]).catch(() => { _finPurged = false; })); }
+      if (!_finPurged) { _finPurged = true; if (ctx && ctx.waitUntil) ctx.waitUntil(Promise.all([purgeFinancialData(env), keepSignaturesV1(env), resetFinncorpBlueprint(env).then(() => publishFinncorpBlueprint(env)).then(() => applyCompanyFixes(env)), applyContactFixes(env)]).catch(() => { _finPurged = false; })); }
     }
 
     if (url.pathname === '/api/admin/users' && request.method === 'GET') {
@@ -1237,8 +1236,42 @@ async function bpDisplayName(env, id) {
   return id;
 }
 
+// Whether a signer's "<package> · $<total>" matches the blueprint page's own
+// BP_BUILDS / BP_CONNECTS price tables (read from its source, memoized per
+// folder since assets only change on deploy). Pages total differently (build
+// + connect, build only, build + a fixed setup), so any of those sums counts.
+// False when nothing matches or the page can't be read.
+const _pkgMemo = new Map();
+async function packageMatchesPage(env, bpId, selection) {
+  try {
+    const page = BLUEPRINT_REGISTRY.find((b) => b.id === bpId) || templateEntry(await blueprintDraft(env, bpId));
+    if (!page) return false;
+    if (!_pkgMemo.has(page.dir)) {
+      const resp = await env.ASSETS.fetch(new Request(`https://${GO_HOST}/${page.dir}/components/blueprint/BlueprintSections.jsx`));
+      const src = resp.ok ? await resp.text() : '';
+      const rows = (name) => [...(((src.match(new RegExp(`const ${name} = \\[([\\s\\S]*?)\\n\\];`)) || [])[1]) || '')
+        .matchAll(/name: '([^']+)'[^\n]*?price: (\d+)/g)].map((m) => ({ name: m[1], price: Number(m[2]) }));
+      // Fixed-scope pages (BP_LINES) total the sum of their line prices.
+      const lines = ((src.match(/const BP_LINES = \[([\s\S]*?)\n\];/) || [])[1]) || '';
+      _pkgMemo.set(page.dir, {
+        builds: rows('BP_BUILDS'), connects: rows('BP_CONNECTS'),
+        setup: Number((src.match(/BP_INTEGRATION_SETUP\s*=\s*(\d+)/) || [])[1] || 0),
+        fixed: [...lines.matchAll(/price: (\d+)/g)].reduce((a, m) => a + Number(m[1]), 0),
+      });
+    }
+    const { builds, connects, setup, fixed } = _pkgMemo.get(page.dir);
+    const total = Number(((selection.match(/\$([\d,]+)\s*$/) || [])[1] || '').replace(/,/g, ''));
+    if (fixed) return total === fixed;
+    const summary = selection.replace(/\s*·\s*\$[\d,]+\s*$/, '');
+    const build = builds.find((b) => summary.startsWith(b.name + ' Build'));
+    if (!build || !total) return false;
+    const connect = connects.find((c) => summary.includes(c.name));
+    return [build.price, build.price + setup, connect ? build.price + connect.price : -1].includes(total);
+  } catch { return false; }
+}
+
 // Records an Approve & kickoff signature. Writes a permanent KV record
-// (1-year TTL) under signature:<blueprintId>:<token> and sends a richer
+// (kept for good: it is the legal audit trail) under signature:<blueprintId>:<token> and sends a richer
 // notification email to denis@uncap.com that includes the signer's name,
 // title, email, timestamp, IP, and user-agent.
 //
@@ -1271,6 +1304,8 @@ async function handleSign(request, env, ctx) {
   // A disabled or non-viewable blueprint can't be signed.
   const meta = await getBpMeta(env, sess.blueprintId);
   if (meta && meta.disabled) return json(403, { ok: false, error: 'This blueprint is no longer available.' });
+  // Prices and terms hold until the proposal's expiry date.
+  if (meta && isBpExpired(meta)) return json(403, { ok: false, error: 'This proposal has expired. Contact your Uncap lead for an updated one.' });
 
   // Idempotent: a token that already signed just returns ok, without a
   // second KV write, activity row, or notification email (anti-spam).
@@ -1286,22 +1321,21 @@ async function handleSign(request, env, ctx) {
   const userAgent = request.headers.get('User-Agent') || '';
   const signedAt  = new Date().toISOString();
 
+  // The package text comes from the browser; check it against the page's own
+  // price tables so a tampered price is flagged (never blocks a signature).
+  const selectionVerified = selection ? await packageMatchesPage(env, sess.blueprintId, selection) : null;
   const record = {
     blueprintId: sess.blueprintId,
     email:       sess.email,
     name, title,
-    ...(selection ? { selection } : {}),
+    ...(selection ? { selection, selectionVerified } : {}),
     signedAt, ip, userAgent,
   };
 
-  // Persist the signature record. 1-year TTL is long enough for any
-  // contract follow-up; KV will lazily evict it after that.
+  // Persist the signature record. It is the legal audit trail, so it never
+  // expires.
   try {
-    await env.BLUEPRINT_AUTH.put(
-      `signature:${sess.blueprintId}:${token}`,
-      JSON.stringify(record),
-      { expirationTtl: SIGNATURE_TTL_SECONDS }
-    );
+    await env.BLUEPRINT_AUTH.put(`signature:${sess.blueprintId}:${token}`, JSON.stringify(record));
   } catch (err) {
     console.error('signature write failed:', err && err.message);
     return json(502, { ok: false, error: 'Could not record the signature right now. Try again shortly.' });
@@ -1309,11 +1343,7 @@ async function handleSign(request, env, ctx) {
 
   // Best-effort rollup so the admin app's blueprint list can show signed
   // status with a single get instead of a prefix scan per blueprint.
-  const rollup = env.BLUEPRINT_AUTH.put(
-    `bpsigned:${sess.blueprintId}`,
-    JSON.stringify(record),
-    { expirationTtl: SIGNATURE_TTL_SECONDS }
-  ).catch(() => {});
+  const rollup = env.BLUEPRINT_AUTH.put(`bpsigned:${sess.blueprintId}`, JSON.stringify(record)).catch(() => {});
   if (ctx && ctx.waitUntil) ctx.waitUntil(rollup);
 
   // Self-test sessions write the record but never email.
@@ -1326,7 +1356,7 @@ async function handleSign(request, env, ctx) {
     `Approval recorded for /${sess.blueprintId}/.\n\n` +
     `Signer: ${name}\n` +
     `Title:  ${title}\n` +
-    (selection ? `Package: ${selection}\n` : '') +
+    (selection ? `Package: ${selection}${selectionVerified ? '' : ' (NOT matched to the proposal prices: check before invoicing)'}\n` : '') +
     `Email:  ${sess.email}\n` +
     `Time:   ${signedAt}\n` +
     `IP:     ${ip}\n` +
@@ -1575,6 +1605,22 @@ async function applyCompanyFixes(env) {
     }
     await kv.put(f.flag, '1');
   }
+}
+
+// One-time: signatures used to expire after a year. Re-save every signature
+// and signed rollup that still carries an expiry without one, so the legal
+// audit trail is kept for good. Flag-guarded (sigkeep:v1).
+async function keepSignaturesV1(env) {
+  const kv = env.BLUEPRINT_AUTH;
+  if (await kv.get('sigkeep:v1')) return;
+  const keys = (await Promise.all(['signature:', 'bpsigned:'].map((p) => listAllKeys(env, p)))).flat().filter((k) => k.expiration);
+  for (let i = 0; i < keys.length; i += 50) {
+    await Promise.all(keys.slice(i, i + 50).map(async (k) => {
+      const v = await kv.get(k.name);
+      if (v) await kv.put(k.name, v);
+    }));
+  }
+  await kv.put('sigkeep:v1', '1');
 }
 
 async function purgeFinancialData(env) {

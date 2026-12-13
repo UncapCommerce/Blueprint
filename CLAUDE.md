@@ -301,11 +301,22 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   the pinned wrangler 3.x — local worker smoke tests fail at startup
   with "No such module". Validate with `wrangler deploy --dry-run` plus
   a babel-transform of changed JSX instead
-- **Cache headers live in the Worker**: with `run_worker_first = true`,
-  Cloudflare does not apply `public/_headers` to responses the Worker returns,
-  so `assetCaching` in `worker/index.js` sets them (vendor/fonts/`*/assets/`
-  and `?v=<deploy hash>` .js/.css immutable, `BlueprintTemplate/assets` one
-  day, HTML must-revalidate). Change both together
+- **What skips the Worker**: `run_worker_first` in `wrangler.toml` sends
+  everything through the Worker except `/vendor/*`, `/fonts/*`, root
+  `/assets/*` and the favicon, which the edge serves directly (no geo-fence,
+  no Worker bill) with their `public/_headers` rules. Never exempt a brand or
+  company folder: those public URLs are rewritten by the Worker
+- **Cache headers for Worker responses live in the Worker**: Cloudflare does
+  not apply `public/_headers` to what the Worker returns, so `assetCaching`
+  in `worker/index.js` sets them (`*/assets/` and `?v=<deploy hash>` .js/.css
+  immutable, `BlueprintTemplate/assets` one day, HTML must-revalidate).
+  Change both together
+- **Signing**: signatures and `bpsigned:` rollups never expire (legal audit
+  trail; `sigkeep:v1` removed the old 1-year TTLs). An expired proposal can't
+  be signed. The browser-sent package text is checked against the page's own
+  `BP_BUILDS`/`BP_CONNECTS`/`BP_LINES` prices (`packageMatchesPage`); a
+  mismatch is saved as `selectionVerified:false` and flagged in the email,
+  never blocked
 - KV list() pages stop at 1000 keys: use `listAllKeys` (follows cursors) for
   any scan that must be complete, and keep per-row data in KV metadata where a
   list is read often (`activity:` rows carry their event in metadata;

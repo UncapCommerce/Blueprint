@@ -17,7 +17,12 @@ routes = [
 directory = "./public"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
-run_worker_first = true
+# Everything runs through the Worker (geo-fence, auth gates, rewrites) except
+# the shared byte-stable files that need none of that: React, fonts and the
+# root /assets folder are served straight from the edge with public/_headers
+# caching, so a page view doesn't bill a Worker request per file. Brand
+# folders stay on the Worker: their public URLs are rewritten paths.
+run_worker_first = ["/*", "!/vendor/*", "!/fonts/*", "!/assets/*", "!/favicon-32.png"]
 # Disables Static Assets' own automatic redirect/rewrite between
 # /path and /path/index.html forms. With run_worker_first = true, the
 # Worker re-runs on every hop of any redirect Static Assets generates

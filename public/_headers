@@ -14,13 +14,16 @@
 # Long-cache the static byte-stable assets.
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
   Access-Control-Allow-Origin: *
 
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
 
 # Version-busted (?v=DEPLOY_HASH) app files: immutable per deploy. Only the
 # production .js names get rules — the .jsx sources matter only in local dev.
