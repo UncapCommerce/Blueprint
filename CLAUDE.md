@@ -321,6 +321,14 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   any scan that must be complete, and keep per-row data in KV metadata where a
   list is read often (`activity:` rows carry their event in metadata;
   `readActivity` caps the fallback gets for older rows)
+- **Record summaries in KV metadata**: write companies only through
+  `putCompany`/`writeCompany` (metadata `{bp, dh, x, em}` from `companyMeta`)
+  and blueprint drafts only through `writeDraft` (metadata from `draftMeta`),
+  never a bare `put`. `findCompanyByEmail/BlueprintId/DiscoveryHandle` go
+  through `findCompanyBy` (summary match, full-record recheck, full scan on a
+  miss since list metadata can lag a fresh edit); the pipeline and activity
+  feed rebuild drafts with `draftFromMeta`. `comidx:v1` / `dmeta:v1`
+  backfilled the older records
 - Secrets (Anthropic, Attio, Deepgram) live in the Cloudflare dashboard, not
   in env files. `wrangler.toml` only declares vars that are safe in plaintext
 

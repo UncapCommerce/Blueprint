@@ -288,7 +288,7 @@ export default {
       if (!(await adminIsApproved(env, gate.email))) {
         return json(403, { ok: false, error: 'Your account is pending approval from denis@uncap.com.' });
       }
-      if (!_finPurged) { _finPurged = true; if (ctx && ctx.waitUntil) ctx.waitUntil(Promise.all([purgeFinancialData(env), keepSignaturesV1(env), resetFinncorpBlueprint(env).then(() => publishFinncorpBlueprint(env)).then(() => applyCompanyFixes(env)), applyContactFixes(env)]).catch(() => { _finPurged = false; })); }
+      if (!_finPurged) { _finPurged = true; if (ctx && ctx.waitUntil) ctx.waitUntil(Promise.all([purgeFinancialData(env), keepSignaturesV1(env), backfillCompanyMetaV1(env), backfillDraftMetaV1(env), resetFinncorpBlueprint(env).then(() => publishFinncorpBlueprint(env)).then(() => applyCompanyFixes(env)), applyContactFixes(env)]).catch(() => { _finPurged = false; })); }
     }
 
     if (url.pathname === '/api/admin/users' && request.method === 'GET') {
@@ -1549,7 +1549,7 @@ async function applyContactFixes(env) {
     const disc = discId ? JSON.parse((await kv.get(`discovery:${discId}`)) || 'null') : null;
     await Promise.all([
       putCompany(env, { ...co, leadContact: fix(co.leadContact), contacts: (co.contacts || []).map(fix) }),
-      draft && kv.put(`bp:${f.id}`, JSON.stringify({ ...draft, ...(isIt(draft.leadContact) ? { leadClient: f.name } : {}), leadContact: fix(draft.leadContact), associatedContacts: (draft.associatedContacts || []).map(fix) })),
+      draft && writeDraft(env, f.id, { ...draft, ...(isIt(draft.leadContact) ? { leadClient: f.name } : {}), leadContact: fix(draft.leadContact), associatedContacts: (draft.associatedContacts || []).map(fix) }),
       disc && kv.put(`discovery:${discId}`, JSON.stringify({ ...disc, ...(isIt(disc.leadContact) ? { client: f.name } : {}), leadContact: fix(disc.leadContact), associatedContacts: (disc.associatedContacts || []).map(fix) })),
     ]);
     await kv.put(f.flag, '1');
@@ -1597,7 +1597,7 @@ async function applyCompanyFixes(env) {
       await putCompany(env, next);
       if (f.declined && !co.declined) await logActivity(env, null, { type: 'deleted', entity: 'company', id: co.id, name: co.name, actor: SUPER_ADMIN_EMAIL, detail: 'Declined — Hub access disabled' });
       const draft = f.name && co.blueprintId ? await blueprintDraft(env, co.blueprintId) : null;
-      if (draft) await kv.put(`bp:${draft.id}`, JSON.stringify({ ...draft, name: f.name }));
+      if (draft) await writeDraft(env, draft.id, { ...draft, name: f.name });
     }
     if (f.expires) {
       const bid = normalizeBlueprintId((co && co.blueprintId) || f.id);
@@ -2469,7 +2469,7 @@ async function handleAdminCreateBlueprint(request, env, ctx) {
     // instead of blocking every retry with a conflict.
     const live = existing.content && existing.content.status === 'ready';
     if (!templateEntry(existing) && !live) { existing.templateVersion = TEMPLATE_VERSION; existing.ready = false; }
-    await env.BLUEPRINT_AUTH.put(`bp:${slug}`, JSON.stringify(existing));
+    await writeDraft(env, slug, existing);
     portalCo.blueprintId = slug;
     await putCompany(env, portalCo);
     if (templateEntry(existing) && !existing.site && ctx && ctx.waitUntil) ctx.waitUntil(refreshBlueprintSite(env, slug, portalCo).catch(() => {}));
@@ -2486,7 +2486,7 @@ async function handleAdminCreateBlueprint(request, env, ctx) {
     createdAt: new Date().toISOString(),
     createdBy: sess.email,
   };
-  await env.BLUEPRINT_AUTH.put(`bp:${slug}`, JSON.stringify(rec));
+  await writeDraft(env, slug, rec);
   // Link it back so the customer's portal Blueprint tab flips to ready.
   try { portalCo.blueprintId = slug; await putCompany(env, portalCo); } catch (_) {}
   if (expiresAt || channel) {
@@ -2535,7 +2535,7 @@ async function refreshBlueprintSite(env, id, company) {
   if (!cur) return null;
   cur.site = site;
   cur.siteAt = new Date().toISOString();
-  await env.BLUEPRINT_AUTH.put(`bp:${id}`, JSON.stringify(cur));
+  await writeDraft(env, id, cur);
   return cur;
 }
 
@@ -2558,7 +2558,7 @@ async function handleAdminBlueprintTemplate(request, env) {
   }
   if (typeof body.ready === 'boolean' && body.ready !== !!draft.ready) {
     draft.ready = body.ready;
-    await env.BLUEPRINT_AUTH.put(`bp:${id}`, JSON.stringify(draft));
+    await writeDraft(env, id, draft);
     await logActivity(env, null, { type: 'status', entity: 'blueprint', id, name: draft.name || id, actor: sess.email, detail: body.ready ? 'Template blueprint published' : 'Template blueprint hidden' }, request);
   }
   return json(200, { ok: true, template: templateInfo(draft) });
@@ -2666,7 +2666,7 @@ async function handleAdminSaveBlueprintContent(request, env) {
     draft = { id, name: entry.name, createdAt: new Date().toISOString(), createdBy: sess.email };
   }
   draft.content = sanitizeBlueprintContent(body.content);
-  await env.BLUEPRINT_AUTH.put(`bp:${id}`, JSON.stringify(draft));
+  await writeDraft(env, id, draft);
   return json(200, { ok: true, content: draft.content });
 }
 
@@ -2689,7 +2689,7 @@ async function handleAdminGenerateBlueprint(request, env) {
   const content = await buildBlueprintContent(env, { company, answers });
   // Regenerating keeps the draft unpublished; the admin re-reviews and marks ready.
   draft.content = sanitizeBlueprintContent({ ...content, status: 'draft', generatedAt: new Date().toISOString(), generatedBy: sess.email });
-  await env.BLUEPRINT_AUTH.put(`bp:${id}`, JSON.stringify(draft));
+  await writeDraft(env, id, draft);
   return json(200, { ok: true, content: draft.content });
 }
 
@@ -3522,11 +3522,13 @@ async function handleAdminActivity(request, env) {
     env.BLUEPRINT_AUTH.list({ prefix: 'bpsigned:', limit: 300 }),
   ]);
 
-  const bpRecs = await Promise.all(bpList.keys.map((k) => env.BLUEPRINT_AUTH.get(k.name)));
-  for (const raw of bpRecs) {
-    if (!raw) continue;
+  // Draft summaries (KV metadata) carry name/created; only older drafts are read.
+  const bpRecs = await Promise.all(bpList.keys.map((k) => (k.metadata
+    ? draftFromMeta(k.name.slice(3), k.metadata)
+    : env.BLUEPRINT_AUTH.get(k.name, 'json').catch(() => null))));
+  for (const r of bpRecs) {
+    if (!r) continue;
     try {
-      const r = JSON.parse(raw);
       if (r.createdAt && !have.has(`created:blueprint:${r.id}`)) {
         events.push({ ts: r.createdAt, type: 'created', entity: 'blueprint', id: r.id, name: r.name || r.id, actor: r.createdBy || '', detail: 'Blueprint draft created' });
       }
@@ -4786,9 +4788,47 @@ async function getCompany(env, id) {
 
 async function putCompany(env, rec) {
   rec.updatedAt = new Date().toISOString();
-  await env.BLUEPRINT_AUTH.put(`company:${rec.id}`, JSON.stringify(rec));
+  await writeCompany(env, rec);
   await bustPipelineCache(env);
   return rec;
+}
+
+// Every company write carries a small summary in KV metadata (blueprint,
+// discovery handle, declined, contact emails when they fit), so lookups by
+// those read one list() instead of every company record. comidx:v1
+// backfilled the records written before this.
+function companyMeta(rec) {
+  const m = { bp: rec.blueprintId || '', dh: rec.discoveryHandle || '', x: rec.declined ? 1 : 0 };
+  const em = companyEmails(rec);
+  if (JSON.stringify(em).length <= 800) m.em = em;
+  return m;
+}
+function writeCompany(env, rec) {
+  return env.BLUEPRINT_AUTH.put(`company:${rec.id}`, JSON.stringify(rec), { metadata: companyMeta(rec) });
+}
+async function backfillCompanyMetaV1(env) {
+  if (await env.BLUEPRINT_AUTH.get('comidx:v1')) return;
+  const keys = await listAllKeys(env, 'company:');
+  const todo = keys.filter((k) => !k.metadata).map((k) => k.name.slice(8));
+  for (let i = 0; i < todo.length; i += 50) {
+    await Promise.all(todo.slice(i, i + 50).map(async (id) => { const rec = await getCompany(env, id); if (rec) await writeCompany(env, rec); }));
+  }
+  await env.BLUEPRINT_AUTH.put('comidx:v1', '1');
+}
+
+// The company matching `full`, found through the list summaries: only
+// candidates whose summary matches (or can't tell) are read, and each is
+// re-checked on its full record. List metadata can lag a fresh edit by up to
+// a minute, so a miss falls back to the full scan.
+async function findCompanyBy(env, { meta, full }) {
+  const keys = await listAllKeys(env, 'company:');
+  const cands = keys.filter((k) => !k.metadata || meta(k.metadata));
+  if (cands.length <= 20) {
+    const recs = await Promise.all(cands.map((k) => getCompany(env, k.name.slice(8))));
+    const hit = recs.find((rec) => rec && full(rec));
+    if (hit) return hit;
+  }
+  return (await listCompanies(env)).find(full) || null;
 }
 
 // Every key under a prefix, following list() cursors, so a record past the
@@ -5248,8 +5288,11 @@ async function handleAdminPipeline(request, env) {
   const sess = await getAdminSession(request, env);
   if (!sess) return json(401, { ok: false, error: 'Not signed in' });
   try { await assignCompanyNumbersV1(env); } catch (_) { /* numbering is best-effort */ }
-  const companies = await listCompanies(env);
-  // Enrich every company concurrently — sequential KV reads over dozens of
+  // Draft summaries come from one list() (KV metadata) instead of a read per
+  // company; a draft written before summaries existed is read in full.
+  const [companies, draftKeys] = await Promise.all([listCompanies(env), listAllKeys(env, 'bp:')]);
+  const draftSummaries = new Map(draftKeys.filter((k) => k.metadata).map((k) => [k.name.slice(3), k.metadata]));
+  // Enrich every company concurrently: sequential KV reads over dozens of
   // companies is what made this page crawl.
   const out = await Promise.all(companies.map(async (co) => {
     const [discovery, blueprint, estimate] = await Promise.all([
@@ -5268,16 +5311,17 @@ async function handleAdminPipeline(request, env) {
         // on the card. Templated blueprints must be ready to count; registry
         // (bespoke) pages are always viewable, but still show a value if their
         // content record carries one.
-        const draft = await blueprintDraft(env, clean).catch(() => null);
+        const summary = draftSummaries.get(clean);
+        const [draft, signedRaw] = await Promise.all([
+          summary ? draftFromMeta(clean, summary) : blueprintDraft(env, clean).catch(() => null),
+          env.BLUEPRINT_AUTH.get(`bpsigned:${clean}`),
+        ]);
         // Template blueprints show from creation (admins publish them), with a
         // draft flag until they're live to the client.
         const tpl = !!templateEntry(draft);
         if (!reg && !tpl && !(draft && draft.content && draft.content.status === 'ready')) return null;
         const page = reg || templateEntry(draft);
-        const [pageValue, signedRaw] = await Promise.all([
-          page ? blueprintPageValue(env, page.dir) : '',
-          env.BLUEPRINT_AUTH.get(`bpsigned:${clean}`),
-        ]);
+        const pageValue = page ? await blueprintPageValue(env, page.dir) : '';
         const value = pageValue || (draft && draft.content && draft.content.investment && draft.content.investment.total) || '';
         return { id: co.blueprintId, num: reg ? reg.num : (tpl ? padCompanyNo(co.no) : ''), signed: !!signedRaw, value, draft: tpl && !draft.ready, url: `/blueprint/${co.blueprintId}/`, createdBy: (draft && draft.createdBy) || '' };
       })(),
@@ -5609,9 +5653,12 @@ function companyEmails(rec) {
 }
 
 async function findCompanyByEmail(env, email) {
-  const companies = await listCompanies(env);
-  // Declined companies are cut off from the Hub — their contacts can't sign in.
-  return companies.find((c) => !c.declined && companyEmails(c).includes(email)) || null;
+  // Declined companies are cut off from the Hub: their contacts can't sign in.
+  return findCompanyBy(env, {
+    // A summary without emails (too many contacts to fit) can't rule it out.
+    meta: (m) => !m.x && (!m.em || m.em.includes(email)),
+    full: (c) => !c.declined && companyEmails(c).includes(email),
+  });
 }
 
 function portalContactName(rec, email) {
@@ -5844,8 +5891,7 @@ const PORTAL_RESERVED = new Set([
 ]);
 
 async function findCompanyByBlueprintId(env, bpId) {
-  const companies = await listCompanies(env);
-  return companies.find((c) => c.blueprintId === bpId) || null;
+  return findCompanyBy(env, { meta: (m) => m.bp === bpId, full: (c) => c.blueprintId === bpId });
 }
 
 // A blueprint is actually viewable when it's a shipped bespoke page (in the
@@ -5856,6 +5902,35 @@ async function blueprintDraft(env, id) {
   const raw = await env.BLUEPRINT_AUTH.get(`bp:${normalizeBlueprintId(id)}`);
   if (!raw) return null;
   try { return JSON.parse(raw); } catch { return null; }
+}
+
+// Every draft write carries the fields list views need in KV metadata, so the
+// pipeline reads one list() instead of every draft (drafts also hold the
+// lifted website copy). dmeta:v1 backfilled older drafts.
+function draftMeta(rec) {
+  const c = rec.content || {};
+  return {
+    tv: parseInt(rec.templateVersion, 10) || 0, r: rec.ready ? 1 : 0,
+    by: (rec.createdBy || '').slice(0, 100), n: (rec.name || '').slice(0, 100), ca: rec.createdAt || '',
+    cs: (c.status || '').slice(0, 20), val: String((c.investment && c.investment.total) || '').slice(0, 40),
+  };
+}
+function writeDraft(env, id, rec) {
+  _tplEntryMemo.delete(id);
+  return env.BLUEPRINT_AUTH.put(`bp:${id}`, JSON.stringify(rec), { metadata: draftMeta(rec) });
+}
+// The draft as list views need it, rebuilt from its summary (no read).
+function draftFromMeta(id, m) {
+  return { id, name: m.n, templateVersion: m.tv, ready: !!m.r, createdBy: m.by, createdAt: m.ca,
+    ...(m.cs || m.val ? { content: { status: m.cs, investment: { total: m.val } } } : {}) };
+}
+async function backfillDraftMetaV1(env) {
+  if (await env.BLUEPRINT_AUTH.get('dmeta:v1')) return;
+  const todo = (await listAllKeys(env, 'bp:')).filter((k) => !k.metadata).map((k) => k.name.slice(3));
+  for (let i = 0; i < todo.length; i += 50) {
+    await Promise.all(todo.slice(i, i + 50).map(async (id) => { const d = await blueprintDraft(env, id); if (d) await writeDraft(env, id, d); }));
+  }
+  await env.BLUEPRINT_AUTH.put('dmeta:v1', '1');
 }
 
 // A Template blueprint's page folder, for its sub-asset requests (a page view
@@ -5887,7 +5962,7 @@ async function adoptRegistryBlueprint(env, co) {
   // Move the draft under the registry id only when the target slot is free;
   // if a bp:<registryId> record already exists, just relink the company.
   if (oldDraft && !targetRaw) {
-    await env.BLUEPRINT_AUTH.put(`bp:${entry.id}`, JSON.stringify({ ...oldDraft, id: entry.id }));
+    await writeDraft(env, entry.id, { ...oldDraft, id: entry.id });
     await env.BLUEPRINT_AUTH.delete(`bp:${oldId}`).catch(() => {});
     for (const prefix of ['bpmeta', 'bpallow', 'bptos', 'bpsigned']) {
       const v = await env.BLUEPRINT_AUTH.get(`${prefix}:${oldId}`);
@@ -5913,8 +5988,7 @@ async function blueprintIsViewable(env, id) {
 async function findCompanyByDiscoveryHandle(env, handle) {
   const clean = (handle || '').toString().trim().toLowerCase();
   if (!clean || clean === DEMO_DISCOVERY_HANDLE) return null;
-  const companies = await listCompanies(env);
-  return companies.find((c) => c.discoveryHandle === clean) || null;
+  return findCompanyBy(env, { meta: (m) => m.dh === clean, full: (c) => c.discoveryHandle === clean });
 }
 
 // ── One-time migration: give every existing blueprint and discovery a
