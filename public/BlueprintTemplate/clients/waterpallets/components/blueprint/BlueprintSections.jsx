@@ -285,8 +285,8 @@ function BPIntro() {
               fontSize: 'clamp(20px, 2.2vw, 32px)', lineHeight: 1.25,
               letterSpacing: '-0.015em', color: 'var(--uc-paper)', textWrap: 'pretty'
             }}>
-              A plan to move {brandName()} from Ecwid to Shopify Plus and give business
-              buyers their own pricing, terms, and accounts.
+              A plan to move {brandName()} from Ecwid to a standard Shopify Plus store, with
+              sales tax and bottle charges handled at checkout.
             </div>
           </div>
 
@@ -344,14 +344,14 @@ function BPSummary() {
         </BPHeadline>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <p style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 'clamp(16px, 1.4vw, 20px)', lineHeight: 1.55, color: 'var(--fg-2)' }}>
-            {brandName()} sells water and beverages by the pallet to a customer base that is
-            80&ndash;85% business. This is version 1 of the plan to move that operation to
-            Shopify Plus: it covers about 90% of what we know today, and we finish the edge
-            workflows together with your team.
+            {brandName()} sells water and beverages by the pallet. This plan moves the online
+            store from Ecwid to a standard Shopify Plus store: catalog, cart, checkout, and sales
+            tax with bottle charges, all handled in Shopify. Your 3TEP platform stays in charge of
+            stock and operations, and CodeWizardZ builds the integrations between them.
           </p>
           <p style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 'clamp(16px, 1.4vw, 20px)', lineHeight: 1.55, color: 'var(--fg-2)' }}>
-            The build runs about 16 weeks. Your March 1 goal sets the order: the catalog,
-            delivery zones, and B2B accounts come first.
+            The build runs about 12 weeks at a fixed price. A buffer covers unforeseen changes
+            to scope, and it is billed only if we use it.
           </p>
         </div>
       </div>
@@ -363,10 +363,10 @@ function BPSummary() {
         borderTop: '1px solid var(--line-1)', borderBottom: '1px solid var(--line-1)'
       }}>
         {[
-          { v: '16 weeks', l: 'Estimated timeline to launch on Shopify' },
-          { v: 'B2B-first', l: 'Location pricing, net terms and accounts for business buyers' },
-          { v: 'Simplified', l: 'Sidekick-friendly system to self-manage your store' },
-          { v: 'Tax-ready', l: 'Avalara sales tax set up across your nexus states' }
+          { v: '12 weeks', l: 'Estimated timeline to launch on Shopify' },
+          { v: 'Standard', l: 'Theme, catalog, cart, and checkout on Shopify Plus' },
+          { v: 'Tax-ready', l: 'Sales tax and bottle charges set at checkout' },
+          { v: 'Clear lines', l: '3TEP owns stock, CodeWizardZ owns integrations' }
         ].map((s, i) => (
           <div key={i} style={{
             padding: 'clamp(24px, 3vw, 36px)',
@@ -436,9 +436,9 @@ function BPWhereCell({ it, i }) {
 function BPWhere() {
   const items = [
     { n: '01', t: 'Hard to extend', tag: 'Storefront', impact: 'High', pct: 82, d: 'New features and apps are hard to add to Ecwid inside WordPress as the business grows.' },
-    { n: '02', t: 'Manual B2B work', tag: 'Operations', impact: 'Critical', pct: 94, d: 'Net terms, invoices, credit checks and staff-placed orders all run by hand.' },
-    { n: '03', t: 'Zone pricing limits', tag: 'Shipping', impact: 'Critical', pct: 90, d: 'Availability and prices by delivery zone need more templates than the current setup allows.' },
-    { n: '04', t: 'No customer accounts', tag: 'Customers', impact: 'High', pct: 78, d: 'Buyers can\u2019t see order history, reorder, or pay invoices online.' }
+    { n: '02', t: 'Sales tax handling', tag: 'Finance', impact: 'Critical', pct: 92, d: 'Sales tax across your nexus states needs a dependable, supported setup.' },
+    { n: '03', t: 'Bottle charges by state', tag: 'Checkout', impact: 'Critical', pct: 90, d: 'Deposits per bottle apply in some states and must be charged correctly per case and pallet.' },
+    { n: '04', t: 'No customer accounts', tag: 'Customers', impact: 'High', pct: 74, d: 'Buyers can\u2019t log in to see their orders on the site.' }
   ];
   return (
     <BPSection id="where" n="02" label="Today" tail="CURRENT STATE">
@@ -462,11 +462,10 @@ function BPWhere() {
 // ── 03 OBJECTIVES ───────────────────────────────────────────────────────────
 function BPObjectives() {
   const items = [
-    { n: '01', t: 'Seamless replatforming', d: 'Uncap owns the project end to end. Keep what works, built for growth.', metric: 'Zero',   unit: 'disruption',       tag: 'Migration' },
-    { n: '02', t: 'Unified Commerce',   d: 'One platform for storefront, B2B, and back-office. No reconciling.',           metric: 'One',    unit: 'system of record', tag: 'Revenue' },
-    { n: '03', t: 'Self-managed systems', d: 'Fewer tools, one partner. Retire the legacy stack and its renewals.',          metric: 'Lower',  unit: 'total cost',       tag: 'Finance' },
-    { n: '04', t: 'Built-in growth engine', d: 'Conversion, AOV and retention engineered in, not bolted on.',                  metric: 'Higher', unit: 'AOV + LTV',        tag: 'Growth' },
-    { n: '05', t: 'Native automation',         d: 'Automate the robot work and free the team to focus on what grows the business.',     metric: 'Faster', unit: 'daily ops',        tag: 'Operations' }
+    { n: '01', t: 'Seamless replatforming', d: 'Uncap owns the store build end to end. Keep what works, launch without disruption.', metric: 'Zero',  unit: 'disruption',     tag: 'Migration' },
+    { n: '02', t: 'Tax done right',          d: 'Sales tax and bottle charges calculated once, at checkout, to rules your accounting team approves.', metric: 'Exact', unit: 'tax & charges', tag: 'Finance' },
+    { n: '03', t: 'Self-managed store',      d: 'A standard Shopify store your team can run, with training and a clear handoff.', metric: 'Lower', unit: 'total cost',     tag: 'Operations' },
+    { n: '04', t: 'Clear system lines',      d: 'Shopify sells, 3TEP runs stock and operations, CodeWizardZ connects them. Nothing built twice.', metric: 'One',   unit: 'owner per job', tag: 'Systems' }
   ];
   return (
     <BPSection id="objectives" n="03" label="Objectives" paper tail="WHAT SUCCESS LOOKS LIKE">
@@ -476,7 +475,7 @@ function BPObjectives() {
         gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end'
       }}>
         <BPHeadline size="clamp(40px, 6vw, 96px)">
-          Five outcomes{' '}
+          Four outcomes{' '}
           <BPSerif>we&rsquo;re aiming at.</BPSerif>
         </BPHeadline>
         <p style={{
@@ -484,7 +483,7 @@ function BPObjectives() {
           fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)',
           lineHeight: 1.5, color: 'var(--fg-2)', textWrap: 'pretty'
         }}>
-          Every decision in this build ladders up to one of five outcomes. This is the
+          Every decision in this build ladders up to one of four outcomes. This is the
           scoreboard we&rsquo;ll measure the work against.
         </p>
       </div>
@@ -678,13 +677,12 @@ function BPBuildLayer({ L }) {
 
 function BPScope() {
   const layers = [
-    { code: '01', t: 'Commerce Strategy', d: 'Best practices for a B2B-first pallet business, and a clear plan of execution.' },
-    { code: '02', t: 'Experience Design', d: 'Conversion-led UX/UI built from your brand guidelines, on web and mobile.' },
-    { code: '03', t: 'Solution Architecture', d: 'A future-proof tech stack, engineered for scale and security.' },
-    { code: '04', t: 'B2B Enablement',    d: 'Login with location pricing, net 15/30 terms, credit applications, and online invoices.' },
-    { code: '05', t: 'Sales Tax Setup',   d: 'Avalara AvaTax configured for sales tax across your 28 nexus states.' },
-    { code: '06', t: 'Data Migration',    d: 'Customers, companies, orders, and about 3 years of history, plus SEO redirects.' },
-    { code: '07', t: 'Launch & Hypercare Support',  d: 'Rigorous QA, an off-hours cutover runbook, and 30 days of dedicated post-launch hypercare.', kind: 'base' }
+    { code: '01', t: 'Store Setup & Theme',    d: 'A standard Shopify Plus store and responsive theme with your approved branding, content, and necessary pages.' },
+    { code: '02', t: 'Catalog & Cart',         d: 'Essential approved products, product pages, navigation, shop, and cart, keeping your SKU, unit, price, and tax-category mappings.' },
+    { code: '03', t: 'Checkout & Shipping',    d: 'Checkout, supported payment setup, order confirmations, and essential standard shipping settings.' },
+    { code: '04', t: 'Sales Tax & Bottle Charges', d: 'Avalara and a verified bottle-charge method, configured to rules your accounting team approves.' },
+    { code: '05', t: 'Content & Redirects',    d: 'Essential existing content moved over, with redirects so existing URLs keep working.' },
+    { code: '06', t: 'Testing, Launch & Handoff', d: 'Mobile, checkout, and tax tests, launch, admin training, and 30 days of post-launch support.', kind: 'base' }
   ];
   return (
     <BPSection id="scope" n="05" label="Scope of Work" tail="THE SYSTEM">
@@ -698,8 +696,8 @@ function BPScope() {
           fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)',
           lineHeight: 1.55, color: 'var(--fg-2)', textWrap: 'pretty'
         }}>
-          Seven workstreams, stacked into one Shopify Plus system — from the storefront
-          down to the platform it ships on.
+          Six workstreams for one standard Shopify Plus store. Integrations with 3TEP are
+          built by CodeWizardZ.
         </p>
       </div>
 
@@ -716,7 +714,7 @@ function BPScope() {
 
 // ── 06 DELIVERY ─────────────────────────────────────────────────────────────
 const BP_GRID = 'minmax(0, 32px) minmax(0, 244px) minmax(0, 1fr) minmax(0, 58px)';
-const BP_WEEKS = 16;
+const BP_WEEKS = 12;
 const BP_GAP = 'clamp(12px, 1.6vw, 22px)';
 // faint week gridlines across the chart column
 const BP_GRIDLINES = 'repeating-linear-gradient(90deg, var(--line-1) 0, var(--line-1) 1px, transparent 1px, transparent calc(100% / ' + BP_WEEKS + '))';
@@ -768,20 +766,21 @@ function BPGanttRow({ task }) {
 
 function BPGantt() {
   const groups = [
-    { name: 'Foundation', range: 'WK 01–05', tasks: [
+    { name: 'Foundation', range: 'WK 01–03', tasks: [
       { n: '01', t: 'Onboarding & Kickoff',       tag: 'Setup',    s: 1, e: 1,  range: 'W1' },
-      { n: '02', t: 'Deep Dive Workshops',        tag: 'Zones · Pricing · B2B rules',   s: 1, e: 3,  range: 'W1–3' },
-      { n: '03', t: 'Experience Design',          tag: 'UX/UI Design · Web · Mobile',   s: 3, e: 5,  range: 'W3–5' },
-      { n: '04', t: 'Approval',                   tag: 'Tech Stack Review & Design Sign-off', s: 5, e: 5,  range: 'W5' }
+      { n: '02', t: 'Tax & Catalog Workshop',     tag: 'Rules · SKUs · Bottle charges', s: 1, e: 2, range: 'W1–2' },
+      { n: '03', t: 'Theme Setup & Sign-off',     tag: 'Approved branding · Web · Mobile', s: 2, e: 3, range: 'W2–3' }
     ] },
-    { name: 'Production', range: 'WK 05–14', tasks: [
-      { n: '05', t: 'Store & B2B Build',          tag: 'Catalog · Zones · Accounts · Terms', s: 5, e: 12, range: 'W5–12' },
-      { n: '06', t: 'Avalara Setup',              tag: 'Sales tax · Nexus states', s: 9, e: 12, range: 'W9–12' },
-      { n: '07', t: 'Data Migration',             tag: 'Migrate',  s: 9, e: 13, range: 'W9–13' },
-      { n: '08', t: 'QA & Testing',               tag: 'Verify',   s: 12, e: 14, range: 'W12–14' }
+    { name: 'Production', range: 'WK 03–10', tasks: [
+      { n: '04', t: 'Store & Catalog Build',      tag: 'Products · Navigation · Cart', s: 3, e: 8, range: 'W3–8' },
+      { n: '05', t: 'Checkout & Shipping',        tag: 'Payments · Confirmations · Shipping', s: 5, e: 8, range: 'W5–8' },
+      { n: '06', t: 'Sales Tax & Bottle Charges', tag: 'Avalara · Fee method · Disclosures', s: 5, e: 9, range: 'W5–9' },
+      { n: '07', t: 'Content & Redirects',        tag: 'Pages · Existing URLs', s: 6, e: 9, range: 'W6–9' },
+      { n: '08', t: 'QA & Tax Tests',             tag: 'Mobile · Checkout · Tax examples', s: 9, e: 10, range: 'W9–10' }
     ] },
-    { name: 'Audit', range: 'WK 14–16', tasks: [
-      { n: '09', t: 'Client UAT & Launch',        tag: 'Go-live · off-hours cutover',  s: 14, e: 16, range: 'W14–16' }
+    { name: 'Launch', range: 'WK 10–12', tasks: [
+      { n: '09', t: 'UAT, Release Gate & Launch', tag: 'With CodeWizardZ integration', s: 10, e: 12, range: 'W10–12' },
+      { n: '10', t: 'Handoff & Training',         tag: 'Docs · Admin training', s: 12, e: 12, range: 'W12' }
     ] }
   ];
   return (
@@ -815,7 +814,7 @@ function BPGantt() {
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-3)'
       }}>
-        <span>WK 01 → WK 16 · ~4 Months</span>
+        <span>WK 01 → WK 12 · ~3 Months</span>
         <span>Overlapping phases · single team</span>
       </div>
     </div>
@@ -1604,15 +1603,12 @@ function BPContent() {
 // ── 07 TECH STACK ──────────────────────────────────────────────────────────
 function BPTechStack() {
   const rows = [
-    { name: 'Shopify Plus',                fn: 'Commerce platform + B2B (variable fee, $2,300 minimum)', pri: 'start', cost: '$2,300/mo' },
-    { name: 'Shopify Payments',            fn: 'Cards 2.25% + 30\u00a2, B2B ACH capped at $7.50', pri: 'start', cost: 'Per order' },
-    { name: 'Shopify Search & Discovery',  fn: 'Search, filters & recommendations',   pri: 'launch', cost: 'Free' },
-    { name: 'Shopify Checkout Blocks',     fn: 'Checkout customizations',             pri: 'launch', cost: 'Free' },
-    { name: 'Shopify Flow',                fn: 'High-value order review & automation', pri: 'launch', cost: 'Free' },
-    { name: 'Shopify Knowledge Base',      fn: 'Help center & self-service',          pri: 'launch', cost: 'Free' },
+    { name: 'Shopify Plus',                fn: 'Commerce platform (variable fee, $2,300 minimum)', pri: 'start', cost: '$2,300/mo' },
+    { name: 'Shopify Payments',            fn: 'Cards 2.25% + 30\u00a2, ACH capped at $7.50', pri: 'start', cost: 'Per order' },
+    { name: 'Shopify Checkout Blocks',     fn: 'Checkout content and charge disclosures', pri: 'launch', cost: 'Free' },
     { name: 'Avalara AvaTax',              fn: 'Sales tax + filing, 28 nexus states',  pri: 'launch', cost: 'TBD' },
-    { name: 'Sufio',                       fn: 'PDF invoices for B2B',                pri: 'launch', cost: 'TBD' },
-    { name: 'Matrixify',                   fn: 'Bulk import / export & migration',    pri: 'start',  cost: '$50/mo' }
+    { name: 'Bottle-charge method',        fn: 'Verified checkout-side fee method, to confirm', pri: 'launch', cost: 'TBD' },
+    { name: 'Matrixify',                   fn: 'Bulk catalog import / export',        pri: 'start',  cost: '$50/mo' }
   ];
   const priMeta = {
     start:  { l: 'Needed to start',  c: 'var(--uc-signal)', fg: 'var(--uc-black)' },
@@ -1620,14 +1616,14 @@ function BPTechStack() {
     future: { l: 'Future phase',     c: 'transparent',      fg: 'var(--fg-3)', outline: true }
   };
   return (
-    <BPSection id="techstack" n="08" label="Architecture" dark grid tail="WHAT IT RUNS ON">
+    <BPSection id="techstack" n="06" label="Architecture" dark grid tail="WHAT IT RUNS ON">
       <BPHeadline dark>
         A stack chosen for{' '}
         <BPSerif>longevity.</BPSerif>
       </BPHeadline>
 
       <p style={{ marginTop:'clamp(16px, 2vw, 22px)', maxWidth:760, fontFamily:'var(--font-serif)', fontSize:'clamp(15px, 1.3vw, 18px)', lineHeight:1.55, color:'var(--uc-stone-300)' }}>
-        Streamlining operations and omni-channel marketing matter as much as the storefront itself. We set up the apps your store runs on, native to Shopify. The platforms we manage include, but aren&rsquo;t limited to:
+        A standard Shopify Plus store with only the apps it needs to sell, tax, and charge correctly. Integrations with 3TEP are built by CodeWizardZ. The stack:
       </p>
 
       {/* ── Architecture diagram: the stack as layered tiers ── */}
@@ -1639,9 +1635,8 @@ function BPTechStack() {
 
         {(() => {
           const layers = [
-            { tier:'04', name:'Growth & Intelligence', note:'After launch', tools:[['Shopify Flow','launch'],['Shopify Knowledge Base','launch']] },
-            { tier:'03', name:'Experience & Engagement', note:'Customer-facing', tools:[['Shopify Search & Discovery','launch'],['Shopify Checkout Blocks','launch']] },
-            { tier:'02', name:'Data & Operations', note:'Tax, invoices, data', tools:[['Avalara AvaTax','launch'],['Sufio','launch'],['Matrixify','start']] },
+            { tier:'03', name:'Storefront & Checkout', note:'Customer-facing', tools:[['Shopify Checkout Blocks','launch']] },
+            { tier:'02', name:'Tax & Catalog', note:'Tax, charges, catalog data', tools:[['Avalara AvaTax','launch'],['Bottle-charge method','launch'],['Matrixify','start']] },
             { tier:'01', name:'Commerce Core', note:'Foundation', tools:[['Shopify Plus','start'],['Shopify Payments','start']], core:true }
           ];
           const chip = { start:{ bg:'var(--uc-signal)', fg:'var(--uc-black)' }, launch:{ bg:'#FF8B37', fg:'var(--uc-black)' }, future:{ bg:'transparent', fg:'var(--uc-stone-300)', outline:true } };
@@ -1737,6 +1732,115 @@ function BPTechStack() {
     </BPSection>
   );
 }
+
+// ── TAX & BOTTLE CHARGES ────────────────────────────────────────────────────
+function BPTax() {
+  const steps = [
+    { n: '01', t: 'Rules from your accounting team', d: 'Jurisdictions, registrations, product classes, rates, exemptions, charge taxability, and refund policy, approved by 3 Tone accounting.' },
+    { n: '02', t: 'Verify the method', d: 'Shopify’s native additional fees are early access, aren’t taxed, and refund only in full. We confirm store eligibility and a supported checkout-side method before building on it.' },
+    { n: '03', t: 'Configure in Shopify', d: 'Avalara, product tax settings, the approved bottle-charge method, and clear cart and product notes on when tax and charges apply.' }
+  ];
+  const tests = [
+    'Taxable and exempt buyers, including a state with no bottle charge',
+    'Bottles per case and cases per pallet drive the charge on every SKU',
+    'Discounts, shipping, rounding, and mixed tax categories',
+    'Full and partial refunds keep original and refunded amounts',
+    'Checkout, order, refund, and export totals match accounting’s expected totals'
+  ];
+  return (
+    <BPSection id="tax" n="07" label="Tax & Charges" paper tail="SETTLED AT CHECKOUT">
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1fr)', gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end' }}>
+        <BPHeadline>
+          Tax and bottle charges,{' '}
+          <BPSerif>settled at checkout.</BPSerif>
+        </BPHeadline>
+        <p style={{ margin: 0, maxWidth: 420, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)', lineHeight: 1.5, color: 'var(--fg-2)', textWrap: 'pretty' }}>
+          Shopify calculates and collects sales tax and bottle charges once, at checkout. 3TEP
+          receives the assessed amounts for operations and reconciliation, and never recalculates them.
+        </p>
+      </div>
+      <div style={{ marginTop: 'clamp(30px, 4vw, 52px)', display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(0, 1fr)', gap: 'clamp(20px, 3vw, 40px)', alignItems: 'start' }}>
+        <div style={{ borderTop: '1px solid var(--line-2)' }}>
+          {steps.map(st => (
+            <div key={st.n} style={{ display: 'grid', gridTemplateColumns: '44px minmax(0, 1fr)', gap: 14, padding: 'clamp(16px, 2vw, 22px) 0', borderBottom: '1px solid var(--line-1)' }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: 'var(--fg-3)', paddingTop: 4 }}>{st.n}</span>
+              <span>
+                <span style={{ display: 'block', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(17px, 1.6vw, 21px)', letterSpacing: '-0.015em', color: 'var(--fg-1)' }}>{st.t}</span>
+                <span style={{ display: 'block', marginTop: 5, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14px, 1.2vw, 16px)', lineHeight: 1.5, color: 'var(--fg-2)' }}>{st.d}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+        <div style={{ background: 'var(--uc-black)', color: 'var(--uc-paper)', borderRadius: 12, padding: 'clamp(22px, 2.6vw, 32px)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+            <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>Proven before launch</span>
+          </div>
+          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {tests.map((t, i) => (
+              <li key={i} style={{ display: 'grid', gridTemplateColumns: '20px 1fr', gap: 12, alignItems: 'start' }}>
+                <span style={{ marginTop: 1, width: 18, height: 18, borderRadius: 999, background: 'var(--uc-signal)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><svg width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="var(--uc-black)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+                <span style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(14px, 1.15vw, 15.5px)', fontWeight: 500, lineHeight: 1.4, color: 'var(--uc-stone-300)' }}>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </BPSection>
+  );
+}
+window.BPTax = BPTax;
+
+// ── WHO OWNS WHAT ───────────────────────────────────────────────────────────
+function BPOwners() {
+  const owners = [
+    { who: 'Uncap', us: true, d: 'Builds the standard Shopify store: theme, catalog, cart, and checkout. Configures the approved tax service and bottle-charge method, runs the tests, launches, and hands off.' },
+    { who: '3 Tone accounting', d: 'Approves jurisdictions, registrations, product classes, rates, exemptions, charge taxability, and refund policy, and supplies the expected totals for tests.' },
+    { who: 'CodeWizardZ', d: 'Builds every integration: catalog and stock sync, order import into 3TEP, tax, payment, and refund reporting, and fulfillment updates back to Shopify.' },
+    { who: '3TEP', d: 'Holds stock and operations: approved SKU mappings, prices, and sellable stock by location. Processes orders and reconciles the assessed tax and charges.' }
+  ];
+  const gate = [
+    'Checkout, payment, and tax examples pass together with the CodeWizardZ stock and order integration',
+    'Opening stock is reconciled',
+    '3 Tone confirms ownership of the store, domain, and merchant account'
+  ];
+  return (
+    <BPSection id="owners" n="08" label="Who Owns What" tail="CLEAR LINES">
+      <BPHeadline>
+        One job,{' '}
+        <BPSerif>one owner.</BPSerif>
+      </BPHeadline>
+      <p style={{ marginTop: 'clamp(16px, 2vw, 22px)', maxWidth: 640, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)', lineHeight: 1.5, color: 'var(--fg-2)' }}>
+        Shopify completes the sale. 3TEP stays the stock authority. CodeWizardZ connects the two.
+        Uncap provides access and configuration details for the handoff.
+      </p>
+      <div style={{ marginTop: 'clamp(28px, 3.6vw, 48px)', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14 }}>
+        {owners.map(o => (
+          <div key={o.who} style={{ position: 'relative', overflow: 'hidden', padding: 'clamp(20px, 2.4vw, 28px)', borderRadius: 10, border: '1px solid ' + (o.us ? 'var(--uc-black)' : 'var(--line-2)'), background: o.us ? 'var(--uc-black)' : 'var(--uc-paper)' }}>
+            {o.us && <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 3, background: 'var(--uc-signal)' }}/>}
+            <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(20px, 2vw, 26px)', letterSpacing: '-0.03em', color: o.us ? 'var(--uc-paper)' : 'var(--fg-1)' }}>{o.who}</div>
+            <p style={{ margin: '8px 0 0', fontFamily: 'var(--font-serif)', fontSize: 'clamp(14px, 1.2vw, 16px)', lineHeight: 1.5, color: o.us ? 'var(--uc-stone-300)' : 'var(--fg-2)' }}>{o.d}</p>
+          </div>
+        ))}
+      </div>
+      <div style={{ marginTop: 16, padding: 'clamp(20px, 2.4vw, 28px)', border: '1px dashed var(--uc-stone-500)', borderRadius: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+          <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Release gate · before unrestricted live selling</span>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px clamp(20px, 3vw, 36px)' }}>
+          {gate.map((g, i) => (
+            <div key={i} style={{ display: 'grid', gridTemplateColumns: '24px 1fr', gap: 10, alignItems: 'start' }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, color: 'var(--fg-3)' }}>{String(i + 1).padStart(2, '0')}</span>
+              <span style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(14px, 1.2vw, 16px)', lineHeight: 1.45, color: 'var(--fg-1)' }}>{g}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </BPSection>
+  );
+}
+window.BPOwners = BPOwners;
 
 // ── 08 B2B ENABLEMENT ───────────────────────────────────────────────────────
 function BPB2B() {
@@ -1922,7 +2026,7 @@ const BP_BUILD_ROWS = [
 ];
 // Waterpallets: one fixed price, the Shopify build (custom apps removed Dec 16).
 const BP_LINES = [
-  { t: 'Shopify build', d: 'Core implementation: storefront, B2B, zones, Avalara tax setup, migration, launch.', price: 56000 }
+  { t: 'Shopify build', d: 'Standard store, theme, catalog, checkout, tax and bottle-charge setup, launch, and handoff.', price: 56000 }
 ];
 // Buffer Allowance: hours at a discounted rate ($145 list).
 const BP_BUFFER_HOURS = 140;
@@ -2008,27 +2112,27 @@ function BPPickCard({ p, i, on, pick, rows, dark, priceLabel, price }) {
 
 function BPMigration() {
   const steps = [
-    { t: 'Audit & map', s: 'Catalogue every record — products, customers, orders, content, redirects.' },
-    { t: 'Transform', s: 'Clean, dedupe, and re-map data to the new model. Nothing copied blind.' },
-    { t: 'Stage & verify', s: 'Dry-run into staging. Reconcile counts, spot-check edge cases.' },
-    { t: 'Cutover', s: 'Final delta sync, 301 redirect map, DNS switch with zero lost orders.' }
+    { t: 'Audit & map', s: 'List the approved products, pages, and existing URLs to carry over.' },
+    { t: 'Transform', s: 'Map products to Shopify, keeping SKU, unit, price, and tax-category mappings.' },
+    { t: 'Stage & verify', s: 'Load into staging, check counts and prices, spot-check edge cases.' },
+    { t: 'Cutover', s: 'Final catalog check, 301 redirect map, and DNS switch.' }
   ];
   const stats = [
-    ['Customers & companies', 'Every buyer and B2B company, so customers log in to their history.'],
-    ['Orders', 'About 3 years of orders from Ecwid, monday.com, and payment records.'],
-    ['Products', 'About 211 SKUs, consolidated into product pages with options.'],
-    ['Redirects', 'Every old URL mapped to its new page, so search rankings carry over.']
+    ['Products', 'About 211 approved SKUs, with your SKU, unit, price, and tax-category mappings.'],
+    ['Content', 'Essential approved pages and content from the current site.'],
+    ['Redirects', 'Existing URLs mapped to their new pages, so links keep working.'],
+    ['Stays with 3TEP', 'Customer, order, and operational history is handled by 3TEP and CodeWizardZ.']
   ];
   return (
-    <BPSection id="migration" n="11" label="Migration" paper tail="MOVE WITHOUT LOSS" vec="bgVector2">
+    <BPSection id="migration" n="09" label="Migration" paper tail="MOVE WITHOUT LOSS" vec="bgVector2">
       <BPHeadline>
-        Replatform{' '}
-        <BPSerif>without losing a thing.</BPSerif>
+        Move the catalog,{' '}
+        <BPSerif>keep the links.</BPSerif>
       </BPHeadline>
       <p style={{ marginTop: 18, maxWidth: 600, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)', lineHeight: 1.5, color: 'var(--fg-2)' }}>
-        We migrate cart-to-cart — every product, customer, and order — and re-map the
-        messy parts: legacy categories become tags, custom attributes become metafields,
-        old URLs become 301s. Nothing copied blind, nothing lost.
+        We transfer the essential approved catalog and content, keep your SKU and tax mappings
+        intact, and redirect existing URLs. Customer, order, and operational history stays with
+        3TEP and CodeWizardZ.
       </p>
 
       {/* cart-to-cart field crosswalk */}
@@ -2046,7 +2150,7 @@ function BPMigration() {
                 <span style={{ width:26, height:26, borderRadius:6, background:'#121118', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'var(--font-hero)', fontSize:12, fontWeight:800, color:'#8FA0FF' }}>W</span>
                 <div style={{ display:'flex', flexDirection:'column', gap:1 }}>
                   <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:14, letterSpacing:'-0.01em', color:'var(--fg-1)' }}>{bpSite().platform}</span>
-                  <span style={{ fontFamily:'var(--font-mono)', fontSize:9, color:'var(--fg-3)' }}>Ecwid · monday.com · payment records</span>
+                  <span style={{ fontFamily:'var(--font-mono)', fontSize:9, color:'var(--fg-3)' }}>Ecwid · approved catalog & content</span>
                 </div>
               </div>
               <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:2 }}>
@@ -2125,17 +2229,17 @@ window.BPMigration = BPMigration;
 
 function BPDelivery() {
   const milestones = [
-    { wk: 'WK 01', t: 'Kickoff + workshops', s: 'Zones, pricing, and B2B rules agreed.' },
-    { wk: 'WK 05', t: 'Design sign-off', s: 'Storefront and B2B flows approved.' },
-    { wk: 'WK 08', t: 'Store alpha', s: 'Catalog, zones, and login in staging.' },
-    { wk: 'WK 12', t: 'Tax setup', s: 'Avalara configured and tested across nexus states.' },
-    { wk: 'WK 14', t: 'Migration + QA', s: 'Data moved, redirects, full QA pass.' },
-    { wk: 'WK 16', t: 'Launch', s: 'Off-hours cutover + 30-day support begins.' }
+    { wk: 'WK 01', t: 'Kickoff + workshop', s: 'Tax rules, SKUs, and bottle charges agreed.' },
+    { wk: 'WK 03', t: 'Theme sign-off', s: 'Storefront with your approved branding.' },
+    { wk: 'WK 06', t: 'Store alpha', s: 'Catalog, cart, and checkout in staging.' },
+    { wk: 'WK 09', t: 'Tax verified', s: 'Tax and bottle-charge examples pass.' },
+    { wk: 'WK 10', t: 'Release gate', s: 'Checkout and tax tested with the CodeWizardZ integration.' },
+    { wk: 'WK 12', t: 'Launch + handoff', s: 'Go live, admin training, 30-day support begins.' }
   ];
   return (
-    <BPSection id="delivery" n="12" label="Delivery" paper tail="TIMELINE">
+    <BPSection id="delivery" n="10" label="Delivery" paper tail="TIMELINE">
       <BPHeadline>
-        Sixteen weeks,{' '}
+        Twelve weeks,{' '}
         <BPSerif>phase by phase.</BPSerif>
       </BPHeadline>
 
@@ -2185,14 +2289,20 @@ function BPRiskAssessment() {
   };
   const risks = [
     { t: 'Your March 1 goal', sev: 'Medium',
-      d: 'A 16-week build from a mid-December kickoff, holidays included, runs past March 1.',
-      m: 'The catalog, zones, and B2B go first, and we sharpen the date after the workshops.' },
-    { t: 'Scope creep mid-build', sev: 'Low',
+      d: 'A 12-week build from a late-December kickoff, holidays included, lands after March 1.',
+      m: 'We confirm the launch date after kickoff and hold the scope fixed.' },
+    { t: 'Integration readiness', sev: 'Medium',
+      d: 'Unrestricted selling waits on the CodeWizardZ stock and order integration passing alongside our checkout and tax tests.',
+      m: 'Agree the release gate and joint test dates with CodeWizardZ at kickoff.' },
+    { t: 'Bottle-charge method', sev: 'Medium',
+      d: 'Shopify\u2019s native fees are early access, aren\u2019t taxed, and refund only in full, and some states tax deposits.',
+      m: 'Verify store eligibility and choose a supported checkout-side method before we configure it.' },
+    { t: 'Scope changes mid-build', sev: 'Low',
       d: 'New requests surface once the build is underway and pull at budget and timeline.',
-      m: 'Fixed scope up front, with a pre-approved buffer allowance for out-of-scope asks.' }
+      m: 'Fixed scope up front, with a buffer for unforeseen changes that is billed only if used.' }
   ];
   return (
-    <BPSection id="risks" n="13" label="Risks" tail="EYES OPEN">
+    <BPSection id="risks" n="11" label="Risks" tail="EYES OPEN">
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end' }}>
         <BPHeadline>
           Named upfront,{' '}
@@ -2240,7 +2350,7 @@ function BPTeam() {
     { n: 'Vishal Ranpariya', r: 'CTO, Partner', img: '/BlueprintTemplate/assets/team-vishal.webp' }
   ];
   return (
-    <BPSection id="team" n="15" label="Team" tail="WHO DOES THE WORK">
+    <BPSection id="team" n="13" label="Team" tail="WHO DOES THE WORK">
       <BPHeadline>
         Senior from{' '}
         <BPSerif>day one.</BPSerif>
@@ -2334,14 +2444,14 @@ function BPInvestmentCard({ p }) {
 
 function BPInvestment() {
   const work = [
-    'Tech stack architecture, scoped up front',
-    'Storefront design from your brand guidelines',
-    'B2B login, location catalogs, net terms, and credit applications',
-    'Delivery zones, ZIP availability, and bottle deposits',
-    'Flow review for high-value, out-of-pattern orders',
-    'Avalara sales tax setup across your nexus states',
-    'Migration: customers, companies, orders, and about 3 years of history',
-    'SEO and GEO rewrite with redirects, plus team training and handoff'
+    'Standard Shopify Plus store and responsive theme with your approved branding',
+    'Essential catalog, product pages, navigation, shop, and cart',
+    'Checkout, payment setup, order confirmations, and standard shipping settings',
+    'Avalara sales tax and a verified bottle-charge method, set to accounting-approved rules',
+    'Tax and charge tests: exempt buyers, pack units, discounts, and refunds',
+    'Essential content transfer and redirects for existing URLs',
+    'Mobile, checkout, and tax testing before launch',
+    'Access and configuration docs, admin training, and 30 days of support'
   ];
   // Amount literals are the recommended pair's split (the three line items
   // Connect); the admin pipeline sums them for the project value. The cards
@@ -2355,16 +2465,15 @@ function BPInvestment() {
   const first = Math.round(q.total / 2), second = Math.round(q.total / 4);
   const due = [first, second, q.total - first - second];
   return (
-    <BPSection id="investment" n="14" label="Investment" dark tail="FIXED · NO SURPRISES">
+    <BPSection id="investment" n="12" label="Investment" dark tail="FIXED · NO SURPRISES">
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 'clamp(16px, 4vw, 56px)', alignItems: 'end' }}>
         <div>
           <h3 style={{ margin: 0, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(40px, 5vw, 76px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-paper)' }}>Shopify <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, fontSize: '0.62em', letterSpacing: '-0.02em' }}>Build</span></h3>
-          <div style={{ marginTop: 'clamp(14px, 1.6vw, 20px)', fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 'clamp(17px, 1.6vw, 24px)', lineHeight: 1.25, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>Your store and your B2B operation, on one platform.</div>
+          <div style={{ marginTop: 'clamp(14px, 1.6vw, 20px)', fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 'clamp(17px, 1.6vw, 24px)', lineHeight: 1.25, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>Your store, checkout, and tax, on one platform.</div>
         </div>
         <p style={{ margin: 0, maxWidth: 520, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14.5px, 1.2vw, 17px)', lineHeight: 1.55, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>
-          One fixed price for version 1. The buffer below is
-          held separately and only charged if we use it, so the full figure is on the table
-          up front.
+          One fixed price for version 1. The buffer below covers unforeseen changes to scope.
+          It is not billed with the project and is charged only if we use it.
         </p>
       </div>
 
@@ -2441,9 +2550,9 @@ function BPBuffer() {
             <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Buffer Allowance</span>
           </div>
-          <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(20px, 2vw, 28px)', letterSpacing: '-0.03em', lineHeight: 1.05, color: 'var(--fg-1)' }}>A reserve for what comes up mid-build.</div>
+          <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(20px, 2vw, 28px)', letterSpacing: '-0.03em', lineHeight: 1.05, color: 'var(--fg-1)' }}>A reserve for unforeseen changes, billed only if used.</div>
           <p style={{ margin: '10px 0 0', maxWidth: 640, fontFamily: 'var(--font-serif)', fontSize: 'clamp(13.5px, 1.1vw, 15px)', lineHeight: 1.55, color: 'var(--fg-2)', textWrap: 'pretty' }}>
-            The Buffer Allowance is an incremental charge in addition to the fixed project price and provides a pre-agreed pool of hours at a discounted hourly rate for approved out-of-scope requests, new ideas, and wishlist items. When an out-of-scope item is approved, the full allocated hours are charged, regardless of actual time spent. Any unused hours can be applied to other approved out-of-scope work or carried forward for post-launch enhancements. The Buffer Allowance is separate from the fixed-price project scope and is only charged when utilized.
+            The Buffer Allowance is a pre-agreed pool of hours at a discounted rate for unforeseen changes to scope. It is not billed with the fixed price. Hours are charged only when you approve an out-of-scope item and we do the work, and unused hours are never invoiced.
           </p>
         </div>
         <div style={{ textAlign: 'right' }}>
@@ -2471,7 +2580,7 @@ function BPWhy() {
   ];
   const clients = ['blueroot','canon','e3sparkplugs','eea','farmers','garrison','genuinescooter','industryrailway','kbs','microfiberwholesale','pawstruck','phoenixmecano','sanitaire','signwarehouse','thermosoft','ulegroup','vermontwoods','vosges','weldingstore','warehouselighting'];
   return (
-    <BPSection id="why" n="16" label="Uncap" dark tail="THE CASE">
+    <BPSection id="why" n="14" label="Uncap" dark tail="THE CASE">
       <BPHeadline dark>
         Uncap Commerce.{' '}
         <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, color: 'var(--uc-stone-300)' }}>Unified.</span>
@@ -2576,7 +2685,7 @@ function BPProof() {
   );
   const initials = (n) => n.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
   return (
-    <BPSection id="proof" n="17" label="Proof" paper tail="ON THE RECORD">
+    <BPSection id="proof" n="15" label="Proof" paper tail="ON THE RECORD">
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end' }}>
         <BPHeadline>
           Don&rsquo;t take{' '}
@@ -2912,10 +3021,10 @@ function BPNext() {
   const steps = [
     { n: '01', t: 'Approve this Blueprint', d: 'Sign off on scope, timeline, and investment.' },
     { n: '02', t: 'Onboard within one week', d: 'Discovery session + access to systems.' },
-    { n: '03', t: 'Ship in 16 weeks', d: 'Launch live, with 30 days of hypercare.' }
+    { n: '03', t: 'Ship in 12 weeks', d: 'Launch live, then hand off with 30 days of support.' }
   ];
   return (
-    <BPSection id="next" n="18" label="Next" paper tail="LET'S GO">
+    <BPSection id="next" n="16" label="Next" paper tail="LET'S GO">
       <BPHeadline>
         Three steps{' '}
         <BPSerif>to start.</BPSerif>
@@ -2962,19 +3071,17 @@ function BPNav() {
     { id: 'objectives',  n: '03', l: 'Objectives' },
     { id: 'approach',    n: '04', l: 'Success' },
     { id: 'scope',       n: '05', l: 'Scope' },
-    { id: 'performance', n: '06', l: 'Commerce' },
-    { id: 'content',     n: '07', l: 'Content' },
-    { id: 'techstack',   n: '08', l: 'Architecture' },
-    { id: 'b2b',         n: '09', l: 'Unified' },
-    { id: 'agentic',     n: '10', l: 'Agentic' },
-    { id: 'migration',   n: '11', l: 'Migration' },
-    { id: 'delivery',    n: '12', l: 'Delivery' },
-    { id: 'risks',       n: '13', l: 'Risks' },
-    { id: 'investment',  n: '14', l: 'Investment' },
-    { id: 'team',        n: '15', l: 'Team' },
-    { id: 'why',         n: '16', l: 'Uncap' },
-    { id: 'proof',       n: '17', l: 'Proof' },
-    { id: 'next',        n: '18', l: 'Next' }
+    { id: 'techstack',   n: '06', l: 'Architecture' },
+    { id: 'tax',         n: '07', l: 'Tax' },
+    { id: 'owners',      n: '08', l: 'Owners' },
+    { id: 'migration',   n: '09', l: 'Migration' },
+    { id: 'delivery',    n: '10', l: 'Delivery' },
+    { id: 'risks',       n: '11', l: 'Risks' },
+    { id: 'investment',  n: '12', l: 'Investment' },
+    { id: 'team',        n: '13', l: 'Team' },
+    { id: 'why',         n: '14', l: 'Uncap' },
+    { id: 'proof',       n: '15', l: 'Proof' },
+    { id: 'next',        n: '16', l: 'Next' }
   ];
   const [active, setActive] = React.useState('intro');
   // Collapsible: the floating nav opens by default on every load; the
