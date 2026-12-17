@@ -2155,7 +2155,7 @@ const BP_BUILDS = [
   { id: 'b2b', name: 'B2B Store', tagline: 'Login-only Shopify B2B store.', price: 60000 }
 ];
 const BP_CONNECTS = [
-  { id: 'integrated', name: 'Uncap Connect Integrated', title: 'Uncap Connect', tagline: 'Integrated tier, built and maintained by Uncap.', price: 14950, plan: 990 }
+  { id: 'integrated', name: 'Uncap Connect Integrated', title: 'Uncap Connect', tagline: 'Integrated tier, built and maintained by Uncap.', price: 19950, plan: 990 }
 ];
 // Buffer Allowance: hours at a discounted rate ($145 list).
 const BP_BUFFER_HOURS = 140;
@@ -2355,9 +2355,9 @@ function BPInvestment() {
   // Amount literals match the cards (build + Uncap Connect setup); the admin
   // pipeline sums them for the project value.
   const schedule = [
-    { n: '01', amount: '$37,475', due: 'Due at signup' },
-    { n: '02', amount: '$18,738', due: 'Due at design approval' },
-    { n: '03', amount: '$18,737', due: 'Due at project completion' }
+    { n: '01', amount: '$39,975', due: 'Due at signup' },
+    { n: '02', amount: '$19,988', due: 'Due at design approval' },
+    { n: '03', amount: '$19,987', due: 'Due at project completion' }
   ];
   const q = useBpPick();
   const first = Math.round(q.total / 2), second = Math.round(q.total / 4);
