@@ -1759,8 +1759,9 @@ function BPConnectOptions() {
     { l: 'Uncap setup (one-time)', v: [bpUsd(BP_CONNECTS[0].price), bpUsd(BP_CONNECTS[1].price)], big: true },
     { l: 'Monthly (Uncap)', v: ['$0', '$' + BP_CONNECTS[1].plan + '/month'], big: true },
     { l: 'The software', v: ['Microsoft’s Shopify connector, free on the Shopify App Store. Microsoft may bill some charges separately.', 'The Uncap Connect app on the Shopify App Store, included in the monthly fee.'] },
-    { l: 'What syncs', v: ['Products, inventory by location, prices from customer price groups, business accounts and locations, account pricing, customers, orders, fulfillments, and posted invoices.', 'Products, inventory, prices, customers, orders, and fulfillments, plus business accounts, locations, and account pricing. Two-way and in real time.'] },
-    { l: 'Volume tiers (6+ pallets, truckload)', v: ['Not covered in Microsoft’s documentation. Managed in Shopify, or with an add-on app; we confirm during setup.', 'Mapped from Business Central into Shopify volume pricing as part of the setup.'] },
+    { l: 'What syncs', v: ['Products, inventory, one price per item or catalog, business accounts and their pricing (with Shopify Plus), customers, orders (created as sales orders or invoices), fulfillments, and posted invoices.', 'Products, inventory, prices, customers, orders, and fulfillments, plus business accounts, locations, and account pricing. Two-way and in real time.'] },
+    { l: 'Volume tiers (6+ pallets, truckload): the main difference', v: ['Manual in Shopify, or a third-party app. The connector prices each item at a quantity of 1, so the six-pallet and truckload breaks are set up and kept current by hand in Shopify, or with an add-on app.', 'Synced from Business Central. Your quantity price breaks come into Shopify volume pricing, up to 10 breaks per product.'] },
+    { l: 'Good to know', v: ['Each Business Central variant becomes one Shopify option, so products with two options (such as color and pack size) aren’t supported. Payment terms sync; credit limits don’t. Tax exemptions are set in Shopify.', 'Customizable, so it can be shaped around how your products and pricing are set up in Business Central.'] },
     { l: 'Who supports it', v: ['Microsoft supports the connector, usually through a Microsoft partner. Shopify supports the store. Uncap configures it at launch.', 'Uncap, for the store and the connection. One team to call.'] },
     { l: 'Keeping it current', v: ['Each Business Central major release works with one Shopify API version, so Business Central needs to stay up to date for sync to continue.', 'Uncap maintains and updates the app.'] },
     { l: 'What you need in place', v: ['Business Central online (not on-premises) and your Shopify plan.', 'Access to Business Central by API or flat file (FTP), and your Shopify plan.'] },
@@ -1768,7 +1769,7 @@ function BPConnectOptions() {
   ];
   const fits = [
     'If the standard sync covers what you need and you want the lowest software cost.',
-    'If you want one team accountable for the store and the integration, with business accounts built in and updates handled for you.'
+    'If you want one team accountable for the store and the integration, with business accounts built in, volume tiers synced from Business Central, and updates handled for you.'
   ];
   const grid = 'minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr)';
   return (
@@ -2123,7 +2124,7 @@ function BPRiskAssessment() {
       d: 'Design can start from colors and direction, but the name and logo need to land before launch.',
       m: 'Start design from direction and drop in the logo when it is ready; the optional brand work runs alongside the build.' },
     { t: 'Business Central setup', sev: 'Medium',
-      d: 'Option A needs Business Central online, and volume tiers may need to be managed in Shopify.',
+      d: 'Option A needs Business Central online and doesn’t sync volume tiers, so those would be kept up by hand in Shopify or with an add-on app.',
       m: 'Confirm your Business Central setup before kickoff and map pricing in the first weeks.' },
     { t: 'Freight model', sev: 'Medium',
       d: 'Landed pricing changes what buyers see and what you earn on each order.',
