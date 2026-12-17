@@ -2183,7 +2183,7 @@ function BPTeam() {
     { n: 'Vishal Ranpariya', r: 'CTO, Partner', img: '/BlueprintTemplate/assets/team-vishal.webp' }
   ];
   return (
-    <BPSection id="team" n="16" label="Team" tail="WHO DOES THE WORK">
+    <BPSection id="team" n="17" label="Team" tail="WHO DOES THE WORK">
       <BPHeadline>
         Senior from{' '}
         <BPSerif>day one.</BPSerif>
@@ -2432,6 +2432,129 @@ function BPBuffer() {
 }
 window.BPBuffer = BPBuffer;
 
+// ── 16 GROWTH (optional retainer, from Template v4) ───────────────────────────────────────────────────────────────
+// Compare-and-pick table: plans across the top, rows of what each includes,
+// the price, and a Choose row. Used by Growth retainers and Uncap Connect.
+function BPCompareTable({ plans, rows, sel, pick, priceLabel, suffix, minWidth = 780 }) {
+  const check = (
+    <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+  );
+  return (
+    <div style={{ overflowX: 'auto' }}>
+      <div style={{ minWidth, paddingTop: 22 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.1fr) repeat(3, minmax(0,1fr))', borderTop: '1px solid var(--line-2)' }}>
+          <span style={{ padding: '16px 18px 14px 0', borderBottom: '1px solid var(--line-2)', display: 'flex', alignItems: 'flex-end', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Compare</span>
+          {plans.map((pl) => {
+            const on = sel === pl.id;
+            return (
+              <span key={pl.id} onClick={() => pick(pl.id)} style={{ display: 'flex', flexDirection: 'column', gap: 6, justifyContent: 'flex-end', cursor: 'pointer', position: 'relative', zIndex: on ? 1 : 0, padding: on ? '20px 18px 14px' : '16px 18px 14px', marginTop: on ? -18 : 0, borderBottom: '1px solid var(--line-2)', borderTop: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRadius: on ? '10px 10px 0 0' : 0, background: on ? 'var(--uc-paper)' : 'transparent', boxShadow: on ? '0 -3px 0 var(--uc-signal) inset' : 'none' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(19px, 1.9vw, 26px)', letterSpacing: '-0.035em', color: 'var(--fg-1)' }}>{pl.name}</span>
+                  {pl.rec ? <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', background: 'var(--uc-signal)', color: 'var(--uc-black)', borderRadius: 999, padding: '3px 7px' }}>Recommended</span> : null}
+                </span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--fg-3)' }}>{pl.sub}</span>
+              </span>
+            );
+          })}
+          {rows.map((r, ri) => (
+            <React.Fragment key={ri}>
+              <span style={{ padding: '12px 18px 12px 0', borderBottom: '1px solid var(--line-1)', display: 'flex', alignItems: 'flex-start', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 13, letterSpacing: '-0.005em', color: 'var(--fg-1)' }}><span style={r.badge ? { display: 'inline-flex', alignItems: 'center', gap: 9, padding: '8px 12px 8px 10px', background: '#FFFFFF', border: '1px solid var(--line-2)', borderRadius: 8, boxShadow: '0 1px 0 rgba(10,10,10,0.06)' } : { display: 'flex', alignItems: 'flex-start', gap: 6 }}>{r.icon && <img src={r.icon} alt="" width={r.badge ? 24 : 18} height={r.badge ? 24 : 18} loading="lazy" decoding="async" style={{ flex: '0 0 auto' }}/>}<span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>{r.l}{r.badge && <span style={{ fontFamily: 'var(--font-sans)', fontSize: 11, fontWeight: 500, letterSpacing: 0, color: 'var(--fg-3)', whiteSpace: 'nowrap' }}>{r.badge}</span>}</span></span></span>
+              {plans.map((pl, i) => {
+                const on = sel === pl.id;
+                return <span key={pl.id} style={{ padding: '12px 18px', borderBottom: '1px solid var(--line-1)', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), background: on ? 'var(--uc-paper)' : 'transparent', color: on ? 'var(--fg-1)' : 'var(--fg-2)', fontWeight: on ? 500 : 400, fontFamily: 'var(--font-sans)', fontSize: 13.5, lineHeight: 1.45, ...(r.badge ? { display: 'flex', alignItems: 'center' } : {}) }}>{Array.isArray(r.v[i]) ? <ul style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 3 }}>{r.v[i].map((x) => <li key={x}>{x}</li>)}</ul> : r.v[i]}</span>;
+              })}
+            </React.Fragment>
+          ))}
+          <span style={{ padding: '18px 18px 8px 0', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)', display: 'flex', alignItems: 'center' }}>{priceLabel}</span>
+          {plans.map((pl) => {
+            const on = sel === pl.id;
+            return <span key={pl.id} style={{ padding: '18px 18px 8px', fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(22px, 2.3vw, 30px)', letterSpacing: '-0.04em', color: 'var(--fg-1)', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), background: on ? 'var(--uc-paper)' : 'transparent' }}>{pl.price}{suffix && <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 500, letterSpacing: 0, color: 'var(--fg-3)' }}>{suffix}</span>}</span>;
+          })}
+          <span/>
+          {plans.map((pl) => {
+            const on = sel === pl.id;
+            return (
+              <span key={pl.id} onClick={() => pick(pl.id)} style={{ padding: '4px 18px 20px', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', borderLeft: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRight: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderBottom: '2px solid ' + (on ? 'var(--uc-black)' : 'transparent'), borderRadius: on ? '0 0 10px 10px' : 0, background: on ? 'var(--uc-paper)' : 'transparent' }}>
+                <span style={{ flex: '0 0 auto', width: 20, height: 20, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid ' + (on ? 'var(--uc-black)' : 'var(--uc-stone-500)'), background: on ? 'var(--uc-signal)' : 'transparent', color: on ? 'var(--uc-black)' : 'transparent' }}>{check}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-2)' }}>{on ? 'Selected' : 'Choose'}</span>
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BPGrowth() {
+  // Same plan data and selector as the estimate template's Managed Growth
+  // table (estimate-template/EstimateTemplate.jsx); keep the two in sync.
+  const PLANS = [
+    { id: 'core', name: 'Core', sub: 'Advisory + essentials', price: '$2,500', rec: true },
+    { id: 'optimize', name: 'Optimize', sub: 'Most popular', price: '$5,000' },
+    { id: 'accelerate', name: 'Accelerate', sub: 'Embedded partner', price: '$9,000' },
+  ];
+  const GROWTH_ROWS = [
+    { l: 'Engagement Model', v: ['Advisory-first support & essential execution', 'Operational optimization & execution', 'Embedded growth partnership'] },
+    { l: 'Service Capacity', v: ['15 hrs / month', '35 hrs / month', '65 hrs / month'] },
+    { l: 'Strategic Planning', v: ['Quarterly assessment & roadmap', 'Monthly assessment & roadmap', 'Bi-weekly strategy & planning'] },
+    { l: 'Founder & Exec Alignment', v: ['Not included', 'Allocated 1-1 office hours', '1-1 office hours & mastermind sessions'] },
+    { l: 'CRO Services', v: ['Not included', 'Essential CRO', 'Strategic CRO, SEO/GEO & Retention'] },
+    { l: 'Meetings & Cadence', v: ['Monthly call', 'Bi-weekly calls', 'Weekly calls'] },
+    { l: 'Account Management', v: ['Shared delivery team', 'Senior-led delivery', 'Dedicated account manager'] },
+    { l: 'Reporting & Insights', v: ['Quarterly', 'Monthly', 'Bi-weekly performance review'] },
+    { l: 'Primary Focus', v: ['Stability & direction', 'Lower TCO, efficiency, controlled growth', 'Velocity, experimentation & scale'] },
+    { l: 'Best For', v: ['Teams needing guidance, light execution, and a clear roadmap', 'Ops-led teams focused on efficiency, reliability, and measurable improvement', 'Teams requiring white-glove execution and weekly leadership involvement'] },
+    { l: 'Contract', v: ['12-month contract', '12-month contract', '12-month contract'] },
+  ];
+  const services = [
+    { t: 'Revenue.', d: 'Upsells, cross-sells, bundles, and personalization raise order value, so the store does more with the same traffic.' },
+    { t: 'Optimization.', d: 'Faster pages, fewer drop-offs, and more of the visitors you already have turning into orders.' },
+    { t: 'Retention.', d: 'Email automation, self-service portals, quick reorders, and membership clubs bring buyers back.' },
+    { t: 'Operations.', d: 'We integrate your systems and automate the robot work, so your people focus on what grows the business.' }
+  ];
+  const [plan, setPlan] = React.useState('core');
+  return (
+    <BPSection id="growth" n="16" label="Growth" paper tail="AFTER LAUNCH">
+      <BPHeadline>
+        Launch is the start.{' '}
+        <BPSerif>Growth is the work.</BPSerif>
+      </BPHeadline>
+      <p style={{
+        marginTop: 'clamp(20px, 2.4vw, 28px)', maxWidth: 640,
+        fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)',
+        lineHeight: 1.5, color: 'var(--fg-2)'
+      }}>
+        Optional, after launch. When you want a long-term partner, we stay on as your growth
+        team, turning a new store into a growing revenue channel. Retainers start the month
+        after go-live on a 12-month contract.
+      </p>
+      <div style={{ marginTop: 'clamp(32px, 4vw, 48px)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+        {services.map((sv, i) => (
+          <div key={i} style={{
+            background: '#0F0F0F', border: '1px solid #1F1F1F', borderRadius: 8,
+            padding: 'clamp(22px, 2.6vw, 30px)', display: 'flex', flexDirection: 'column', gap: 12,
+            position: 'relative', overflow: 'hidden', color: 'var(--uc-paper)'
+          }}>
+            <span aria-hidden="true" style={{ position: 'absolute', right: 22, bottom: -28, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(90px, 9vw, 150px)', letterSpacing: '-0.05em', lineHeight: 1, color: 'rgba(255,255,255,0.05)', pointerEvents: 'none', userSelect: 'none' }}>{String(i + 1).padStart(2, '0')}</span>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--uc-stone-500)', letterSpacing: '0.06em' }}>{String(i + 1).padStart(2, '0')} / 04</span>
+              <span aria-hidden="true" style={{ width: 16, height: 3, background: 'var(--uc-signal)' }}/>
+            </div>
+            <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(22px, 2.2vw, 30px)', letterSpacing: '-0.025em', color: 'var(--uc-paper)', position: 'relative' }}>{sv.t}</div>
+            <div style={{ fontFamily: 'var(--font-serif)', fontSize: 14.5, lineHeight: 1.5, color: 'var(--uc-stone-300)', position: 'relative', textWrap: 'pretty' }}>{sv.d}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ marginTop: 'clamp(26px, 3.2vw, 40px)' }}>
+        <BPCompareTable plans={PLANS} rows={GROWTH_ROWS} sel={plan} pick={setPlan} priceLabel="Monthly investment" suffix="/mo"/>
+      </div>
+      <p style={{ margin: '10px 0 0', fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--fg-3)' }}>OPTIONAL · RETAINER PRICING IS SEPARATE FROM THE PROJECT INVESTMENT ABOVE</p>
+    </BPSection>
+  );
+}
+window.BPGrowth = BPGrowth;
+
 function BPWhy() {
   const reviews = [
     { name: 'Clutch', score: '5.0' },
@@ -2441,7 +2564,7 @@ function BPWhy() {
   ];
   const clients = ['blueroot','canon','e3sparkplugs','eea','farmers','garrison','genuinescooter','industryrailway','kbs','microfiberwholesale','pawstruck','phoenixmecano','sanitaire','signwarehouse','thermosoft','ulegroup','vermontwoods','vosges','weldingstore','warehouselighting'];
   return (
-    <BPSection id="why" n="17" label="Uncap" dark tail="THE CASE">
+    <BPSection id="why" n="18" label="Uncap" dark tail="THE CASE">
       <BPHeadline dark>
         Uncap Commerce.{' '}
         <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, color: 'var(--uc-stone-300)' }}>Unified.</span>
@@ -2546,7 +2669,7 @@ function BPProof() {
   );
   const initials = (n) => n.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
   return (
-    <BPSection id="proof" n="18" label="Proof" paper tail="ON THE RECORD">
+    <BPSection id="proof" n="19" label="Proof" paper tail="ON THE RECORD">
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end' }}>
         <BPHeadline>
           Don&rsquo;t take{' '}
@@ -2901,7 +3024,7 @@ function BPNext() {
     { n: '03', t: 'Build in about 12 weeks', d: 'Launch, then hand off with training and 30 days of support.' }
   ];
   return (
-    <BPSection id="next" n="19" label="Next" paper tail="LET'S GO">
+    <BPSection id="next" n="20" label="Next" paper tail="LET'S GO">
       <BPHeadline>
         Three steps{' '}
         <BPSerif>to start.</BPSerif>
@@ -2958,10 +3081,11 @@ function BPNav() {
     { id: 'delivery',    n: '13', l: 'Timeline' },
     { id: 'risks',       n: '14', l: 'Risks' },
     { id: 'investment',  n: '15', l: 'Investment' },
-    { id: 'team',        n: '16', l: 'Team' },
-    { id: 'why',         n: '17', l: 'Uncap' },
-    { id: 'proof',       n: '18', l: 'Proof' },
-    { id: 'next',        n: '19', l: 'Next' }
+    { id: 'growth',      n: '16', l: 'Growth' },
+    { id: 'team',        n: '17', l: 'Team' },
+    { id: 'why',         n: '18', l: 'Uncap' },
+    { id: 'proof',       n: '19', l: 'Proof' },
+    { id: 'next',        n: '20', l: 'Next' }
   ];
   const [active, setActive] = React.useState('intro');
   // Collapsible: the floating nav opens by default on every load; the
