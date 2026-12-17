@@ -1176,6 +1176,7 @@
     const segs = window.location.pathname.split('/').filter(Boolean);
     return segs[segs[0] === 'admin' ? 2 : 1] || '';
   };
+  const incGiftLine = (link) => `Here's a little thank-you gift for you: ${link}`;
   const INC_STATUS = {
     EXECUTED: ['Ready', '#E3F5E8', '#1E6B3A'], SENT: ['Ready', '#E3F5E8', '#1E6B3A'],
     PENDING_APPROVAL: ['Pending approval', '#FFF4D6', '#7A5A00'], FAILED: ['Failed', '#FDE7E4', '#B3261E'],
@@ -1330,12 +1331,12 @@
         api('/api/admin/incentives/leads').then((d) => setLeads(d.leads)).catch((e) => { setErr(e.message); setLeads([]); });
       }
     }, [type]);
-    // A ready-to-send message; {link} becomes the reward link.
+    // A ready-to-send message; {link} becomes the reward link. Just a warm
+    // thank-you: no company name, deal or business talk.
     useEffect(() => {
       if (!kind) return;
-      const why = kind.signed ? (bp ? `helping us close ${bp.name}` : 'helping us close the deal') : kind.lead ? (lead ? `referring ${lead.name}` : 'the referral') : 'your help';
-      setText(`Hi ${firstName}, thank you for ${why}! Here's your Uncap appreciation gift: {link}`);
-    }, [type, bpId, leadId]);
+      setText(`Hi ${firstName}, thank you so much, I really appreciate you! ${incGiftLine('{link}')}`);
+    }, [type]);
     const choose = (k) => { setType(k); setErr(''); const a = incAmounts(types[k]); setAmount(a.length === 1 ? a[0] : 0); };
     // What still blocks sending; a deal reward can't go out without its signed blueprint.
     const missing = !kind ? '' : kind.signed && !bp ? 'Choose the signed blueprint this deal is for.' : kind.lead && !lead ? 'Choose the lead this reward is for.' : !(amount > 0) ? 'Enter an amount.' : '';
@@ -1444,7 +1445,7 @@
     const getLink = async () => {
       try {
         const { link } = await api('/api/admin/incentives/link', { method: 'POST', body: JSON.stringify({ id: r.id }) });
-        onDraft(`Here's your Uncap appreciation gift: ${link}`);
+        onDraft(incGiftLine(link));
         onChanged();
       } catch (e) { window.alert(e.message); }
     };
@@ -1462,7 +1463,7 @@
         {r.error ? <div style={{ fontFamily: T.mono, fontSize: 11, color: '#B3261E', marginTop: 4, overflowWrap: 'anywhere' }}>{r.error}</div> : null}
         {live ? <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
           {r.link ? <button type="button" onClick={() => { incCopy(r.link); setCopied(true); }} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36, fontSize: 12 }}>{copied ? 'Copied' : 'Copy link'}</button> : null}
-          {r.link && !r.texted ? <button type="button" onClick={() => onDraft(`Here's your Uncap appreciation gift: ${r.link}`)} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36, fontSize: 12 }}>Text it</button> : null}
+          {r.link && !r.texted ? <button type="button" onClick={() => onDraft(incGiftLine(r.link))} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36, fontSize: 12 }}>Text it</button> : null}
           {!r.link && r.rewardId ? <button type="button" onClick={getLink} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36, fontSize: 12 }}>Get link</button> : null}
           {canCancel && r.rewardId ? <button type="button" disabled={canceling} onClick={cancel} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36, fontSize: 12, color: '#B3261E', marginLeft: 'auto', opacity: canceling ? 0.5 : 1 }}>{canceling ? 'Cancelling…' : 'Cancel reward'}</button> : null}
         </div> : <div style={{ fontFamily: T.sans, fontSize: 12, color: T.fg3, marginTop: 6 }}>Cancelled {incWhen(r.canceledAt)}{r.canceledBy ? ' by ' + r.canceledBy.split('@')[0] : ''}. The link no longer pays out.</div>}
