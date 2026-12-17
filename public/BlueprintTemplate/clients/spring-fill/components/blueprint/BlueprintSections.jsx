@@ -1560,7 +1560,7 @@ function BPContent() {
 function BPTechStack() {
   const rows = [
     { name: 'Shopify Plus',                fn: 'Commerce platform with native B2B (from $2,300/mo)', pri: 'start', cost: '$2,300/mo' },
-    { name: 'Shopify Payments',            fn: 'Cards and Shop Pay, fees per order', pri: 'start', cost: 'Per order' },
+    { name: 'Shopify Payments',            fn: 'Cards, Shop Pay, and ACH bank payments', note: ['2.25% + $0.30 per transaction', 'ACH: 1%, capped at $7.50 per transaction'], pri: 'start', cost: 'Included' },
     { name: 'Shopify Shipping',            fn: 'UPS, FedEx, and USPS parcel rates from your accounts or Shopify\u2019s', pri: 'start', cost: 'Included' },
     { name: 'ShipperHQ',                   fn: 'Live LTL freight rates at checkout', pri: 'launch', cost: 'TBD' },
     { name: 'Sales tax app',               fn: 'Shopify Tax or Avalara, chosen together; exemptions are native', pri: 'launch', cost: 'TBD' },
@@ -1657,7 +1657,10 @@ function BPTechStack() {
           const m = priMeta[r.pri];
           return (
             <div key={i} style={{ display:'grid', gridTemplateColumns:'minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1fr) 120px', gap:16, padding:'14px 18px', borderBottom: i < rows.length-1 ? '1px solid #1F1F1F' : 'none', alignItems:'center' }}>
-              <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:'clamp(14px,1.3vw,17px)', letterSpacing:'-0.012em', color:'var(--uc-paper)' }}>{r.name}</span>
+              <span style={{ display:'flex', flexDirection:'column', gap:4 }}>
+                <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:'clamp(14px,1.3vw,17px)', letterSpacing:'-0.012em', color:'var(--uc-paper)' }}>{r.name}</span>
+                {r.note && r.note.map((t) => <span key={t} style={{ fontFamily:'var(--font-mono)', fontSize:10.5, letterSpacing:'0.02em', lineHeight:1.4, color:'var(--uc-stone-500)' }}>{t}</span>)}
+              </span>
               <span style={{ fontFamily:'var(--font-serif)', fontSize:14, color:'var(--uc-stone-300)' }}>{r.fn}</span>
               <span style={{ justifySelf:'center' }}>
                 <span style={{ display:'inline-flex', alignItems:'center', gap:7, padding:'4px 10px', borderRadius:999, background: m.outline ? 'transparent' : m.c, border: m.outline ? '1px solid #2B2B2B' : 'none', fontFamily:'var(--font-mono)', fontSize:9.5, fontWeight:700, letterSpacing:'0.06em', textTransform:'uppercase', color: m.outline ? 'var(--uc-stone-300)' : m.fg, textAlign:'center' }}>
