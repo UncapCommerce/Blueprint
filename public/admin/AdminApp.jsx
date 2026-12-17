@@ -1288,7 +1288,7 @@
                   <button key={c.id} type="button" disabled={busy} onClick={() => pick(c)} style={{ display: 'flex', width: '100%', textAlign: 'left', alignItems: 'center', gap: 10, minHeight: 48, padding: '8px 12px', border: 'none', borderBottom: `1px solid ${T.line}`, background: 'transparent', cursor: 'pointer' }}>
                     <span style={{ flex: '1 1 auto', minWidth: 0 }}>
                       <span style={{ display: 'block', fontFamily: T.sans, fontWeight: 600, fontSize: 14, color: T.fg1 }}>{c.name}{c.company ? <span style={{ fontWeight: 400, color: T.fg3 }}> · {c.company}</span> : null}</span>
-                      <span style={{ display: 'block', fontFamily: T.sans, fontSize: 12, color: T.fg3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{[c.title, c.email].filter(Boolean).join(' · ')}</span>
+                      <span style={{ display: 'block', fontFamily: T.sans, fontSize: 12, color: T.fg3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.title || ''}</span>
                     </span>
                     <span style={{ flexShrink: 0, fontFamily: T.mono, fontSize: 11, color: c.phone ? T.fg2 : '#B3261E' }}>{c.phone || 'No phone'}</span>
                   </button>
@@ -1546,7 +1546,7 @@
     const rows = (d && d.rewards) || [];
     const day = (iso) => iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
     const via = (r) => r.go ? r.go.label + (r.go.ref ? ' · ' + r.go.ref : '') : 'Tremendous dashboard';
-    const who = (r) => r.name || r.email || r.phone || 'Unknown';
+    const who = (r) => r.name || r.phone || 'Unknown';
     const total = rows.filter((r) => r.status !== 'FAILED').reduce((t, r) => t + (r.amount || 0), 0);
     // Fetch redemption links Tremendous didn't list, 20 per request.
     const missing = rows.filter((r) => !r.link && r.status !== 'FAILED');
@@ -1574,8 +1574,8 @@
       : <span style={dim}>-</span>;
     const csv = () => {
       const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-      const lines = [['Date', 'Recipient', 'Phone', 'Email', 'Amount', 'Currency', 'Status', 'Delivery', 'Sent via', 'Link', 'Reward ID', 'Order ID']]
-        .concat(rows.map((r) => [day(r.at), r.name, r.phone, r.email, r.amount, r.currency, r.status, r.method, via(r), r.link, r.id, r.orderId]));
+      const lines = [['Date', 'Recipient', 'Phone', 'Amount', 'Currency', 'Status', 'Delivery', 'Sent via', 'Link', 'Reward ID', 'Order ID']]
+        .concat(rows.map((r) => [day(r.at), r.name, r.phone, r.amount, r.currency, r.status, r.method, via(r), r.link, r.id, r.orderId]));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([lines.map((l) => l.map(q).join(',')).join('\n')], { type: 'text/csv' }));
       a.download = 'tremendous-gift-cards.csv';
@@ -1612,7 +1612,7 @@
                 {rows.map((r) => (
                   <tr key={r.id} onClick={open(r)} style={{ cursor: open(r) ? 'pointer' : 'default' }}>
                     <td style={{ ...S.td, fontFamily: T.mono, fontSize: 12, whiteSpace: 'nowrap' }}>{day(r.at)}</td>
-                    <td style={S.td}><b>{who(r)}</b>{r.phone || r.email ? <div style={{ marginTop: 2, fontSize: 12, ...dim }}>{r.phone || r.email}</div> : null}</td>
+                    <td style={S.td}><b>{who(r)}</b>{r.phone ? <div style={{ marginTop: 2, fontSize: 12, ...dim }}>{r.phone}</div> : null}</td>
                     <td style={S.td}>{via(r)}</td>
                     <td style={S.td}>{status(r.status)}</td>
                     <td style={{ ...S.td, textAlign: 'right', fontWeight: 700 }}>{incMoney(r.amount)}</td>

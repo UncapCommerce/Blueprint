@@ -60,10 +60,12 @@ async function attio(env, path, body, method = 'POST') {
 
 // People and companies come from Go's copy of Attio (attio-sync.js), so the
 // pickers never wait on Attio. A contact gets its company's name from it.
+// An incentive contact NEVER carries an email address, in any field: rewards
+// are tied to the name and mobile only (search can still match by email).
 function toContact(m, p) {
   if (!p) return null;
   const co = p.companyId && m.byCompany.get(p.companyId);
-  return { id: p.id, name: p.name || p.email, phone: p.phone, email: p.email, title: p.title, company: (co && co.name) || '' };
+  return { id: p.id, name: p.name || 'Unnamed contact', phone: p.phone, title: p.title, company: (co && co.name) || '' };
 }
 
 // Every company on the Attio Leads list, { id, name, domain }.
@@ -255,7 +257,8 @@ export async function tremendousRewards(env) {
   const all = [first, ...(await Promise.all(rest))].flatMap((d) => d.rewards || []);
   return all.map((r) => {
     const v = r.value || {}, to = r.recipient || {}, d = r.delivery || {};
-    return { id: r.id, orderId: r.order_id || '', at: r.created_at || '', amount: v.denomination || 0, currency: v.currency_code || 'USD', name: to.name || '', email: to.email || '', phone: to.phone || '', method: d.method || '', status: d.status || '', link: d.link || '' };
+    // Tremendous may hold an email on old rewards: Go never reads it out.
+    return { id: r.id, orderId: r.order_id || '', at: r.created_at || '', amount: v.denomination || 0, currency: v.currency_code || 'USD', name: /@/.test(to.name || '') ? '' : (to.name || ''), phone: to.phone || '', method: d.method || '', status: d.status || '', link: d.link || '' };
   }).sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
 
