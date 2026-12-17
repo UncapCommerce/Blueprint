@@ -171,6 +171,15 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   texts back and forth through Quo (messages are read from Quo, polled every
   6s while open, never stored in KV). "+ Reward" in the chat bar makes a
   Tremendous LINK reward and Quo texts the message with `{link}` filled in.
+  **Cancel reward** on a reward card (Admin + Management,
+  `POST /api/admin/incentives/cancel`, `tremendousCancel`) asks Tremendous to
+  cancel, then reads the reward and order back; Go marks it `CANCELED` (kept
+  in the chat and list, struck through) and frees its pay-once slot ONLY once
+  Tremendous reports it cancelled. Tremendous's API cancels few rewards (link
+  rewards are cancelled in its dashboard), so the button then says to cancel
+  there and press again. Incentives never store or show a partner's email:
+  chats keep name + phone only (`saveChat` strips it), `toContact` has no
+  email, and the Tremendous history drops it.
   `INCENTIVE_TYPES` (each with a `desc` line shown in the picker):
   Partner-Led Deal $1,000, Partner-Supported Deal $250 and Partner-Assisted
   Deal $100 (signed types: need a signed blueprint for reference),

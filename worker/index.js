@@ -24,7 +24,7 @@ import { QUESTION_CATALOG } from "./discovery-questions.js";
 import { buildBlueprintContent } from "./blueprint-content.js";
 import { buildBlueprintSite } from "./blueprint-site.js";
 import { applyAttioEvents, attioMirror, attioWebhookSecret, ensureAttioWebhook, findCompanies, findPeople, syncAttio, syncNewAttio } from "./attio-sync.js";
-import { INCENTIVE_TYPES, incentivesConfig, loadLeads, searchContacts, getContact, addContactPhone, normalizePhone, quoNumbers, quoSend, quoThread, sendTremendousReward, tremendousRewardLink, tremendousRewards, tremendousSetup } from "./incentives.js";
+import { INCENTIVE_TYPES, incentivesConfig, loadLeads, searchContacts, getContact, addContactPhone, normalizePhone, quoNumbers, quoSend, quoThread, sendTremendousReward, tremendousCancel, tremendousRewardLink, tremendousRewards, tremendousSetup } from "./incentives.js";
 
 const CODE_TTL_SECONDS       = 10 * 60;             // 10 minutes
 const SESSION_TTL_SECONDS    = 2 * 60 * 60;         // 2 hours (client blueprint sessions)
@@ -452,6 +452,9 @@ export default {
     }
     if (url.pathname === '/api/admin/incentives/link' && request.method === 'POST') {
       return handleAdminIncentiveLink(request, env);
+    }
+    if (url.pathname === '/api/admin/incentives/cancel' && request.method === 'POST') {
+      return handleAdminIncentiveCancel(request, env, ctx);
     }
     if (url.pathname === '/api/admin/incentives/remove' && request.method === 'POST') {
       return handleAdminRemoveIncentive(request, env);
@@ -3269,6 +3272,38 @@ async function handleAdminRemoveIncentive(request, env) {
   ]);
   dropIncentiveMemo();
   return json(200, { ok: true });
+}
+
+// Cancels a reward but keeps it, and its chat, on record. Go marks it
+// cancelled only once Tremendous reports it cancelled (so a link that can
+// still be redeemed is never freed), then frees its pay-once slot so a new
+// reward can go out in the same chat.
+async function handleAdminIncentiveCancel(request, env, ctx) {
+  const sess = await getAdminSession(request, env);
+  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
+  if (!sameOrigin(request)) return json(403, { ok: false, error: 'Bad origin' });
+  if (!(await adminCanDelete(env, sess.email))) return json(403, { ok: false, error: 'Only Admin or Management can cancel rewards.' });
+  const found = await findIncentive(request, env);
+  if (found.error) return found.error;
+  const { key, rec } = found;
+  if (!rec || !rec.rewardId) return json(400, { ok: false, error: 'This incentive has no Tremendous reward.' });
+  if (rec.private && !seesPrivateIncentives(sess.email)) return json(404, { ok: false, error: 'Not found' });
+  if (rec.status === 'CANCELED') return json(200, { ok: true, incentive: rec });
+  let res;
+  try { res = await tremendousCancel(env, rec.rewardId, rec.orderId); } catch (err) { return json(502, { ok: false, error: `Tremendous: ${err.message}` }); }
+  if (!res.canceled) {
+    return json(409, { ok: false, needsDashboard: true, error: `Tremendous hasn't cancelled reward ${rec.rewardId} yet (${res.note}). Cancel it in the Tremendous dashboard, then press Cancel reward again.` });
+  }
+  rec.status = 'CANCELED';
+  rec.canceledAt = new Date().toISOString();
+  rec.canceledBy = sess.email;
+  await Promise.all([
+    env.BLUEPRINT_AUTH.put(key, JSON.stringify(rec)),
+    rec.receiver && (rec.blueprintId || rec.leadId) ? env.BLUEPRINT_AUTH.delete(`incsent:${rec.blueprintId || rec.leadId}:${rec.type || rec.tier}:${rec.receiver.id}`) : null,
+  ]);
+  dropIncentiveMemo();
+  if (!rec.private) await logActivity(env, ctx, { type: 'incentive', entity: rec.blueprintId ? 'blueprint' : 'incentive', id: rec.blueprintId || rec.chatId, name: rec.blueprintName || rec.receiver.name, actor: sess.email, detail: `Cancelled the $${Number(rec.amount).toLocaleString('en-US')} ${rec.label} reward to ${rec.receiver.name}` }, request);
+  return json(200, { ok: true, incentive: rec });
 }
 
 // The incentive record named by { id } in the request body.

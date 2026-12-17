@@ -1179,6 +1179,7 @@
   const INC_STATUS = {
     EXECUTED: ['Ready', '#E3F5E8', '#1E6B3A'], SENT: ['Ready', '#E3F5E8', '#1E6B3A'],
     PENDING_APPROVAL: ['Pending approval', '#FFF4D6', '#7A5A00'], FAILED: ['Failed', '#FDE7E4', '#B3261E'],
+    CANCELED: ['Cancelled', '#EDEBE6', '#6B6B6B'],
   };
   const incAmounts = (k) => (k.amounts || (k.custom ? [] : [k.amount]));
 
@@ -1426,9 +1427,20 @@
   }
 
   // A reward sent in the chat, with its link.
-  function RewardCard({ r, onDraft, onChanged }) {
+  function RewardCard({ r, onDraft, onChanged, canCancel }) {
     const [copied, setCopied] = useState(false);
+    const [canceling, setCanceling] = useState(false);
     const st = INC_STATUS[r.status] || [r.status || 'Sent', '#EEE', T.fg2];
+    const live = r.status !== 'CANCELED';
+    // Go marks it cancelled only once Tremendous has (the server checks), and
+    // the chat carries on so a new reward can go out in it.
+    const cancel = async () => {
+      if (!window.confirm(`Cancel the ${incMoney(r.amount)} ${r.label} reward?\n\nGo asks Tremendous to cancel it. If Tremendous can't from here, cancel reward ${r.rewardId} in the Tremendous dashboard first, then press Cancel reward again.`)) return;
+      setCanceling(true);
+      try { await api('/api/admin/incentives/cancel', { method: 'POST', body: JSON.stringify({ id: r.id }) }); onChanged(); }
+      catch (e) { window.alert(e.message); }
+      setCanceling(false);
+    };
     const getLink = async () => {
       try {
         const { link } = await api('/api/admin/incentives/link', { method: 'POST', body: JSON.stringify({ id: r.id }) });
@@ -1448,11 +1460,12 @@
         </div>
         {r.textError ? <div style={{ fontFamily: T.mono, fontSize: 11, color: '#B3261E', marginTop: 4, overflowWrap: 'anywhere' }}>Not texted: {r.textError}</div> : null}
         {r.error ? <div style={{ fontFamily: T.mono, fontSize: 11, color: '#B3261E', marginTop: 4, overflowWrap: 'anywhere' }}>{r.error}</div> : null}
-        <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+        {live ? <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
           {r.link ? <button type="button" onClick={() => { incCopy(r.link); setCopied(true); }} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36, fontSize: 12 }}>{copied ? 'Copied' : 'Copy link'}</button> : null}
           {r.link && !r.texted ? <button type="button" onClick={() => onDraft(`Here's your Uncap appreciation gift: ${r.link}`)} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36, fontSize: 12 }}>Text it</button> : null}
           {!r.link && r.rewardId ? <button type="button" onClick={getLink} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36, fontSize: 12 }}>Get link</button> : null}
-        </div>
+          {canCancel && r.rewardId ? <button type="button" disabled={canceling} onClick={cancel} style={{ ...S.btnGhost, padding: '8px 11px', minHeight: 36, fontSize: 12, color: '#B3261E', marginLeft: 'auto', opacity: canceling ? 0.5 : 1 }}>{canceling ? 'Cancelling…' : 'Cancel reward'}</button> : null}
+        </div> : <div style={{ fontFamily: T.sans, fontSize: 12, color: T.fg3, marginTop: 6 }}>Cancelled {incWhen(r.canceledAt)}{r.canceledBy ? ' by ' + r.canceledBy.split('@')[0] : ''}. The link no longer pays out.</div>}
       </div>
     );
   }
@@ -1510,7 +1523,7 @@
         <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 8, background: T.cream }}>
           {data.error ? <div style={{ color: (data.messages || []).length ? T.fg3 : '#B3261E', fontFamily: T.mono, fontSize: 11 }}>{(data.messages || []).length ? 'Quo is slow to respond; retrying.' : data.error}</div> : null}
           {items.length === 0 ? <div style={{ margin: 'auto', color: T.fg3, fontFamily: T.sans, fontSize: 13 }}>No messages yet. Say hi, or insert a reward.</div> : items.map((it) => it.r ? (
-            <RewardCard key={it.k} r={it.r} onDraft={(t) => { setReward(false); setDraft(t); }} onChanged={load}/>
+            <RewardCard key={it.k} r={it.r} canCancel={me.canDelete} onDraft={(t) => { setReward(false); setDraft(t); }} onChanged={() => { load(); if (onChanged) onChanged(); }}/>
           ) : (
             <div key={it.k} style={{ alignSelf: it.m.out ? 'flex-end' : 'flex-start', maxWidth: '80%' }}>
               <div style={{ padding: '9px 12px', borderRadius: 14, fontFamily: T.sans, fontSize: 14, lineHeight: 1.4, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', background: it.m.out ? T.black : T.paper, color: it.m.out ? '#fff' : T.fg1, border: it.m.out ? 'none' : `1px solid ${T.line}` }}>{it.m.text}</div>
@@ -1680,7 +1693,7 @@
           <div style={{ flex: '1 1 auto', minWidth: 0, fontFamily: T.sans }}>
             <div style={{ fontWeight: 700, fontSize: 14, color: T.fg1 }}>{r.partner}{r.company ? <span style={{ fontWeight: 500, ...dim }}> · {r.company}</span> : null}</div>
             <div style={{ marginTop: 3, fontSize: 12.5, color: T.fg2 }}>{refCell(r)}</div>
-            <div style={{ marginTop: 3, fontSize: 12.5, ...dim }}><b style={{ color: T.fg1 }}>{incMoney(r.amount)}</b> · {r.label} · {incWhen(r.sentAt)}</div>
+            <div style={{ marginTop: 3, fontSize: 12.5, ...dim }}><b style={{ color: T.fg1, textDecoration: r.status === 'CANCELED' ? 'line-through' : 'none' }}>{incMoney(r.amount)}</b> · {r.label} · {r.status === 'CANCELED' ? 'Cancelled' : incWhen(r.sentAt)}</div>
           </div>
           {openBtn(r)}
         </div>
@@ -1693,7 +1706,7 @@
                 <td style={{ ...S.td, fontWeight: 700 }}>{r.partner}</td>
                 <td style={S.td}>{r.company || <span style={dim}>-</span>}</td>
                 <td style={S.td}>{refCell(r)}</td>
-                <td style={S.td}><b>{incMoney(r.amount)}</b><div style={{ marginTop: 2, fontSize: 12, ...dim }}>{r.label} · {incWhen(r.sentAt)}</div></td>
+                <td style={S.td}><b style={{ textDecoration: r.status === 'CANCELED' ? 'line-through' : 'none' }}>{incMoney(r.amount)}</b><div style={{ marginTop: 2, fontSize: 12, ...dim }}>{r.label} · {r.status === 'CANCELED' ? 'Cancelled' : incWhen(r.sentAt)}</div></td>
                 <td style={{ ...S.td, textAlign: 'right', verticalAlign: 'middle' }}>{openBtn(r)}</td>
               </tr>
             ))}

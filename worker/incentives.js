@@ -240,6 +240,29 @@ export async function tremendousRewardLink(env, rewardId) {
   return (data.reward && data.reward.link) || '';
 }
 
+// Asks Tremendous to cancel a reward (its API only does this for some, e.g.
+// failed deliveries; link rewards are cancelled in the Tremendous dashboard),
+// then reads the reward and its order back. Returns { canceled, note }:
+// canceled is true only when Tremendous itself reports it cancelled, so Go
+// never frees a reward that could still be redeemed.
+export async function tremendousCancel(env, rewardId, orderId) {
+  const call = async (method, path) => {
+    const resp = await fetch(`${tremendousBase(env)}${path}`, { method, headers: { Authorization: `Bearer ${env.TREMENDOUS_API_KEY}` } });
+    return { ok: resp.ok, data: await resp.json().catch(() => ({})) };
+  };
+  const tried = await call('POST', `/rewards/${encodeURIComponent(rewardId)}/cancel`);
+  const [rw, ord] = await Promise.all([
+    call('GET', `/rewards/${encodeURIComponent(rewardId)}`),
+    orderId ? call('GET', `/orders/${encodeURIComponent(orderId)}`) : Promise.resolve({ data: {} }),
+  ]);
+  const reward = rw.data.reward || {};
+  const order = ord.data.order || {};
+  const states = [reward.status, reward.delivery && reward.delivery.status, order.status].filter(Boolean).map(String);
+  const canceled = tried.ok || states.some((x) => /cancel/i.test(x));
+  const note = canceled ? '' : ((tried.data.errors && tried.data.errors.message) || 'Tremendous still shows this reward as active.');
+  return { canceled, note };
+}
+
 // Every reward ever created on the Tremendous account (Go's and any sent from
 // the Tremendous dashboard). /rewards pages 100 at a time; after the first page
 // the rest are fetched together.
