@@ -2024,14 +2024,12 @@ function BPAgentic() {
 // AdminToolbar.jsx) and the signature carry it. The worker checks the signed
 // total against these prices (packageMatchesPage).
 const BP_BUILDS = [
-  { id: 'shopify', name: 'Shopify', tagline: 'Brand-led Shopify Plus store.', price: 40000 }
+  { id: 'shopify', name: 'Shopify', tagline: 'Brand-led Shopify Plus store.', price: 45000 }
 ];
 const BP_CONNECTS = [
   { id: 'microsoft', name: 'Microsoft Connector', letter: 'A', title: 'Microsoft connector', tagline: 'Microsoft’s Shopify connector, configured by Uncap.', price: 5000, plan: 0 },
   { id: 'unified', name: 'Uncap Connect Unified', letter: 'B', title: 'Uncap Connect', tagline: 'Unified tier, maintained by Uncap.', price: 9950, plan: 790 }
 ];
-// Shopify Plus starts at $2,300/month; apps (ShipperHQ, tax) are priced at setup.
-const BP_PLAN_MONTHLY = 2300;
 // Optional Brand Identity & Creative Direction (Zach, Dec 16).
 const BP_BRAND = 8000;
 // Buffer Allowance: hours at a discounted rate ($145 list).
@@ -2225,9 +2223,12 @@ function BPInvestment() {
     'Parcel rates and live LTL rates through ShipperHQ at checkout',
     'A freight workshop to set your landed-pricing model',
     'Tax-exempt buyers and net terms for approved accounts',
-    'The Business Central connection, by the option you choose',
     'Training, documentation, product templates, and 30 days of support'
   ];
+  const connectNotes = {
+    microsoft: ['Microsoft’s Shopify connector, free on the Shopify App Store', 'Configured and tested by Uncap', 'Volume tiers kept in Shopify or with an add-on app'],
+    unified: ['The Uncap Connect app, maintained by Uncap', 'Volume tiers synced from Business Central', 'One team for the store and the connection']
+  };
   const brand = {
     deliverables: ['Brand naming exploration and recommendations', 'Logo design and variations', 'Primary and secondary color palette', 'Typography system', 'Basic brand guidelines document', 'Final digital brand assets'],
     assumes: 'One final brand direction, up to three revision rounds, and your approval of the final name and creative direction.',
@@ -2237,90 +2238,49 @@ function BPInvestment() {
   // the admin pipeline sums them for the project value. The cards show the
   // split of whichever option the client picked.
   const schedule = [
-    { n: '01', amount: '$22,500', due: 'Due at signup' },
-    { n: '02', amount: '$11,250', due: 'Due at design approval' },
-    { n: '03', amount: '$11,250', due: 'Due at project completion' }
+    { n: '01', amount: '$25,000', due: 'Due at signup' },
+    { n: '02', amount: '$12,500', due: 'Due at design approval' },
+    { n: '03', amount: '$12,500', due: 'Due at project completion' }
   ];
   const q = useBpPick();
   const first = Math.round(q.total / 2), second = Math.round(q.total / 4);
   const due = [first, second, q.total - first - second];
   const build = BP_BUILDS[0].price;
-  const rows = [
-    { l: 'Shopify build', v: BP_CONNECTS.map(() => bpUsd(build)) },
-    { l: 'Integration setup', v: BP_CONNECTS.map((c) => bpUsd(c.price)) },
-    { l: 'One-time total', v: BP_CONNECTS.map((c) => bpUsd(build + c.price)), total: true },
-    { l: 'Integration monthly (Uncap)', v: BP_CONNECTS.map((c) => (c.plan ? '$' + c.plan + '/mo' : '$0')) },
-    { l: 'Shopify Plus plan', v: BP_CONNECTS.map(() => 'From ' + bpUsd(BP_PLAN_MONTHLY) + '/mo') },
-    { l: 'Monthly total', sub: 'Plus ShipperHQ, the tax app, and payment fees, priced at setup', v: BP_CONNECTS.map((c) => 'From ' + bpUsd(BP_PLAN_MONTHLY + c.plan) + '/mo'), total: true },
-    { l: 'Optional: brand identity', sub: 'Brand Identity & Creative Direction, below', v: BP_CONNECTS.map(() => bpUsd(BP_BRAND)), opt: true },
-    { l: 'Optional: buffer allowance', sub: 'Billed only if used', v: BP_CONNECTS.map(() => 'Up to ' + bpUsd(BP_BUFFER)), opt: true }
-  ];
-  const grid = 'minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 0.8fr)';
   const check = <svg width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="var(--uc-black)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+  const mono = { fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase' };
+  const big = { fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(34px, 3.8vw, 56px)', letterSpacing: '-0.045em', lineHeight: 0.9 };
+  const card = { padding: 'clamp(22px, 2.6vw, 32px)', border: '1px solid #1F1F1F', borderRadius: 12, background: '#0F0F0F' };
+  const Part = ({ n, title, note }) => (
+    <div style={{ marginTop: 'clamp(32px, 4vw, 52px)', marginBottom: 14, display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 14px' }}>
+      <span style={{ ...mono, fontSize: 11, color: 'var(--uc-signal)' }}>{n}</span>
+      <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(22px, 2.4vw, 32px)', letterSpacing: '-0.035em', color: 'var(--uc-paper)' }}>{title}</span>
+      {note && <span style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 'clamp(14px, 1.2vw, 16px)', color: 'var(--uc-stone-300)' }}>{note}</span>}
+    </div>
+  );
   return (
     <BPSection id="investment" n="15" label="Investment" dark tail="FIXED · NO SURPRISES">
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 'clamp(16px, 4vw, 56px)', alignItems: 'end' }}>
-        <div>
-          <h3 style={{ margin: 0, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(40px, 5vw, 76px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-paper)' }}>All in, <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, letterSpacing: '-0.02em' }}>either way.</span></h3>
-        </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'clamp(16px, 4vw, 56px)', alignItems: 'end' }}>
+        <h3 style={{ margin: 0, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(40px, 5vw, 76px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-paper)' }}>Your <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, letterSpacing: '-0.02em' }}>investment.</span></h3>
         <p style={{ margin: 0, maxWidth: 520, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14.5px, 1.2vw, 17px)', lineHeight: 1.55, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>
-          One fixed price for the store, plus the integration option you choose. Here is the full
-          picture for each option, one-time and monthly, with the optional items listed separately.
+          One fixed price for the Shopify build, plus the Business Central connection you choose.
+          Your total updates with your pick.
         </p>
       </div>
 
-      {/* All-in summary, one column per integration option */}
-      <div style={{ marginTop: 'clamp(28px, 3.4vw, 44px)', overflowX: 'auto' }}>
-        <div style={{ minWidth: 640, border: '1px solid #1F1F1F', borderRadius: 12, overflow: 'hidden' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: grid, background: '#0F0F0F', borderBottom: '1px solid #1F1F1F' }}>
-            <span/>
-            {BP_CONNECTS.map((c) => {
-              const on = q.connect.id === c.id;
-              return (
-                <button key={c.id} type="button" aria-pressed={on} onClick={() => bpSetPick('connect', c.id)} style={{
-                  all: 'unset', boxSizing: 'border-box', cursor: 'pointer', padding: 'clamp(14px, 1.8vw, 20px)',
-                  borderLeft: '1px solid #1F1F1F', background: on ? 'var(--uc-signal)' : 'transparent', color: on ? 'var(--uc-black)' : 'var(--uc-paper)',
-                  display: 'flex', flexDirection: 'column', gap: 4, minHeight: 44
-                }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', opacity: 0.75 }}>OPTION {c.letter}{on ? ' · SELECTED' : ''}</span>
-                  <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(16px, 1.6vw, 21px)', letterSpacing: '-0.03em' }}>{c.title}</span>
-                </button>
-              );
-            })}
+      {/* 01 Shopify build */}
+      <Part n="01" title="Shopify build" note="Fixed price"/>
+      <div style={card}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 'clamp(16px, 3vw, 40px)', paddingBottom: 'clamp(18px, 2.2vw, 26px)', borderBottom: '1px solid #1F1F1F' }}>
+          <div>
+            <div style={{ ...mono, color: 'var(--uc-stone-500)' }}>One-time</div>
+            <div style={{ ...big, marginTop: 8, color: 'var(--uc-paper)' }}>{bpUsd(build)}</div>
           </div>
-          {rows.map((r, ri) => (
-            <div key={r.l} style={{ display: 'grid', gridTemplateColumns: grid, borderBottom: ri < rows.length - 1 ? '1px solid #1F1F1F' : 'none', background: r.total ? '#141414' : 'transparent' }}>
-              <span style={{ padding: 'clamp(12px, 1.6vw, 16px) clamp(16px, 2vw, 22px)' }}>
-                <span style={{ display: 'block', fontFamily: r.total ? 'var(--font-mono)' : 'var(--font-display)', fontWeight: 700, fontSize: r.total ? 11 : 'clamp(14px, 1.3vw, 16px)', letterSpacing: r.total ? '0.14em' : '-0.01em', textTransform: r.total ? 'uppercase' : 'none', color: r.total ? 'var(--uc-signal)' : (r.opt ? 'var(--uc-stone-300)' : 'var(--uc-paper)') }}>{r.l}</span>
-                {r.sub && <span style={{ display: 'block', marginTop: 3, fontFamily: 'var(--font-serif)', fontSize: 13, color: 'var(--uc-stone-500)' }}>{r.sub}</span>}
-              </span>
-              {r.v.map((v, i) => {
-                const on = q.connect.id === BP_CONNECTS[i].id;
-                return (
-                  <span key={i} style={{
-                    padding: 'clamp(12px, 1.6vw, 16px) clamp(14px, 1.8vw, 20px)', borderLeft: '1px solid #1F1F1F',
-                    background: on ? 'rgba(232,255,82,0.06)' : 'transparent', display: 'flex', alignItems: 'center',
-                    fontFamily: 'var(--font-hero)', fontWeight: r.total ? 800 : 700,
-                    fontSize: r.total ? 'clamp(22px, 2.4vw, 32px)' : 'clamp(15px, 1.5vw, 19px)', letterSpacing: '-0.03em',
-                    color: r.opt ? 'var(--uc-stone-300)' : 'var(--uc-paper)', whiteSpace: 'nowrap'
-                  }}>{v}</span>
-                );
-              })}
-            </div>
-          ))}
         </div>
-      </div>
-
-      {/* What's included */}
-      <div style={{ marginTop: 16, padding: 'clamp(22px, 2.6vw, 32px)', border: '1px solid #1F1F1F', borderRadius: 12, background: '#0F0F0F' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 'clamp(16px, 1.8vw, 22px)' }}>
-          <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>Included in the {bpUsd(build)} build</span>
-        </div>
-        <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'clamp(12px, 1.4vw, 16px) clamp(20px, 3vw, 40px)' }}>
+        <div style={{ ...mono, color: 'var(--uc-stone-500)', margin: 'clamp(18px, 2.2vw, 26px) 0 clamp(14px, 1.6vw, 18px)' }}>What&rsquo;s included</div>
+        <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 'clamp(12px, 1.4vw, 16px) clamp(20px, 3vw, 40px)' }}>
           {work.map((w, i) => (
             <li key={i} style={{ display: 'grid', gridTemplateColumns: '20px 1fr', gap: 12, alignItems: 'start' }}>
-              <span style={{ marginTop: 1, width: 18, height: 18, borderRadius: 999, background: 'var(--uc-signal)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{check}</span>
+              <span style={{ marginTop: 1, width: 18, height: 18, borderRadius: 999, background: 'var(--uc-signal)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{check}</span>
               <span style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(14px, 1.15vw, 16px)', fontWeight: 500, lineHeight: 1.35, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>{w}</span>
             </li>
           ))}
@@ -2331,10 +2291,7 @@ function BPInvestment() {
       <div style={{ marginTop: 16, padding: 'clamp(22px, 2.6vw, 32px)', border: '1px dashed #2B2B2B', borderRadius: 12, background: '#0F0F0F' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 'clamp(16px, 3vw, 40px)' }}>
           <div style={{ flex: '1 1 320px', minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-              <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>Optional · Brand Identity &amp; Creative Direction</span>
-            </div>
+            <div style={{ ...mono, color: 'var(--uc-stone-500)', marginBottom: 12 }}>Optional add-on · Brand Identity &amp; Creative Direction</div>
             <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(20px, 2vw, 28px)', letterSpacing: '-0.03em', lineHeight: 1.05, color: 'var(--uc-paper)' }}>A name and a look for your new brand.</div>
             <p style={{ margin: '10px 0 0', maxWidth: 600, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14px, 1.2vw, 16px)', lineHeight: 1.5, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>
               A cohesive brand identity for your new online business: the visual foundation for the
@@ -2342,12 +2299,12 @@ function BPInvestment() {
             </p>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>One-time, if added</div>
-            <div style={{ marginTop: 6, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(34px, 3.6vw, 52px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-paper)' }}>{bpUsd(BP_BRAND)}</div>
+            <div style={{ ...mono, color: 'var(--uc-stone-500)' }}>One-time, if added</div>
+            <div style={{ ...big, marginTop: 6, color: 'var(--uc-paper)' }}>{bpUsd(BP_BRAND)}</div>
           </div>
         </div>
-        <div style={{ marginTop: 'clamp(18px, 2.2vw, 26px)', paddingTop: 'clamp(16px, 2vw, 22px)', borderTop: '1px solid #1F1F1F', display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(0, 1fr)', gap: 'clamp(18px, 3vw, 40px)' }}>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px 20px' }}>
+        <div style={{ marginTop: 'clamp(18px, 2.2vw, 26px)', paddingTop: 'clamp(16px, 2vw, 22px)', borderTop: '1px solid #1F1F1F', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 'clamp(18px, 3vw, 40px)' }}>
+          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px 20px' }}>
             {brand.deliverables.map((d) => (
               <li key={d} style={{ display: 'grid', gridTemplateColumns: '18px 1fr', gap: 10, alignItems: 'start' }}>
                 <span style={{ marginTop: 2, width: 14, height: 14, borderRadius: 999, background: 'var(--uc-signal)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{check}</span>
@@ -2356,40 +2313,90 @@ function BPInvestment() {
             ))}
           </ul>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontFamily: 'var(--font-serif)', fontSize: 'clamp(13px, 1.05vw, 14.5px)', lineHeight: 1.45, color: 'var(--uc-stone-300)' }}>
-            <span><strong style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>Assumes </strong>{brand.assumes}</span>
-            <span><strong style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>Not included </strong>{brand.excludes}</span>
+            <span><strong style={{ ...mono, letterSpacing: '0.12em', color: 'var(--uc-stone-500)' }}>Assumes </strong>{brand.assumes}</span>
+            <span><strong style={{ ...mono, letterSpacing: '0.12em', color: 'var(--uc-stone-500)' }}>Not included </strong>{brand.excludes}</span>
           </div>
         </div>
       </div>
 
-      {/* Payment schedule */}
-      <div style={{ marginTop: 'clamp(28px, 3.2vw, 44px)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 'clamp(16px, 1.8vw, 22px)' }}>
-          <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>Payment schedule</span>
-          <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.06em', color: 'var(--uc-stone-300)', textAlign: 'right' }}>Option {q.connect.letter} · one-time total {bpUsd(q.total)}</span>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
-          {schedule.map((s, i) => (
-            <div key={i} style={{
-              position: 'relative', overflow: 'hidden',
-              background: 'var(--uc-paper)', border: '1px solid var(--line-2)', borderRadius: 10,
-              padding: 'clamp(20px, 2.2vw, 28px)', display: 'flex', flexDirection: 'column', gap: 'clamp(18px, 2.4vw, 30px)'
+      {/* 02 Integration: one side per option */}
+      <Part n="02" title="Business Central integration" note="Choose one"/>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
+        {BP_CONNECTS.map((c) => {
+          const on = q.connect.id === c.id;
+          return (
+            <button key={c.id} type="button" aria-pressed={on} onClick={() => bpSetPick('connect', c.id)} style={{
+              all: 'unset', boxSizing: 'border-box', cursor: 'pointer', position: 'relative', overflow: 'hidden',
+              ...card, border: '1px solid ' + (on ? 'var(--uc-signal)' : '#1F1F1F'), background: on ? '#141414' : '#0F0F0F',
+              display: 'flex', flexDirection: 'column', gap: 'clamp(16px, 2vw, 22px)'
             }}>
-              {i === 0 && <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 3, background: 'var(--uc-signal)' }}/>}
-              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-2)' }}>Installment {i + 1}</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.1em', color: 'var(--fg-3)' }}>{s.n} / 03</span>
+              {on && <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 3, background: 'var(--uc-signal)' }}/>}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                <span style={{ ...mono, color: on ? 'var(--uc-signal)' : 'var(--uc-stone-500)' }}>Option {c.letter}</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <span style={{ width: 18, height: 18, borderRadius: 999, boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid ' + (on ? 'var(--uc-signal)' : 'var(--uc-stone-500)'), background: on ? 'var(--uc-signal)' : 'transparent' }}>{on && check}</span>
+                  <span style={{ ...mono, fontSize: 10.5, color: on ? 'var(--uc-paper)' : 'var(--uc-stone-300)' }}>{on ? 'Selected' : 'Choose'}</span>
+                </span>
               </div>
-              <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(30px, 3.4vw, 46px)', letterSpacing: '-0.04em', lineHeight: 0.9, color: 'var(--fg-1)' }}>{bpUsd(due[i])}</div>
-              <div style={{ paddingTop: 'clamp(12px, 1.4vw, 16px)', borderTop: '1px solid var(--line-1)', fontFamily: 'var(--font-mono)', fontSize: 12, letterSpacing: '0.04em', color: 'var(--fg-2)' }}>{s.due}</div>
-            </div>
-          ))}
-        </div>
-        <p style={{ margin: '12px 0 0', fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--uc-stone-500)' }}>
-          MONTHLY FEES ARE BILLED SEPARATELY · OPTIONAL ITEMS ARE ADDED ONLY IF YOU CHOOSE THEM
-        </p>
+              <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(22px, 2.2vw, 30px)', letterSpacing: '-0.035em', lineHeight: 1, color: 'var(--uc-paper)' }}>{c.id === 'microsoft' ? 'Business Central connector' : 'Uncap Connect'}</div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, paddingBottom: 'clamp(14px, 1.8vw, 20px)', borderBottom: '1px solid #1F1F1F' }}>
+                <div>
+                  <div style={{ ...mono, color: 'var(--uc-stone-500)' }}>Setup, one-time</div>
+                  <div style={{ marginTop: 8, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(26px, 2.8vw, 38px)', letterSpacing: '-0.04em', lineHeight: 0.95, color: 'var(--uc-paper)' }}>{bpUsd(c.price)}</div>
+                </div>
+                <div>
+                  <div style={{ ...mono, color: 'var(--uc-stone-500)' }}>Monthly, Uncap</div>
+                  <div style={{ marginTop: 8, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(26px, 2.8vw, 38px)', letterSpacing: '-0.04em', lineHeight: 0.95, color: 'var(--uc-paper)' }}>{c.plan ? bpUsd(c.plan) : '$0'}<span style={{ fontSize: '0.5em', letterSpacing: '-0.02em' }}>/mo</span></div>
+                </div>
+              </div>
+              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 10 }}>
+                {connectNotes[c.id].map((t) => (
+                  <li key={t} style={{ display: 'grid', gridTemplateColumns: '18px 1fr', gap: 10, alignItems: 'start' }}>
+                    <span aria-hidden="true" style={{ marginTop: 7, width: 6, height: 6, borderRadius: 999, background: on ? 'var(--uc-signal)' : 'var(--uc-stone-500)' }}/>
+                    <span style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(13.5px, 1.1vw, 15px)', fontWeight: 500, lineHeight: 1.35, color: 'var(--uc-stone-300)', whiteSpace: 'normal' }}>{t}</span>
+                  </li>
+                ))}
+              </ul>
+            </button>
+          );
+        })}
       </div>
+      <p style={{ margin: '12px 0 0', fontFamily: 'var(--font-serif)', fontSize: 13.5, color: 'var(--uc-stone-500)' }}>
+        The full side-by-side comparison is in the Integration section.
+      </p>
+
+      {/* Total + payment schedule */}
+      <Part n="03" title="Your total" note={'Shopify build + Option ' + q.connect.letter}/>
+      <div style={{ ...card, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 'clamp(16px, 3vw, 40px)', borderColor: 'var(--uc-signal)' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 14px', fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(16px, 1.6vw, 21px)', letterSpacing: '-0.02em', color: 'var(--uc-stone-300)' }}>
+          <span>{bpUsd(build)} build</span><span>+</span><span>{bpUsd(q.connect.price)} integration</span>
+        </div>
+        <div style={{ textAlign: 'right' }}>
+          <div style={{ ...mono, color: 'var(--uc-signal)' }}>One-time total</div>
+          <div style={{ ...big, marginTop: 8, color: 'var(--uc-paper)' }}>{bpUsd(q.total)}</div>
+          {q.connect.plan > 0 && <div style={{ marginTop: 8, fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.06em', color: 'var(--uc-stone-300)' }}>Plus {bpUsd(q.connect.plan)}/mo for Uncap Connect</div>}
+        </div>
+      </div>
+      <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
+        {schedule.map((s, i) => (
+          <div key={i} style={{
+            position: 'relative', overflow: 'hidden',
+            background: 'var(--uc-paper)', border: '1px solid var(--line-2)', borderRadius: 10,
+            padding: 'clamp(20px, 2.2vw, 28px)', display: 'flex', flexDirection: 'column', gap: 'clamp(18px, 2.4vw, 30px)'
+          }}>
+            {i === 0 && <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 3, background: 'var(--uc-signal)' }}/>}
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-2)' }}>Installment {i + 1}</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.1em', color: 'var(--fg-3)' }}>{s.n} / 03</span>
+            </div>
+            <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(30px, 3.4vw, 46px)', letterSpacing: '-0.04em', lineHeight: 0.9, color: 'var(--fg-1)' }}>{bpUsd(due[i])}</div>
+            <div style={{ paddingTop: 'clamp(12px, 1.4vw, 16px)', borderTop: '1px solid var(--line-1)', fontFamily: 'var(--font-mono)', fontSize: 12, letterSpacing: '0.04em', color: 'var(--fg-2)' }}>{s.due}</div>
+          </div>
+        ))}
+      </div>
+      <p style={{ margin: '12px 0 0', fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--uc-stone-500)' }}>
+        MONTHLY FEES ARE BILLED SEPARATELY · OPTIONAL ITEMS ARE ADDED ONLY IF YOU CHOOSE THEM
+      </p>
     </BPSection>
   );
 }
