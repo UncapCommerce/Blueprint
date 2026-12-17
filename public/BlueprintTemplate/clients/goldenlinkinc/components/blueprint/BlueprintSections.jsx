@@ -1561,7 +1561,7 @@ function BPTechStack() {
     { name: 'Shopify Plus',                fn: 'B2B expansion store under your existing Plus organization, with native B2B', note: ['Plus includes up to 9 expansion stores'], pri: 'start', cost: 'Included*' },
     { name: 'Shopify Payments',            fn: 'Cards, Shop Pay, and ACH bank payments', note: ['2.25% + $0.30 per transaction', 'ACH: 1%, capped at $7.50 per transaction'], pri: 'start', cost: 'Included' },
     { name: 'Shipping settings',           fn: 'Shipping estimates hidden or reworded at checkout, with Hawaii and Alaska exceptions', pri: 'start', cost: 'Included' },
-    { name: 'Pipe17',                      fn: 'Your fulfillment and inventory hub today; how it connects to the new store is confirmed in the technical workshop', pri: 'start', cost: 'Existing' },
+    { name: 'Pipe17',                      fn: 'Your order management hub today: picks up approved B2B orders for the warehouse and sends shipment and tracking back to Shopify', note: ['Adding the new store is under your Pipe17 plan'], pri: 'start', cost: 'Existing' },
     { name: 'Uncap Connect',               fn: 'Integrated tier: Business Central sync for GLNA and IVM, with each approved order routed to the right company', pri: 'start', cost: '$990/mo' }
   ];
   const priMeta = {
@@ -1751,7 +1751,7 @@ function BPConnectApp() {
     { l:'Price list',     d:'←', r:'Customer Price Group' },
     { l:'Payment terms',  d:'←', r:'Payment Terms' },
     { l:'Inventory',      d:'←', r:'Item Inventory' },
-    { l:'Fulfillment',    d:'←', r:'Posted Shipment' }
+    { l:'Fulfillment status', d:'→', r:'Sales Shipment' }
   ];
   const activity = [
     ['Order #SO-48217 pushed to ' + bpSite().erp, '2 min ago'],
@@ -1872,11 +1872,11 @@ function BPConnectOptions() {
   const c = BP_CONNECTS[0];
   const rows = [
     { l: 'The software', v: 'The Uncap Connect app on the Shopify App Store, included in the monthly fee.' },
-    { l: 'What syncs', v: 'Products and catalogs, customer price groups and price lists, companies and locations, payment terms, and inventory (mastered in Business Central). Approved orders go back to the right company, and fulfillment and tracking come back to the store.' },
+    { l: 'What syncs', v: 'Products and catalogs, customer price groups and price lists, companies and locations, payment terms, and inventory (mastered in Business Central). Approved orders go to the right company, and fulfillment status goes into Business Central if Pipe17 doesn\u2019t already write it.' },
     { l: 'Two companies, one login', v: 'Customers order from GLNA and IVM in one store. Each approved order is written to the right Business Central company. Order routing is included in the Integrated setup.' },
     { l: 'Integrated tier', v: 'Core connections (inventory, orders, fulfillments, customers, products), B2B connections (companies, locations, catalogs), and custom connections (customer registrations, pre-orders, metafields, workflows).' },
     { l: 'Your theater stores', v: 'They stay on Microsoft\u2019s connector, untouched. Uncap Connect runs only the new B2B store, which needs pricing from customer price groups and one store writing to two companies.' },
-    { l: 'Fulfillment', v: 'Pipe17 keeps handling fulfillment. How it connects today, and whether the new store adds a Pipe17 connection, is confirmed in the technical workshop.' },
+    { l: 'Fulfillment', v: 'Pipe17 keeps owning fulfillment: it picks up approved orders for the warehouse and sends shipment and tracking back to Shopify. Uncap configures and tests the full order flow with Pipe17 in place and coordinates with Pipe17 during the build. Adding the new store to Pipe17 (your Pipe17 account, contract, and any added connector cost) sits with Golden Link and Pipe17.' },
     { l: 'Who supports it', v: 'Uncap, for the store and the connection. One team to call.' },
     { l: 'Keeping it current', v: 'Uncap maintains and updates the app.' },
     { l: 'What you need in place', v: 'Access to Business Central by API or flat file (FTP), and your Shopify plan.' },
@@ -1927,13 +1927,45 @@ function BPConnectOptions() {
         ))}
       </div>
 
+      <div style={{ marginTop: 'clamp(28px, 3.6vw, 48px)' }}>
+        <div style={{ ...mono, color: 'var(--fg-3)', marginBottom: 6 }}>One owner per data type</div>
+        <p style={{ margin: '0 0 16px', maxWidth: 680, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14px, 1.2vw, 16px)', lineHeight: 1.5, color: 'var(--fg-2)' }}>
+          Sales approves orders as drafts, so neither system sees an order until it is approved.
+          From there, each system owns its own data and nothing is written twice.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
+          {[
+            { h: 'Uncap Connect', s: 'Shopify \u2194 Business Central', dark: true, items: [
+              'Products, catalogs, and price lists',
+              'Companies, locations, and payment terms',
+              'Inventory, with Business Central as the master',
+              'Approved orders into the right company, GLNA or IVM',
+              'Fulfillment status into Business Central, if Pipe17 doesn\u2019t write it'
+            ] },
+            { h: 'Pipe17', s: 'Fulfillment, as today', items: [
+              'Picks up approved orders from the B2B store for the warehouse',
+              'Sends shipment and tracking back to Shopify',
+              'Partial shipments and multiple tracking numbers show in the customer\u2019s account'
+            ] }
+          ].map((o) => (
+            <div key={o.h} style={{ padding: 'clamp(18px, 2.2vw, 26px)', borderRadius: 10, border: '1px solid ' + (o.dark ? 'var(--uc-black)' : 'var(--line-2)'), background: o.dark ? 'var(--uc-black)' : 'var(--uc-paper)', color: o.dark ? 'var(--uc-paper)' : 'var(--fg-1)' }}>
+              <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(20px, 2vw, 26px)', letterSpacing: '-0.03em', lineHeight: 1 }}>{o.h}</div>
+              <div style={{ ...mono, marginTop: 8, color: o.dark ? 'var(--uc-signal)' : 'var(--fg-3)' }}>{o.s}</div>
+              <ul style={{ margin: '14px 0 0', paddingLeft: 18, display: 'grid', gap: 7, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14px, 1.15vw, 15.5px)', lineHeight: 1.45 }}>
+                {o.items.map((it) => <li key={it}>{it}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div style={{ marginTop: 'clamp(22px, 2.8vw, 32px)', padding: 'clamp(18px, 2.2vw, 26px)', border: '1px dashed var(--uc-stone-500)', borderRadius: 10 }}>
         <div style={{ ...mono, color: 'var(--fg-3)', marginBottom: 12 }}>For the technical workshop (not blockers)</div>
         <ol style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 8, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14px, 1.15vw, 15.5px)', lineHeight: 1.45, color: 'var(--fg-1)' }}>
           {[
             'Business Central hosting and environments, and whether products come from one master company with orders written to each company.',
             'Launch counts: B2B companies and locations, customer price groups, chain-only catalogs, and SKUs.',
-            'Pipe17: what it connects to today, whether it writes tracking into Business Central, and the impact of the new fulfillment center.',
+            'Pipe17: what it connects to today (warehouse or 3PL, and whether it reaches Business Central through a custom connector), whether it pushes inventory to Shopify today (only one system should write inventory), where shipments get recorded in Business Central, whether the new store adds a Pipe17 connector to your plan, and the new fulfillment center.',
             'Who owns the theater store themes and connector today, and what Uncap should not touch.',
             'Who signs, how you will decide whether Shopify B2B is the route, and a target go-live.'
           ].map((q) => <li key={q}>{q}</li>)}
@@ -1957,7 +1989,7 @@ function BPB2B() {
     { t: 'A PO number on every order', how: 'Native', d: 'PO field at checkout' },
     { t: 'Every order held for sales review before it reaches Business Central', how: 'Native', d: 'Orders submit as drafts for approval' },
     { t: 'Sales placing orders for customers at that location’s pricing', how: 'Native', d: 'Draft orders in the admin' },
-    { t: 'Order history, partial shipments, and multiple tracking numbers', how: 'Native', d: 'Once fulfillment and tracking come back' },
+    { t: 'Order history, partial shipments, and multiple tracking numbers', how: 'Native', d: 'Shipment and tracking sent back by Pipe17' },
     { t: 'Program pre-orders and go-live dates', how: 'Native', d: 'Scheduling, with pre-order rules synced by Uncap Connect' },
     { t: 'Only accounting edits customer data, terms, and addresses', how: 'Configuration', d: 'Staff permissions, with Business Central as the master' },
     { t: 'Shipping estimates hidden or reworded at checkout', how: 'Configuration', d: 'Hawaii and Alaska exceptions included' },
@@ -2217,8 +2249,8 @@ function BPRiskAssessment() {
       d: 'Orders must land in GLNA or IVM correctly, and products and pricing may come from one master company or from each company.',
       m: 'Map companies, items, and price groups in the technical workshop, then test routing with real orders before launch.' },
     { t: 'Pipe17 and fulfillment', sev: 'Medium',
-      d: 'Pipe17 handles fulfillment today and a new fulfillment center is under consideration, so tracking may come back through more than one path.',
-      m: 'Confirm what Pipe17 connects to, and how tracking reaches Business Central, in the technical workshop.' },
+      d: 'Pipe17 handles fulfillment today and a new fulfillment center is under consideration. If two systems write inventory, or shipments are recorded twice, numbers drift.',
+      m: 'One owner per data type: Uncap Connect for Business Central data and inventory, Pipe17 for fulfillment and tracking. We confirm the current Pipe17 setup in the technical workshop and test the full order flow with Pipe17 in place.' },
     { t: 'Customer adoption', sev: 'Low',
       d: 'Customers used to emailing orders need a reason, and a little help, to log in instead.',
       m: 'Start with independent theaters, keep sales review in place, and give your sales team a simple invite and how-to.' },
