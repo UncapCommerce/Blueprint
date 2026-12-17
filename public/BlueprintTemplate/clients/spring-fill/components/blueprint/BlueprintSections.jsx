@@ -354,8 +354,8 @@ function BPSummary() {
           </p>
           <p style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 'clamp(16px, 1.4vw, 20px)', lineHeight: 1.55, color: 'var(--fg-2)' }}>
             Business Central stays the source of truth for products, pricing, inventory, and
-            customers. You choose how it connects to Shopify. The build runs about 12 weeks from
-            kickoff at a fixed price, and the investment section shows the full cost for each option.
+            customers, connected to Shopify through Uncap Connect. The build runs about 12 weeks
+            from kickoff at a fixed price.
           </p>
         </div>
       </div>
@@ -370,7 +370,7 @@ function BPSummary() {
           { v: '12 weeks', l: 'Estimated build from kickoff' },
           { v: 'Premium', l: 'Unboxing-led design for a new brand' },
           { v: 'B2B-ready', l: 'Volume pricing, tax exemptions, net terms' },
-          { v: '2 options', l: 'To connect Business Central' }
+          { v: 'In sync', l: 'Business Central, through Uncap Connect' }
         ].map((s, i) => (
           <div key={i} style={{
             padding: 'clamp(24px, 3vw, 36px)',
@@ -685,7 +685,7 @@ function BPScope() {
     { code: '02', t: 'Catalog & Product Pages',     d: 'About 330 SKUs across nine categories, with color variants, clear product pages, and filters.' },
     { code: '03', t: 'Pricing & Trade Accounts',    d: 'List pricing for everyone, volume breaks at six pallets and a truckload, and named accounts with their own pricing.' },
     { code: '04', t: 'Freight & Checkout',          d: 'Parcel rates from your carrier accounts, live LTL rates through ShipperHQ, and tax exemptions at checkout.' },
-    { code: '05', t: 'Business Central Connection', d: 'Products, pricing, inventory, and customers in sync, with orders flowing back. Option A or B, your choice.' },
+    { code: '05', t: 'Business Central Connection', d: 'Products, pricing, volume tiers, inventory, and customers in sync through Uncap Connect, with orders flowing back.' },
     { code: '06', t: 'Content & Search',            d: 'Brand story, guides, and product data structured for Google and for AI assistants like ChatGPT.' },
     { code: '07', t: 'Testing, Launch & Handoff',   d: 'Mobile, checkout, freight, and sync tests, launch, training, documentation, product templates, and 30 days of support.', kind: 'base' }
   ];
@@ -778,7 +778,7 @@ function BPGantt() {
     ] },
     { name: 'Production', range: 'WK 03–10', tasks: [
       { n: '04', t: 'Store & Catalog Build',        tag: '330 SKUs · Variants · Pages', s: 3, e: 8, range: 'W3–8' },
-      { n: '05', t: 'Business Central Connection',  tag: 'Option A or B', s: 4, e: 9, range: 'W4–9' },
+      { n: '05', t: 'Business Central Connection',  tag: 'Uncap Connect', s: 4, e: 9, range: 'W4–9' },
       { n: '06', t: 'B2B, Pricing & Tax',           tag: 'Trade accounts · Exemptions · Terms', s: 5, e: 8, range: 'W5–8' },
       { n: '07', t: 'Freight & Checkout',           tag: 'Parcel · ShipperHQ LTL', s: 5, e: 9, range: 'W5–9' },
       { n: '08', t: 'Content & Search',             tag: 'Story · Guides · AI discovery', s: 6, e: 9, range: 'W6–9' },
@@ -1564,7 +1564,7 @@ function BPTechStack() {
     { name: 'Shopify Shipping',            fn: 'UPS, FedEx, and USPS parcel rates from your accounts or Shopify\u2019s', pri: 'start', cost: 'Included' },
     { name: 'ShipperHQ',                   fn: 'Live LTL freight rates at checkout', pri: 'launch', cost: 'TBD' },
     { name: 'Sales tax app',               fn: 'Shopify Tax or Avalara, chosen together; exemptions are native', pri: 'launch', cost: 'TBD' },
-    { name: 'Business Central connection', fn: 'Option A: Microsoft connector · Option B: Uncap Connect', pri: 'start', cost: '$0 or $790/mo' }
+    { name: 'Uncap Connect',               fn: 'Two-way Business Central sync: products, pricing, volume tiers, inventory, customers, and orders', pri: 'start', cost: '$790/mo' }
   ];
   const priMeta = {
     start:  { l: 'Needed to start',  c: 'var(--uc-signal)', fg: 'var(--uc-black)' },
@@ -1592,7 +1592,7 @@ function BPTechStack() {
         {(() => {
           const layers = [
             { tier:'03', name:'Checkout & Freight', note:'Customer-facing', tools:[['Shopify Payments','start'],['Shopify Shipping','start'],['ShipperHQ','launch']] },
-            { tier:'02', name:'Tax & Data', note:'Tax, pricing, inventory', tools:[['Sales tax app','launch'],['Business Central connection','start']] },
+            { tier:'02', name:'Tax & Data', note:'Tax, pricing, inventory', tools:[['Sales tax app','launch'],['Uncap Connect','start']] },
             { tier:'01', name:'Commerce Core', note:'Foundation', tools:[['Shopify Plus','start']], core:true }
           ];
           const chip = { start:{ bg:'var(--uc-signal)', fg:'var(--uc-black)' }, launch:{ bg:'#FF8B37', fg:'var(--uc-black)' }, future:{ bg:'transparent', fg:'var(--uc-stone-300)', outline:true } };
@@ -1675,9 +1675,9 @@ function BPTechStack() {
         {/* Footer total */}
         <div style={{ display:'grid', gridTemplateColumns:'minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1fr) 120px', gap:16, padding:'14px 18px', borderTop:'1px solid #2B2B2B', background:'#0F0F0F', alignItems:'center' }}>
           <span style={{ fontFamily:'var(--font-mono)', fontSize:10, fontWeight:700, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--uc-signal)' }}>Est. monthly</span>
-          <span style={{ fontFamily:'var(--font-serif)', fontSize:13, color:'var(--uc-stone-500)' }}>Shopify Plus, plus $790/mo with Option B; ShipperHQ, tax app, and payment fees on top</span>
+          <span style={{ fontFamily:'var(--font-serif)', fontSize:13, color:'var(--uc-stone-500)' }}>Shopify Plus and Uncap Connect; ShipperHQ, the tax app, and processing fees on top</span>
           <span/>
-          <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:'clamp(18px,1.8vw,24px)', letterSpacing:'-0.03em', color:'var(--uc-paper)', textAlign:'right' }}>From $2,300/mo</span>
+          <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:'clamp(18px,1.8vw,24px)', letterSpacing:'-0.03em', color:'var(--uc-paper)', textAlign:'right' }}>From $3,090/mo</span>
         </div>
       </div>
       <div style={{ marginTop:16, display:'flex', gap:18, flexWrap:'wrap', fontFamily:'var(--font-mono)', fontSize:10, color:'var(--uc-stone-500)', letterSpacing:'0.06em' }}>
@@ -1753,104 +1753,60 @@ function BPFreight() {
 }
 window.BPFreight = BPFreight;
 
-// ── INTEGRATION: two options, the client picks ─────────────────────────────
-// The pick lives in the shared package store (bpSetPick('connect', id)), so
-// the Investment summary, payment schedule and signature follow it.
+// ── INTEGRATION: Uncap Connect to Business Central ─────────────────────────
 function BPConnectOptions() {
-  const q = useBpPick();
+  const c = BP_CONNECTS[0];
   const rows = [
-    { l: 'Uncap setup (one-time)', v: [bpUsd(BP_CONNECTS[0].price), bpUsd(BP_CONNECTS[1].price)], big: true },
-    { l: 'Monthly (Uncap)', v: ['$0', '$' + BP_CONNECTS[1].plan + '/month'], big: true },
-    { l: 'The software', v: ['Microsoft’s Shopify connector, free on the Shopify App Store. Microsoft may bill some charges separately.', 'The Uncap Connect app on the Shopify App Store, included in the monthly fee.'] },
-    { l: 'What syncs', v: ['Products, inventory, one price per item or catalog, business accounts and their pricing (with Shopify Plus), customers, orders (created as sales orders or invoices), fulfillments, and posted invoices.', 'Products, inventory, prices, customers, orders, and fulfillments, plus business accounts, locations, and account pricing. Two-way and in real time.'] },
-    { l: 'Volume tiers (6+ pallets, truckload): the main difference', v: ['Manual in Shopify, or a third-party app. The connector prices each item at a quantity of 1, so the six-pallet and truckload breaks are set up and kept current by hand in Shopify, or with an add-on app.', 'Synced from Business Central. Your quantity price breaks come into Shopify volume pricing, up to 10 breaks per product.'] },
-    { l: 'Good to know', v: ['Each Business Central variant becomes one Shopify option, so products with two options (such as color and pack size) aren’t supported. Payment terms sync; credit limits don’t. Tax exemptions are set in Shopify.', 'Customizable, so it can be shaped around how your products and pricing are set up in Business Central.'] },
-    { l: 'Who supports it', v: ['Microsoft supports the connector, usually through a Microsoft partner. Shopify supports the store. Uncap configures it at launch.', 'Uncap, for the store and the connection. One team to call.'] },
-    { l: 'Keeping it current', v: ['Each Business Central major release works with one Shopify API version, so Business Central needs to stay up to date for sync to continue.', 'Uncap maintains and updates the app.'] },
-    { l: 'What you need in place', v: ['Business Central online (not on-premises) and your Shopify plan.', 'Access to Business Central by API or flat file (FTP), and your Shopify plan.'] },
-    { l: 'Setup time', v: ['Within the 12-week build.', '4–6 weeks, within the 12-week build.'] }
+    { l: 'The software', v: 'The Uncap Connect app on the Shopify App Store, included in the monthly fee.' },
+    { l: 'What syncs', v: 'Products, inventory, prices, customers, orders, and fulfillments, plus business accounts, locations, and account pricing. Two-way and in real time, with orders flowing back into Business Central.' },
+    { l: 'Volume tiers (6+ pallets, truckload)', v: 'Synced from Business Central. Your quantity price breaks come into Shopify volume pricing, up to 10 breaks per product.' },
+    { l: 'Built around your setup', v: 'Customizable, so it is shaped around how your products, variants, and pricing are set up in Business Central.' },
+    { l: 'Who supports it', v: 'Uncap, for the store and the connection. One team to call.' },
+    { l: 'Keeping it current', v: 'Uncap maintains and updates the app.' },
+    { l: 'What you need in place', v: 'Access to Business Central by API or flat file (FTP), and your Shopify plan.' },
+    { l: 'Setup time', v: '4–6 weeks, within the 12-week build.' }
   ];
-  const fits = [
-    'If the standard sync covers what you need and you want the lowest software cost.',
-    'If you want one team accountable for the store and the integration, with business accounts built in, volume tiers synced from Business Central, and updates handled for you.'
-  ];
-  const grid = 'minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr)';
+  const mono = { fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase' };
+  const price = { fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(30px, 3.2vw, 44px)', letterSpacing: '-0.04em', lineHeight: 0.95, color: 'var(--fg-1)' };
   return (
-    <BPSection id="integration" n="12" label="Integration" tail="YOU CHOOSE">
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1fr)', gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end' }}>
+    <BPSection id="integration" n="12" label="Integration" tail="UNCAP CONNECT">
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end' }}>
         <BPHeadline>
-          Two ways to connect{' '}
-          <BPSerif>Business Central.</BPSerif>
+          Business Central,{' '}
+          <BPSerif>connected.</BPSerif>
         </BPHeadline>
-        <p style={{ margin: 0, maxWidth: 440, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)', lineHeight: 1.5, color: 'var(--fg-2)', textWrap: 'pretty' }}>
+        <p style={{ margin: 0, maxWidth: 460, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)', lineHeight: 1.5, color: 'var(--fg-2)', textWrap: 'pretty' }}>
           Business Central stays the source of truth for products, pricing, inventory, and
-          customers, and online orders flow back into it. Both options do that job. Pick the one
-          that fits how you want to run it; your pick carries into the investment.
+          customers. Uncap Connect keeps Shopify in step with it, and online orders flow back
+          into it, with one team accountable for the store and the connection.
         </p>
       </div>
 
-      <div style={{ marginTop: 'clamp(28px, 3.6vw, 48px)', overflowX: 'auto' }}>
-        <div style={{ minWidth: 720 }}>
-          {/* option headers */}
-          <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 0, borderBottom: '1px solid var(--line-2)' }}>
-            <span/>
-            {BP_CONNECTS.map((c) => {
-              const on = q.connect.id === c.id;
-              return (
-                <button key={c.id} type="button" aria-pressed={on} onClick={() => bpSetPick('connect', c.id)} style={{
-                  all: 'unset', boxSizing: 'border-box', cursor: 'pointer', position: 'relative', overflow: 'hidden',
-                  padding: 'clamp(16px, 2vw, 22px)', margin: '0 6px', borderRadius: '10px 10px 0 0',
-                  background: on ? 'var(--uc-black)' : 'transparent', color: on ? 'var(--uc-paper)' : 'var(--fg-1)',
-                  display: 'flex', flexDirection: 'column', gap: 8
-                }}>
-                  {on && <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 3, background: 'var(--uc-signal)' }}/>}
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', color: on ? 'var(--uc-signal)' : 'var(--fg-3)' }}>OPTION {c.letter}</span>
-                  <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(20px, 2.1vw, 28px)', letterSpacing: '-0.035em', lineHeight: 1 }}>{c.title}</span>
-                  <span style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 'clamp(14px, 1.2vw, 16px)', color: on ? 'var(--uc-stone-300)' : 'var(--fg-2)' }}>{c.tagline}</span>
-                  <span style={{ marginTop: 4, display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 28 }}>
-                    <span style={{ width: 18, height: 18, borderRadius: 999, boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid ' + (on ? 'var(--uc-signal)' : 'var(--uc-stone-500)'), background: on ? 'var(--uc-signal)' : 'transparent' }}>
-                      {on && <svg width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="var(--uc-black)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg>}
-                    </span>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>{on ? 'Selected' : 'Choose option ' + c.letter}</span>
-                  </span>
-                </button>
-              );
-            })}
+      <div style={{ marginTop: 'clamp(28px, 3.6vw, 48px)', border: '1px solid var(--line-2)', borderRadius: 12, overflow: 'hidden' }}>
+        <div style={{ position: 'relative', padding: 'clamp(20px, 2.4vw, 30px)', background: 'var(--uc-paper)', borderBottom: '1px solid var(--line-2)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 'clamp(18px, 3vw, 40px)' }}>
+          <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 3, background: 'var(--uc-signal)' }}/>
+          <div>
+            <div style={{ ...mono, color: 'var(--fg-3)' }}>Integration</div>
+            <div style={{ marginTop: 8, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(24px, 2.6vw, 34px)', letterSpacing: '-0.035em', lineHeight: 1, color: 'var(--fg-1)' }}>{c.title}</div>
+            <div style={{ marginTop: 6, fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 'clamp(14px, 1.2vw, 16px)', color: 'var(--fg-2)' }}>{c.tagline}</div>
           </div>
-          {/* comparison rows */}
-          {rows.map((r) => (
-            <div key={r.l} style={{ display: 'grid', gridTemplateColumns: grid, gap: 0, borderBottom: '1px solid var(--line-1)' }}>
-              <span style={{ padding: '14px 16px 14px 0', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>{r.l}</span>
-              {r.v.map((v, i) => {
-                const on = q.connect.id === BP_CONNECTS[i].id;
-                return (
-                  <span key={i} style={{
-                    padding: '14px clamp(16px, 2vw, 22px)', margin: '0 6px',
-                    background: on ? 'rgba(10,10,10,0.045)' : 'transparent',
-                    fontFamily: r.big ? 'var(--font-hero)' : 'var(--font-serif)', fontWeight: r.big ? 800 : 400,
-                    fontSize: r.big ? 'clamp(20px, 2vw, 26px)' : 'clamp(14px, 1.15vw, 15.5px)',
-                    letterSpacing: r.big ? '-0.03em' : 0, lineHeight: r.big ? 1.1 : 1.45, color: 'var(--fg-1)', textWrap: 'pretty'
-                  }}>{v}</span>
-                );
-              })}
+          <div style={{ display: 'flex', gap: 'clamp(24px, 4vw, 56px)' }}>
+            <div>
+              <div style={{ ...mono, color: 'var(--fg-3)' }}>Setup, one-time</div>
+              <div style={{ ...price, marginTop: 8 }}>{bpUsd(c.price)}</div>
             </div>
-          ))}
-          {/* when each fits */}
-          <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 0 }}>
-            <span style={{ padding: '16px 16px 0 0', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--fg-1)' }}>When it fits best</span>
-            {fits.map((f, i) => (
-              <span key={i} style={{ margin: '12px 6px 0', padding: 'clamp(14px, 1.6vw, 18px)', borderRadius: 8, background: 'var(--uc-paper)', border: '1px solid var(--line-2)', fontFamily: 'var(--font-serif)', fontSize: 'clamp(14px, 1.15vw, 15.5px)', lineHeight: 1.45, color: 'var(--fg-1)' }}>{f}</span>
-            ))}
+            <div>
+              <div style={{ ...mono, color: 'var(--fg-3)' }}>Monthly</div>
+              <div style={{ ...price, marginTop: 8 }}>{bpUsd(c.plan)}<span style={{ fontSize: '0.45em', letterSpacing: '-0.02em' }}>/mo</span></div>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div style={{ marginTop: 'clamp(22px, 2.8vw, 32px)', padding: 'clamp(18px, 2.2vw, 26px)', border: '1px dashed var(--uc-stone-500)', borderRadius: 10, display: 'grid', gridTemplateColumns: 'minmax(0, auto) minmax(0, 1fr)', gap: 16, alignItems: 'baseline' }}>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)', whiteSpace: 'nowrap' }}>One question for you</span>
-        <span style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 17px)', lineHeight: 1.5, color: 'var(--fg-1)' }}>
-          Is your Business Central online (in Microsoft&rsquo;s cloud) or on-premises? Option A works
-          only with Business Central online. If you&rsquo;re on-premises, we would plan around Option B.
-        </span>
+        {rows.map((r, i) => (
+          <div key={r.l} style={{ display: 'flex', flexWrap: 'wrap', gap: '6px clamp(16px, 3vw, 40px)', padding: '14px clamp(20px, 2.4vw, 30px)', borderBottom: i < rows.length - 1 ? '1px solid var(--line-1)' : 'none' }}>
+            <span style={{ ...mono, flex: '1 1 200px', color: 'var(--fg-3)', paddingTop: 3 }}>{r.l}</span>
+            <span style={{ flex: '3 1 320px', minWidth: 0, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14px, 1.15vw, 15.5px)', lineHeight: 1.45, color: 'var(--fg-1)', textWrap: 'pretty' }}>{r.v}</span>
+          </div>
+        ))}
       </div>
     </BPSection>
   );
@@ -2021,17 +1977,15 @@ function BPAgentic() {
   );
 }
 
-// ── Packages: one fixed build + the integration option the client picks ────
-// One build (BP_BUILDS) and two integration options (BP_CONNECTS, picked in
-// the Integration section). bpQuote() sums the pair; window.__bpQuote (read by
+// ── Packages: one fixed build + Uncap Connect ───────────────────────────────
+// One build (BP_BUILDS) and one integration (BP_CONNECTS). bpQuote() sums the pair; window.__bpQuote (read by
 // AdminToolbar.jsx) and the signature carry it. The worker checks the signed
 // total against these prices (packageMatchesPage).
 const BP_BUILDS = [
   { id: 'shopify', name: 'Shopify', tagline: 'Brand-led Shopify Plus store.', price: 45000 }
 ];
 const BP_CONNECTS = [
-  { id: 'microsoft', name: 'Microsoft Connector', letter: 'A', title: 'Microsoft connector', tagline: 'Microsoft’s Shopify connector, configured by Uncap.', price: 5000, plan: 0 },
-  { id: 'unified', name: 'Uncap Connect Unified', letter: 'B', title: 'Uncap Connect', tagline: 'Unified tier, maintained by Uncap.', price: 9950, plan: 790 }
+  { id: 'unified', name: 'Uncap Connect Unified', title: 'Uncap Connect', tagline: 'Unified tier, built and maintained by Uncap.', price: 9950, plan: 790 }
 ];
 // Optional Brand Identity & Creative Direction (Zach, Dec 16).
 const BP_BRAND = 8000;
@@ -2041,7 +1995,7 @@ const BP_BUFFER_RATE = 130;
 const BP_BUFFER = BP_BUFFER_HOURS * BP_BUFFER_RATE;
 const bpUsd = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const bpK = (n) => '$' + (n / 1000).toLocaleString('en-US') + 'k';
-const bpPick = { build: 'shopify', connect: 'microsoft' };
+const bpPick = { build: 'shopify', connect: 'unified' };
 function bpQuote() {
   const build = BP_BUILDS[0];
   const connect = BP_CONNECTS.find((c) => c.id === bpPick.connect);
@@ -2052,7 +2006,6 @@ function bpPublishQuote() {
   window.__bpQuote = { summary: q.summary, total: q.total };
   window.dispatchEvent(new Event('bp:quote'));
 }
-function bpSetPick(k, id) { bpPick[k] = id; bpPublishQuote(); window.dispatchEvent(new Event('bp:pick')); }
 function useBpPick() {
   const [, tick] = React.useState(0);
   React.useEffect(() => {
@@ -2125,7 +2078,7 @@ function BPRiskAssessment() {
       d: 'Design can start from colors and direction, but the name and logo need to land before launch.',
       m: 'Start design from direction and drop in the logo when it is ready; the optional brand work runs alongside the build.' },
     { t: 'Business Central setup', sev: 'Medium',
-      d: 'Option A needs Business Central online and doesn’t sync volume tiers, so those would be kept up by hand in Shopify or with an add-on app.',
+      d: 'Uncap Connect reads Business Central by API or flat file, so access needs to be in place early and price lists and volume tiers mapped before products load.',
       m: 'Confirm your Business Central setup before kickoff and map pricing in the first weeks.' },
     { t: 'Freight model', sev: 'Medium',
       d: 'Landed pricing changes what buyers see and what you earn on each order.',
@@ -2228,22 +2181,18 @@ function BPInvestment() {
     'Tax-exempt buyers and net terms for approved accounts',
     'Training, documentation, product templates, and 30 days of support'
   ];
-  const connectNotes = {
-    microsoft: ['Microsoft’s Shopify connector, free on the Shopify App Store', 'Configured and tested by Uncap', 'Volume tiers kept in Shopify or with an add-on app'],
-    unified: ['The Uncap Connect app, maintained by Uncap', 'Volume tiers synced from Business Central', 'One team for the store and the connection']
-  };
+  const connectNotes = ['Two-way sync of products, pricing, inventory, customers, and orders', 'Volume tiers synced from Business Central', 'One team for the store and the connection'];
   const brand = {
     deliverables: ['Brand naming exploration and recommendations', 'Logo design and variations', 'Primary and secondary color palette', 'Typography system', 'Basic brand guidelines document', 'Final digital brand assets'],
     assumes: 'One final brand direction, up to three revision rounds, and your approval of the final name and creative direction.',
     excludes: 'Trademark searches, legal clearance, packaging design, and ongoing marketing creative.'
   };
-  // Amount literals are Option A's split (build + Microsoft connector setup);
-  // the admin pipeline sums them for the project value. The cards show the
-  // split of whichever option the client picked.
+  // Amount literals match the cards (build + Uncap Connect setup); the admin
+  // pipeline sums them for the project value.
   const schedule = [
-    { n: '01', amount: '$25,000', due: 'Due at signup' },
-    { n: '02', amount: '$12,500', due: 'Due at design approval' },
-    { n: '03', amount: '$12,500', due: 'Due at project completion' }
+    { n: '01', amount: '$27,475', due: 'Due at signup' },
+    { n: '02', amount: '$13,738', due: 'Due at design approval' },
+    { n: '03', amount: '$13,737', due: 'Due at project completion' }
   ];
   const q = useBpPick();
   const first = Math.round(q.total / 2), second = Math.round(q.total / 4);
@@ -2265,8 +2214,8 @@ function BPInvestment() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'clamp(16px, 4vw, 56px)', alignItems: 'end' }}>
         <h3 style={{ margin: 0, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(40px, 5vw, 76px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-paper)' }}>Your <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, letterSpacing: '-0.02em' }}>investment.</span></h3>
         <p style={{ margin: 0, maxWidth: 520, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14.5px, 1.2vw, 17px)', lineHeight: 1.55, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>
-          One fixed price for the Shopify build, plus the Business Central connection you choose.
-          Your total updates with your pick.
+          One fixed price for the Shopify build, plus the Uncap Connect setup that keeps Business
+          Central and Shopify in sync.
         </p>
       </div>
 
@@ -2322,54 +2271,31 @@ function BPInvestment() {
         </div>
       </div>
 
-      {/* 02 Integration: one side per option */}
-      <Part n="02" title="Business Central integration" note="Choose one"/>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
-        {BP_CONNECTS.map((c) => {
-          const on = q.connect.id === c.id;
-          return (
-            <button key={c.id} type="button" aria-pressed={on} onClick={() => bpSetPick('connect', c.id)} style={{
-              all: 'unset', boxSizing: 'border-box', cursor: 'pointer', position: 'relative', overflow: 'hidden',
-              ...card, border: '1px solid ' + (on ? 'var(--uc-signal)' : '#1F1F1F'), background: on ? '#141414' : '#0F0F0F',
-              display: 'flex', flexDirection: 'column', gap: 'clamp(16px, 2vw, 22px)'
-            }}>
-              {on && <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 3, background: 'var(--uc-signal)' }}/>}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-                <span style={{ ...mono, color: on ? 'var(--uc-signal)' : 'var(--uc-stone-500)' }}>Option {c.letter}</span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ width: 18, height: 18, borderRadius: 999, boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid ' + (on ? 'var(--uc-signal)' : 'var(--uc-stone-500)'), background: on ? 'var(--uc-signal)' : 'transparent' }}>{on && check}</span>
-                  <span style={{ ...mono, fontSize: 10.5, color: on ? 'var(--uc-paper)' : 'var(--uc-stone-300)' }}>{on ? 'Selected' : 'Choose'}</span>
-                </span>
-              </div>
-              <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(22px, 2.2vw, 30px)', letterSpacing: '-0.035em', lineHeight: 1, color: 'var(--uc-paper)' }}>{c.id === 'microsoft' ? 'Business Central connector' : 'Uncap Connect'}</div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, paddingBottom: 'clamp(14px, 1.8vw, 20px)', borderBottom: '1px solid #1F1F1F' }}>
-                <div>
-                  <div style={{ ...mono, color: 'var(--uc-stone-500)' }}>Setup, one-time</div>
-                  <div style={{ marginTop: 8, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(26px, 2.8vw, 38px)', letterSpacing: '-0.04em', lineHeight: 0.95, color: 'var(--uc-paper)' }}>{bpUsd(c.price)}</div>
-                </div>
-                <div>
-                  <div style={{ ...mono, color: 'var(--uc-stone-500)' }}>Monthly, Uncap</div>
-                  <div style={{ marginTop: 8, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(26px, 2.8vw, 38px)', letterSpacing: '-0.04em', lineHeight: 0.95, color: 'var(--uc-paper)' }}>{c.plan ? bpUsd(c.plan) : '$0'}<span style={{ fontSize: '0.5em', letterSpacing: '-0.02em' }}>/mo</span></div>
-                </div>
-              </div>
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 10 }}>
-                {connectNotes[c.id].map((t) => (
-                  <li key={t} style={{ display: 'grid', gridTemplateColumns: '18px 1fr', gap: 10, alignItems: 'start' }}>
-                    <span aria-hidden="true" style={{ marginTop: 7, width: 6, height: 6, borderRadius: 999, background: on ? 'var(--uc-signal)' : 'var(--uc-stone-500)' }}/>
-                    <span style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(13.5px, 1.1vw, 15px)', fontWeight: 500, lineHeight: 1.35, color: 'var(--uc-stone-300)', whiteSpace: 'normal' }}>{t}</span>
-                  </li>
-                ))}
-              </ul>
-            </button>
-          );
-        })}
+      {/* 02 Integration */}
+      <Part n="02" title="Business Central integration" note="Uncap Connect"/>
+      <div style={{ ...card, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 'clamp(18px, 3vw, 40px)' }}>
+        <ul style={{ flex: '1 1 300px', listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 10 }}>
+          {connectNotes.map((t) => (
+            <li key={t} style={{ display: 'grid', gridTemplateColumns: '20px 1fr', gap: 12, alignItems: 'start' }}>
+              <span style={{ marginTop: 1, width: 18, height: 18, borderRadius: 999, background: 'var(--uc-signal)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{check}</span>
+              <span style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(14px, 1.15vw, 16px)', fontWeight: 500, lineHeight: 1.35, color: 'var(--uc-stone-300)' }}>{t}</span>
+            </li>
+          ))}
+        </ul>
+        <div style={{ display: 'flex', gap: 'clamp(24px, 4vw, 56px)' }}>
+          <div>
+            <div style={{ ...mono, color: 'var(--uc-stone-500)' }}>Setup, one-time</div>
+            <div style={{ ...big, marginTop: 8, color: 'var(--uc-paper)' }}>{bpUsd(q.connect.price)}</div>
+          </div>
+          <div>
+            <div style={{ ...mono, color: 'var(--uc-stone-500)' }}>Monthly</div>
+            <div style={{ ...big, marginTop: 8, color: 'var(--uc-paper)' }}>{bpUsd(q.connect.plan)}<span style={{ fontSize: '0.45em', letterSpacing: '-0.02em' }}>/mo</span></div>
+          </div>
+        </div>
       </div>
-      <p style={{ margin: '12px 0 0', fontFamily: 'var(--font-serif)', fontSize: 13.5, color: 'var(--uc-stone-500)' }}>
-        The full side-by-side comparison is in the Integration section.
-      </p>
 
       {/* Total + payment schedule */}
-      <Part n="03" title="Your total" note={'Shopify build + Option ' + q.connect.letter}/>
+      <Part n="03" title="Your total" note="Shopify build + Uncap Connect"/>
       <div style={{ ...card, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 'clamp(16px, 3vw, 40px)', borderColor: 'var(--uc-signal)' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 14px', fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(16px, 1.6vw, 21px)', letterSpacing: '-0.02em', color: 'var(--uc-stone-300)' }}>
           <span>{bpUsd(build)} build</span><span>+</span><span>{bpUsd(q.connect.price)} integration</span>
@@ -2377,7 +2303,7 @@ function BPInvestment() {
         <div style={{ textAlign: 'right' }}>
           <div style={{ ...mono, color: 'var(--uc-signal)' }}>One-time total</div>
           <div style={{ ...big, marginTop: 8, color: 'var(--uc-paper)' }}>{bpUsd(q.total)}</div>
-          {q.connect.plan > 0 && <div style={{ marginTop: 8, fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.06em', color: 'var(--uc-stone-300)' }}>Plus {bpUsd(q.connect.plan)}/mo for Uncap Connect</div>}
+          <div style={{ marginTop: 8, fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.06em', color: 'var(--uc-stone-300)' }}>Plus {bpUsd(q.connect.plan)}/mo for Uncap Connect</div>
         </div>
       </div>
       <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
