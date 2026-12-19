@@ -206,7 +206,9 @@ export async function ensureAttioWebhook(env, origin) {
   const target = `${origin}/api/attio/webhook`;
   const [hook, list] = await Promise.all([env.BLUEPRINT_AUTH.get(KEYS.hook, 'json'), attioCall(env, '/webhooks')]);
   const ours = (list || []).filter((w) => w.target_url === target);
-  const keep = hook && ours.find((w) => w.id && w.id.webhook_id === hook.id);
+  // Attio disables a webhook it couldn't deliver to (status other than
+  // "active"); that one is replaced, not kept.
+  const keep = hook && ours.find((w) => w.id && w.id.webhook_id === hook.id && (!w.status || w.status === 'active'));
   await Promise.all(ours.filter((w) => w !== keep).map((w) => attioCall(env, `/webhooks/${w.id.webhook_id}`, null, 'DELETE').catch(() => {})));
   if (keep) return;
   const data = await attioCall(env, '/webhooks', { data: {
