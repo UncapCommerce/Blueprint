@@ -443,8 +443,7 @@ function BPBuildLayer({ L }) {
 function BPScope() {
   const layers = [
     { code: '01', t: 'Checkout Enablement', d: 'Shopify cart, shipping, and payments setup for a full transactional website.' },
-    { code: '02', t: 'Shopify NetSuite Integration', d: 'Items, orders, customers, fulfillments, companies, catalogs, and locations.' },
-    { code: '03', t: 'Launch & Hypercare Support',  d: 'QA, a go-live runbook, and 30-day post-launch care.', kind: 'base' }
+    { code: '02', t: 'Launch & Hypercare Support',  d: 'QA, a go-live runbook, and 30-day post-launch care.', kind: 'base' }
   ];
   return (
     <BPSection id="scope" n="02" label="Scope of Work" dark grid tail="THE SYSTEM">
@@ -458,7 +457,7 @@ function BPScope() {
           fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)',
           lineHeight: 1.55, color: 'var(--uc-stone-300)', textWrap: 'pretty'
         }}>
-          Three workstreams, stacked into one Shopify Plus system, from the storefront
+          Two workstreams, stacked into one Shopify Plus system, from the storefront
           down to the platform it ships on.
         </p>
       </div>
@@ -908,37 +907,6 @@ function BPDelivery() {
   );
 }
 
-// Buffer Allowance: its own light strip under the dark Investment section.
-function BPBuffer() {
-  return (
-    <section id="buffer" data-bp-section="buffer" style={{ background: 'var(--uc-paper)', color: 'var(--fg-1)', borderTop: '1px solid var(--line-1)', padding: 'clamp(40px, 5vw, 72px) clamp(32px, 5vw, 80px)', scrollMarginTop: 24 }}>
-      <div style={{ maxWidth: 1080, margin: '0 auto', padding: 'clamp(22px, 2.6vw, 32px)', border: '1px dashed var(--line-2)', borderRadius: 12, background: 'var(--uc-paper)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 'clamp(20px, 4vw, 48px)' }}>
-        <div style={{ flex: '1 1 300px', minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-            <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Buffer Allowance</span>
-          </div>
-          <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(20px, 2vw, 28px)', letterSpacing: '-0.03em', lineHeight: 1.05, color: 'var(--fg-1)' }}>A reserve for what comes up mid-build.</div>
-          <p style={{ margin: '10px 0 0', maxWidth: 640, fontFamily: 'var(--font-serif)', fontSize: 'clamp(13.5px, 1.1vw, 15px)', lineHeight: 1.55, color: 'var(--fg-2)', textWrap: 'pretty' }}>
-            The Buffer Allowance is an incremental charge in addition to the fixed project price and provides a pre-agreed pool of hours at a discounted hourly rate for approved out-of-scope requests, new ideas, and wishlist items. When an out-of-scope item is approved, the full allocated hours are charged, regardless of actual time spent. Any unused hours can be applied to other approved out-of-scope work or carried forward for post-launch enhancements. The Buffer Allowance is separate from the fixed-price project scope and is only charged when utilized.
-          </p>
-        </div>
-        <div style={{ textAlign: 'right' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>If needed</div>
-          <div style={{ marginTop: 6, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(34px, 3.6vw, 52px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--fg-1)' }}>$13.5k</div>
-          <div style={{ marginTop: 10, display: 'inline-flex', alignItems: 'center', gap: 7, padding: '4px 10px', border: '1px solid var(--line-2)', borderRadius: 999, fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-2)', whiteSpace: 'nowrap' }}><span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 999, background: 'var(--uc-signal)' }}/>100 service hours</div>
-          <div style={{ marginTop: 10, display: 'flex', justifyContent: 'flex-end', alignItems: 'baseline', gap: 8, fontFamily: 'var(--font-mono)', fontSize: 12, letterSpacing: '0.04em', color: 'var(--fg-2)', whiteSpace: 'nowrap' }}>
-            <s style={{ color: 'var(--fg-3)' }}>$145</s>
-            <span style={{ fontWeight: 700, color: 'var(--fg-1)' }}>$135</span>
-            <span>per hour</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-window.BPBuffer = BPBuffer;
-
 // ── 07 TEAM ─────────────────────────────────────────────────────────────────
 function BPTeam() {
   const team = [
@@ -993,8 +961,8 @@ function BPInvestment() {
     '30-day warranty'
   ];
   const schedule = [
-    { n: '01', amount: '$18,000', due: 'Due at signup' },
-    { n: '02', amount: '$18,000', due: 'Due at project completion' }
+    { n: '01', amount: '$4,000', due: 'Due at signup' },
+    { n: '02', amount: '$4,000', due: 'Due at project completion' }
   ];
   return (
     <BPSection id="investment" n="06" label="Investment" dark tail="FIXED · NO SURPRISES">
@@ -1036,30 +1004,6 @@ function BPInvestment() {
               </li>
             ))}
           </ul>
-        </div>
-      </div>
-
-      {/* ERP integration — separate fixed-price workstream */}
-      <div style={{
-        marginTop: 16, padding: 'clamp(22px, 2.6vw, 32px)',
-        border: '1px solid #1F1F1F', borderRadius: 12, background: '#0F0F0F',
-        display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, auto)',
-        gap: 'clamp(20px, 4vw, 48px)', alignItems: 'center'
-      }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-            <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>ERP Integration</span>
-          </div>
-          <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(20px, 2vw, 28px)', letterSpacing: '-0.03em', lineHeight: 1.05, color: 'var(--uc-paper)' }}>{bpSite().erp === 'ERP' ? 'ERP' : bpSite().erp} integrations with Shopify.</div>
-          <p style={{ margin: '10px 0 0', maxWidth: 560, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14px, 1.2vw, 16px)', lineHeight: 1.5, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>
-            Bidirectional sync via Uncap Connect: orders, customers, inventory, and fulfillment
-            flowing between Shopify and your ERP in real time, with no manual re-keying.
-          </p>
-        </div>
-        <div style={{ textAlign: 'right' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>Fixed price</div>
-          <div style={{ marginTop: 6, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(34px, 3.6vw, 52px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-signal)' }}>$28k</div>
         </div>
       </div>
 
