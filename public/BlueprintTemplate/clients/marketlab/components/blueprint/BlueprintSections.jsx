@@ -444,7 +444,7 @@ function BPScope() {
   const layers = [
     { code: '01', t: 'Launch Guidance', d: 'A senior Shopify team on call for your team\u2019s questions and decisions through launch.' },
     { code: '02', t: 'Launch Strategy', d: 'A rollout plan for timing, catalog, checkout, payments, and customer cutover.' },
-    { code: '03', t: 'Best Practices', d: 'Proven Shopify setups for cart, checkout, shipping, payments, and accounts, applied to your store.' },
+    { code: '03', t: 'Strategic Consulting', d: 'Shopify best practices for cart, checkout, shipping, payments, and accounts, applied to your store.' },
     { code: '04', t: 'Pre-Launch Assessment', d: 'A full audit of the store, its setup, and operations before launch, with findings and recommendations.' },
     { code: '05', t: 'Launch Audit Review', d: 'A final review against the assessment, with a prioritized fix list before go-live.', kind: 'base' }
   ];
