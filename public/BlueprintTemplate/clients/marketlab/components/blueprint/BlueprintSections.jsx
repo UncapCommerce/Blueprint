@@ -362,7 +362,7 @@ function BPSummary() {
         borderTop: '1px solid var(--line-1)', borderBottom: '1px solid var(--line-1)'
       }}>
         {[
-          { v: '6 weeks', l: 'Launch support through go-live' },
+          { v: 'Senior', l: 'A senior Shopify team beside yours' },
           { v: 'Guided', l: 'Strategy and best practices from a senior team' },
           { v: 'Audited', l: 'A full launch audit review before go-live' }
         ].map((s, i) => (
@@ -445,7 +445,8 @@ function BPScope() {
     { code: '01', t: 'Launch Guidance', d: 'A senior Shopify team on call for your team\u2019s questions and decisions through launch.' },
     { code: '02', t: 'Launch Strategy', d: 'A rollout plan for timing, catalog, checkout, payments, and customer cutover.' },
     { code: '03', t: 'Best Practices', d: 'Proven Shopify setups for cart, checkout, shipping, payments, and accounts, applied to your store.' },
-    { code: '04', t: 'Launch Audit Review', d: 'A full pre-launch audit of the store, with a prioritized fix list before go-live.', kind: 'base' }
+    { code: '04', t: 'Pre-Launch Assessment', d: 'A full audit of the store, its setup, and operations before launch, with findings and recommendations.' },
+    { code: '05', t: 'Launch Audit Review', d: 'A final review against the assessment, with a prioritized fix list before go-live.', kind: 'base' }
   ];
   return (
     <BPSection id="scope" n="02" label="Scope of Work" dark grid tail="THE PLAN">
@@ -459,7 +460,7 @@ function BPScope() {
           fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)',
           lineHeight: 1.55, color: 'var(--uc-stone-300)', textWrap: 'pretty'
         }}>
-          Four workstreams with one goal: a Shopify launch that goes right the
+          Five workstreams with one goal: a Shopify launch that goes right the
           first time.
         </p>
       </div>
@@ -475,119 +476,6 @@ function BPScope() {
   );
 }
 
-// ── 06 DELIVERY ─────────────────────────────────────────────────────────────
-const BP_GRID = 'minmax(0, 32px) minmax(0, 244px) minmax(0, 1fr) minmax(0, 58px)';
-const BP_WEEKS = 6;
-const BP_GAP = 'clamp(12px, 1.6vw, 22px)';
-// faint week gridlines across the chart column
-const BP_GRIDLINES = 'repeating-linear-gradient(90deg, var(--line-1) 0, var(--line-1) 1px, transparent 1px, transparent calc(100% / ' + BP_WEEKS + '))';
-
-function BPGanttRow({ task }) {
-  const [h, setH] = React.useState(false);
-  const left = ((task.s - 1) / BP_WEEKS) * 100;
-  const width = ((task.e - task.s + 1) / BP_WEEKS) * 100;
-  return (
-    <div
-      onMouseEnter={() => setH(true)}
-      onMouseLeave={() => setH(false)}
-      style={{
-        display: 'grid', gridTemplateColumns: BP_GRID, gap: BP_GAP, alignItems: 'center',
-        padding: 'clamp(11px, 1.3vw, 16px) 0', borderTop: '1px solid var(--line-1)', position: 'relative'
-      }}>
-      {/* hover lime edge */}
-      <span aria-hidden="true" style={{
-        position: 'absolute', left: -16, top: -1, height: 'calc(100% + 1px)', width: 2,
-        background: 'var(--uc-signal)', transform: h ? 'scaleY(1)' : 'scaleY(0)', transformOrigin: 'top',
-        transition: 'transform .25s var(--ease-out)'
-      }}/>
-      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--fg-3)' }}>{task.n}</span>
-      <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <span style={{
-          fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(14px, 1.3vw, 18px)',
-          letterSpacing: '-0.025em', color: 'var(--fg-1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
-        }}>{task.t}</span>
-        <span style={{
-          fontFamily: 'var(--font-mono)', fontSize: 9, fontWeight: 700, letterSpacing: '0.08em',
-          textTransform: 'uppercase', color: 'var(--fg-3)'
-        }}>{task.tag}</span>
-      </div>
-      {/* chart cell */}
-      <div style={{ position: 'relative', height: 22, backgroundImage: BP_GRIDLINES }}>
-        <div style={{
-          position: 'absolute', top: '50%', transform: 'translateY(-50%)',
-          left: left + '%', width: width + '%', height: 14, borderRadius: 4,
-          background: 'var(--uc-black)', overflow: 'hidden',
-          boxShadow: h ? '0 0 0 2px var(--uc-signal)' : 'none', transition: 'box-shadow .2s var(--ease-out)'
-        }}>
-          <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, background: 'var(--uc-signal)' }}/>
-        </div>
-      </div>
-      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--fg-3)', textAlign: 'right', whiteSpace: 'nowrap' }}>{task.range}</span>
-    </div>
-  );
-}
-
-function BPGantt() {
-  const groups = [
-    { name: 'Launch Support', range: 'WK 01–06', tasks: [
-      { n: '01', t: 'Onboarding & Kickoff',       tag: 'Setup',              s: 1, e: 1, range: 'W1' },
-      { n: '02', t: 'Deep Dive Workshop',         tag: 'Strategy · Solutions', s: 2, e: 2, range: 'W2' },
-      { n: '03', t: 'Guidance & Best Practices',  tag: 'Build support',      s: 3, e: 5, range: 'W3–5' },
-      { n: '04', t: 'Launch Audit Review',        tag: 'Go-live',            s: 6, e: 6, range: 'W6' }
-    ] }
-  ];
-  return (
-    <div style={{ marginTop: 'clamp(32px, 4vw, 48px)' }}>
-      {/* week scale aligned over chart column */}
-      <div style={{ display: 'grid', gridTemplateColumns: BP_GRID, gap: BP_GAP, alignItems: 'center', paddingBottom: 9 }}>
-        <span/>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Workstream</span>
-        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 1px', overflow: 'hidden' }}>
-          {Array.from({ length: BP_WEEKS }).map((_, i) => (
-            <span key={i} style={{ fontFamily: 'var(--font-mono)', fontSize: 9.5, color: 'var(--fg-3)', opacity: (i % 2 === 0) ? 0.9 : 0.4 }}>{String(i + 1).padStart(2, '0')}</span>
-          ))}
-        </div>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-3)', textAlign: 'right' }}>Span</span>
-      </div>
-
-      {groups.map((g, gi) => (
-        <div key={g.name} style={{ marginTop: gi === 0 ? 0 : 'clamp(16px, 1.8vw, 26px)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, paddingBottom: 4 }}>
-            <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)', flexShrink: 0 }}/>
-            <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(13px, 1.2vw, 16px)', letterSpacing: '0.02em', textTransform: 'uppercase', color: 'var(--fg-1)', whiteSpace: 'nowrap' }}>{g.name}</span>
-            <span style={{ flex: 1, height: 1, background: 'var(--line-1)' }}/>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', color: 'var(--fg-3)', whiteSpace: 'nowrap' }}>{g.range}</span>
-          </div>
-          {g.tasks.map(task => <BPGanttRow key={task.n} task={task}/>)}
-        </div>
-      ))}
-
-      <div style={{
-        marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--line-2)',
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-3)'
-      }}>
-        <span>WK 01 → WK 06 · 6 Weeks</span>
-        <span>One phase · single team</span>
-      </div>
-    </div>
-  );
-}
-
-function BPDelivery() {
-  return (
-    <BPSection id="delivery" n="03" label="Delivery" paper tail="TIMELINE">
-      <BPHeadline>
-        Six weeks,{' '}
-        <BPSerif>step by step.</BPSerif>
-      </BPHeadline>
-
-      {/* Gantt timeline */}
-      <BPGantt/>
-    </BPSection>
-  );
-}
-
 // ── 07 TEAM ─────────────────────────────────────────────────────────────────
 function BPTeam() {
   const team = [
@@ -598,7 +486,7 @@ function BPTeam() {
     { n: 'Vishal Ranpariya', r: 'CTO, Partner', img: '/BlueprintTemplate/assets/team-vishal.webp' }
   ];
   return (
-    <BPSection id="team" n="05" label="Team" tail="WHO DOES THE WORK">
+    <BPSection id="team" n="04" label="Team" tail="WHO DOES THE WORK">
       <BPHeadline>
         Senior from{' '}
         <BPSerif>day one.</BPSerif>
@@ -637,6 +525,7 @@ function BPInvestment() {
     'Launch strategy and rollout plan',
     'Guidance from a senior Shopify team',
     'Best practices for cart, checkout, shipping and payments',
+    'Pre-launch assessment: a full audit of the store',
     'Launch audit review',
     'Prioritized fix list before go-live',
     'Go-live support'
@@ -646,7 +535,7 @@ function BPInvestment() {
     { n: '02', amount: '$4,000', due: 'Due at project completion' }
   ];
   return (
-    <BPSection id="investment" n="04" label="Investment" dark tail="FIXED · NO SURPRISES">
+    <BPSection id="investment" n="03" label="Investment" dark tail="FIXED · NO SURPRISES">
       {/* One package — split panel */}
       <div style={{
         position: 'relative', overflow: 'hidden',
@@ -727,7 +616,7 @@ function BPWhy() {
   ];
   const clients = ['blueroot','canon','e3sparkplugs','eea','farmers','garrison','genuinescooter','industryrailway','kbs','microfiberwholesale','pawstruck','phoenixmecano','sanitaire','signwarehouse','thermosoft','ulegroup','vermontwoods','vosges','weldingstore','warehouselighting'];
   return (
-    <BPSection id="why" n="06" label="Uncap" dark tail="THE CASE">
+    <BPSection id="why" n="05" label="Uncap" dark tail="THE CASE">
       <BPHeadline dark>
         Uncap Commerce.{' '}
         <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, color: 'var(--uc-stone-300)' }}>Unified.</span>
@@ -832,7 +721,7 @@ function BPProof() {
   );
   const initials = (n) => n.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
   return (
-    <BPSection id="proof" n="07" label="Proof" paper tail="ON THE RECORD">
+    <BPSection id="proof" n="06" label="Proof" paper tail="ON THE RECORD">
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end' }}>
         <BPHeadline>
           Don&rsquo;t take{' '}
@@ -1156,12 +1045,12 @@ function BPApproveButton() {
 // ── 10 NEXT STEPS ───────────────────────────────────────────────────────────
 function BPNext() {
   const steps = [
-    { n: '01', t: 'Approve this Blueprint', d: 'Sign off on scope, timeline, and investment.' },
+    { n: '01', t: 'Approve this Blueprint', d: 'Sign off on scope and investment.' },
     { n: '02', t: 'Onboard within one week', d: 'Discovery session + access to systems.' },
-    { n: '03', t: 'Ship in 6 weeks', d: 'Launch live, then move into Growth.' }
+    { n: '03', t: 'Launch with confidence', d: 'Assessment, fixes, and go-live support.' }
   ];
   return (
-    <BPSection id="next" n="08" label="Next" paper tail="LET'S GO">
+    <BPSection id="next" n="07" label="Next" paper tail="LET'S GO">
       <BPHeadline>
         Three steps{' '}
         <BPSerif>to start.</BPSerif>
@@ -1205,12 +1094,11 @@ function BPNav() {
     { id: 'intro',       n: '00', l: 'Intro' },
     { id: 'summary',     n: '01', l: 'Summary' },
     { id: 'scope',       n: '02', l: 'Scope' },
-    { id: 'delivery',    n: '03', l: 'Delivery' },
-    { id: 'investment',  n: '04', l: 'Investment' },
-    { id: 'team',        n: '05', l: 'Team' },
-    { id: 'why',         n: '06', l: 'Uncap' },
-    { id: 'proof',       n: '07', l: 'Proof' },
-    { id: 'next',        n: '08', l: 'Next' }
+    { id: 'investment',  n: '03', l: 'Investment' },
+    { id: 'team',        n: '04', l: 'Team' },
+    { id: 'why',         n: '05', l: 'Uncap' },
+    { id: 'proof',       n: '06', l: 'Proof' },
+    { id: 'next',        n: '07', l: 'Next' }
   ];
   const [active, setActive] = React.useState('intro');
   // Collapsible: the floating nav opens by default on every load; the
@@ -1309,8 +1197,6 @@ window.BPNav = BPNav;
 window.BPIntro = BPIntro;
 window.BPSummary = BPSummary;
 window.BPScope = BPScope;
-window.BPGantt = BPGantt;
-window.BPDelivery = BPDelivery;
 window.BPTeam = BPTeam;
 window.BPInvestment = BPInvestment;
 window.BPWhy = BPWhy;
