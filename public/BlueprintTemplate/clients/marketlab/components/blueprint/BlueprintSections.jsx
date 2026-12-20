@@ -285,8 +285,8 @@ function BPIntro() {
               fontSize: 'clamp(20px, 2.2vw, 32px)', lineHeight: 1.25,
               letterSpacing: '-0.015em', color: 'var(--uc-paper)', textWrap: 'pretty'
             }}>
-              A plan to integrate {brandName()}&rsquo;s NetSuite with Shopify and set up the Shopify
-              cart, checkout and payments for a full transactional website.
+              A plan to support {brandName()}&rsquo;s Shopify launch with guidance, strategy,
+              best practices and a launch audit review.
             </div>
           </div>
 
@@ -344,13 +344,13 @@ function BPSummary() {
         </BPHeadline>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <p style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 'clamp(16px, 1.4vw, 20px)', lineHeight: 1.55, color: 'var(--fg-2)' }}>
-            {brandName()} is running a capable operation on a stack that no longer keeps up.
-            This blueprint lays out how we unify storefront, B2B, and back-office on
-            Shopify, in a fixed scope, on a fixed timeline.
+            {brandName()} is launching on Shopify. This plan puts a senior Shopify team
+            beside yours through launch, with guidance on every decision, a clear launch
+            strategy, proven best practices, and a full launch audit review before go-live.
           </p>
           <p style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 'clamp(16px, 1.4vw, 20px)', lineHeight: 1.55, color: 'var(--fg-2)' }}>
-            The result: one system, lower total cost of ownership, and a revenue engine
-            your team can actually run.
+            The result: a launch that goes right the first time, and a team that is
+            confident running the store from day one.
           </p>
         </div>
       </div>
@@ -362,9 +362,9 @@ function BPSummary() {
         borderTop: '1px solid var(--line-1)', borderBottom: '1px solid var(--line-1)'
       }}>
         {[
-          { v: '6 weeks', l: 'Estimated timeline to completion' },
-          { v: 'Unified', l: 'B2C and B2B built in one system' },
-          { v: 'Integrated', l: bpSite().erp + ' and Shopify synced' }
+          { v: '6 weeks', l: 'Launch support through go-live' },
+          { v: 'Guided', l: 'Strategy and best practices from a senior team' },
+          { v: 'Audited', l: 'A full launch audit review before go-live' }
         ].map((s, i) => (
           <div key={i} style={{
             padding: 'clamp(24px, 3vw, 36px)',
@@ -442,23 +442,25 @@ function BPBuildLayer({ L }) {
 
 function BPScope() {
   const layers = [
-    { code: '01', t: 'Checkout Enablement', d: 'Shopify cart, shipping, and payments setup for a full transactional website.' },
-    { code: '02', t: 'Launch & Hypercare Support',  d: 'QA, a go-live runbook, and 30-day post-launch care.', kind: 'base' }
+    { code: '01', t: 'Launch Guidance', d: 'A senior Shopify team on call for your team\u2019s questions and decisions through launch.' },
+    { code: '02', t: 'Launch Strategy', d: 'A rollout plan for timing, catalog, checkout, payments, and customer cutover.' },
+    { code: '03', t: 'Best Practices', d: 'Proven Shopify setups for cart, checkout, shipping, payments, and accounts, applied to your store.' },
+    { code: '04', t: 'Launch Audit Review', d: 'A full pre-launch audit of the store, with a prioritized fix list before go-live.', kind: 'base' }
   ];
   return (
-    <BPSection id="scope" n="02" label="Scope of Work" dark grid tail="THE SYSTEM">
+    <BPSection id="scope" n="02" label="Scope of Work" dark grid tail="THE PLAN">
       <div style={{ maxWidth: 720 }}>
         <BPHeadline dark>
           What&rsquo;s in{' '}
-          <BPSerif>the build.</BPSerif>
+          <BPSerif>the plan.</BPSerif>
         </BPHeadline>
         <p style={{
           marginTop: 'clamp(18px, 2.2vw, 26px)', maxWidth: 600,
           fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)',
           lineHeight: 1.55, color: 'var(--uc-stone-300)', textWrap: 'pretty'
         }}>
-          Two workstreams, stacked into one Shopify Plus system, from the storefront
-          down to the platform it ships on.
+          Four workstreams with one goal: a Shopify launch that goes right the
+          first time.
         </p>
       </div>
 
@@ -527,11 +529,11 @@ function BPGanttRow({ task }) {
 
 function BPGantt() {
   const groups = [
-    { name: 'Production', range: 'WK 01–06', tasks: [
+    { name: 'Launch Support', range: 'WK 01–06', tasks: [
       { n: '01', t: 'Onboarding & Kickoff',       tag: 'Setup',              s: 1, e: 1, range: 'W1' },
       { n: '02', t: 'Deep Dive Workshop',         tag: 'Strategy · Solutions', s: 2, e: 2, range: 'W2' },
-      { n: '03', t: 'NetSuite Integration',       tag: 'Connect',            s: 3, e: 5, range: 'W3–5' },
-      { n: '04', t: 'Shopping Cart Setup',        tag: 'Checkout',           s: 6, e: 6, range: 'W6' }
+      { n: '03', t: 'Guidance & Best Practices',  tag: 'Build support',      s: 3, e: 5, range: 'W3–5' },
+      { n: '04', t: 'Launch Audit Review',        tag: 'Go-live',            s: 6, e: 6, range: 'W6' }
     ] }
   ];
   return (
@@ -572,330 +574,9 @@ function BPGantt() {
   );
 }
 
-// ── Shopify admin left navigation (with the Uncap Connect app) ─────────────
-function ShopAdminNav({ activeApp }) {
-  const pFont = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-  const I = (p) => <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink:0 }}>{p}</svg>;
-  const main = [
-    ['Home', I(<><path d="M3 8 L9 3 L15 8"/><path d="M5 8 V15 H13 V8"/></>)],
-    ['Orders', I(<><path d="M5 6 V5.5 a4 4 0 0 1 8 0 V6"/><path d="M4 6 H14 L13.2 15 H4.8 Z"/></>)],
-    ['Products', I(<><path d="M4 5 H14 V14 H4 Z"/><path d="M4 8 H14"/></>)],
-    ['Customers', I(<><circle cx="9" cy="7" r="2.6"/><path d="M4 15 c0-3 10-3 10 0"/></>)],
-    ['Marketing', I(<><path d="M4 8 L12 4 V14 L4 10 Z"/><path d="M4 8 v3"/></>)],
-    ['Discounts', I(<><path d="M5 11 L12 4"/><circle cx="6.2" cy="5.6" r=".8"/><circle cx="11" cy="10.4" r=".8"/></>)],
-    ['Content', I(<><path d="M5 3 H11 L14 6 V15 H5 Z"/><path d="M7 9 H12 M7 12 H11"/></>)],
-    ['Analytics', I(<><path d="M4 14 V9 M9 14 V4 M14 14 V10"/></>)]
-  ];
-  const channels = [
-    ['Online Store', I(<><circle cx="9" cy="9" r="6"/><path d="M3 9 H15"/><path d="M9 3 a8 8 0 0 1 0 12 a8 8 0 0 1 0 -12"/></>)],
-    ['Point of Sale', I(<><path d="M4 4 H14 V11 H4 Z"/><path d="M6 14 H12"/></>)]
-  ];
-  const NavItem = ({ label, icon, active, badge }) => (
-    <div style={{ display:'flex', alignItems:'center', gap:9, padding:'6px 9px', borderRadius:8, fontFamily:pFont, fontSize:12, fontWeight: active?700:500, color: active?'#1A1A1A':'#4A4A4A', background: active?'#FFFFFF':'transparent', boxShadow: active?'0 1px 0 rgba(0,0,0,0.06)':'none' }}>
-      {icon}
-      <span style={{ flex:1, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{label}</span>
-      {badge && <span style={{ fontFamily:pFont, fontSize:9.5, fontWeight:700, color:'#4A4A4A', background:'#DADADA', borderRadius:6, padding:'1px 6px' }}>{badge}</span>}
-    </div>
-  );
-  const Group = ({ children }) => <span style={{ fontFamily:pFont, fontSize:10, fontWeight:600, letterSpacing:'0.02em', color:'#8A8A8A', padding:'4px 9px', marginTop:8 }}>{children}</span>;
-  const Child = ({ label, active }) => (
-    <div style={{ display:'flex', alignItems:'center', padding:'5px 9px 5px 33px', borderRadius:8, fontFamily:pFont, fontSize:12, fontWeight: active?700:500, color: active?'#1A1A1A':'#4A4A4A', background: active?'#FFFFFF':'transparent', boxShadow: active?'0 1px 0 rgba(0,0,0,0.06)':'none' }}>{label}</div>
-  );
-  const AppParent = ({ label, icon, open, active }) => (
-    <div style={{ display:'flex', alignItems:'center', gap:9, padding:'6px 9px', borderRadius:8, fontFamily:pFont, fontSize:12, fontWeight: (open||active)?700:500, color: (open||active)?'#1A1A1A':'#4A4A4A', background: active?'#FFFFFF':'transparent', boxShadow: active?'0 1px 0 rgba(0,0,0,0.06)':'none' }}>
-      <span style={{ width:15, height:15, borderRadius:4, background:'#1A1A1A', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}><img src={icon} alt="" width="12" height="12" loading="lazy" decoding="async" style={{ filter:'invert(1)' }}/></span>
-      <span style={{ flex:1, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{label}</span>
-      <span style={{ color:'#8A8A8A', fontSize:10 }}>{open ? '▾' : '›'}</span>
-    </div>
-  );
-  return (
-    <div style={{ flexShrink:0, width:'clamp(132px, 15vw, 174px)', background:'#EBEBEB', borderRight:'1px solid #DEDEDE', padding:'12px 10px', display:'flex', flexDirection:'column', gap:1 }}>
-      {main.map(([l,ic]) => <NavItem key={l} label={l} icon={ic} badge={l==='Orders'?'6':null}/>)}
-      <Group>Sales channels</Group>
-      {channels.map(([l,ic]) => <NavItem key={l} label={l} icon={ic}/>)}
-      <Group>Apps</Group>
-      {/* Uncap Connect — expandable */}
-      <AppParent label="Uncap Connect" icon="/BlueprintTemplate/assets/uncap-connect.svg" open={activeApp==='connect'}/>
-      {activeApp==='connect' && <>
-        <Child label="Overview" active/>
-        <Child label="Field mapping"/>
-        <Child label="Sync logs"/>
-        <Child label="Settings"/>
-      </>}
-    </div>
-  );
-}
-
-// ── 08 B2B ENABLEMENT ───────────────────────────────────────────────────────
-function BPB2B() {
-  const caps = [
-    { t: 'Items', d: 'Products, variants and pricing from NetSuite into Shopify.' },
-    { t: 'Inventory', d: 'Stock levels by location, kept current in Shopify.' },
-    { t: 'Customers', d: 'Customer records and contacts kept in step both ways.' },
-    { t: 'Orders', d: 'Shopify orders created in NetSuite as sales orders.' },
-    { t: 'Fulfillments', d: 'Shipments and tracking from NetSuite back to Shopify.' },
-    { t: 'Companies', d: 'B2B customer accounts mapped to Shopify companies.' },
-    { t: 'Locations', d: 'Each company\u2019s ship-to and bill-to locations.' },
-    { t: 'Catalogs', d: 'NetSuite price levels as Shopify B2B catalogs.' }
-  ];
-  const channels = [bpSite().erp];
-  return (
-    <BPSection id="b2b" n="03" label="Connections" paper tail="ONE OPERATION">
-      <BPHeadline>
-        One experience{' '}
-        <BPSerif>across every channel.</BPSerif>
-      </BPHeadline>
-      <p style={{ marginTop:'clamp(20px, 2.4vw, 28px)', maxWidth:640, fontFamily:'var(--font-serif)', fontSize:'clamp(15px, 1.3vw, 18px)', lineHeight:1.5, color:'var(--fg-2)' }}>
-        Native Shopify B2B primitives, configured for your accounts, terms, and sales motion, with no bolt-on platform required.
-      </p>
-
-      {/* Convergence diagram + capability list */}
-      <div style={{ marginTop:'clamp(32px, 4vw, 56px)', display:'grid', gridTemplateColumns:'minmax(0, 0.85fr) minmax(0, 1.15fr)', gap:'clamp(28px, 4vw, 64px)', alignItems:'center' }}>
-        {/* Channels → one core */}
-        <div style={{ display:'grid', gridTemplateColumns:'minmax(0,1fr) minmax(0,auto) minmax(0,auto)', gap:'clamp(10px,1.4vw,18px)', alignItems:'center' }}>
-          <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
-            {channels.map((c, i) => (
-              <div key={i} style={{ fontFamily:'var(--font-mono)', fontSize:11, fontWeight:700, letterSpacing:'0.04em', color:'var(--fg-1)', padding:'10px 12px', border:'1px solid var(--line-2)', borderRadius:5, background:'var(--uc-paper)', textAlign:'center', whiteSpace:'nowrap' }}>{c}</div>
-            ))}
-          </div>
-          {/* connectors */}
-          <svg viewBox="0 0 60 200" preserveAspectRatio="none" style={{ width:'clamp(36px,5vw,60px)', height:'100%', alignSelf:'stretch' }}>
-            {channels.map((c, i) => {
-              const y = (200 * (i + 0.5)) / channels.length;
-              return <path key={i} d={`M0 ${y} C 30 ${y}, 30 100, 60 100`} fill="none" stroke="var(--uc-stone-500)" strokeWidth="1.4"/>;
-            })}
-            <circle cx="58" cy="100" r="3" fill="var(--uc-signal)" stroke="var(--uc-black)" strokeWidth="1"/>
-          </svg>
-          {/* Uncap Connect */}
-          <div style={{ width:'clamp(78px,9vw,116px)', aspectRatio:'1/1', borderRadius:999, background:'var(--uc-black)', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:2, boxShadow:'0 0 0 6px rgba(232,255,82,0.14)' }}>
-            <img src="/BlueprintTemplate/assets/uncap-connect.svg" alt="Uncap Connect" width="48" height="48" loading="lazy" decoding="async" style={{ width:'44%', height:'auto', filter:'invert(1)' }}/>
-          </div>
-        </div>
-
-        {/* Capability list */}
-        <div style={{ display:'flex', flexDirection:'column', borderTop:'1px solid var(--line-1)' }}>
-          {caps.map((x, i) => (
-            <div key={i} style={{ display:'grid', gridTemplateColumns:'minmax(0,40px) minmax(0,1fr)', gap:16, alignItems:'baseline', padding:'clamp(13px,1.5vw,18px) 0', borderBottom:'1px solid var(--line-1)', position:'relative' }}>
-              <span aria-hidden="true" style={{ position:'absolute', top:0, left:0, width:16, height:2, background:'var(--uc-signal)' }}/>
-              <span style={{ fontFamily:'var(--font-mono)', fontSize:11, color:'var(--fg-3)' }}>{String(i+1).padStart(2,'0')}</span>
-              <div>
-                <span style={{ fontFamily:'var(--font-display)', fontWeight:700, fontSize:'clamp(15px,1.4vw,19px)', letterSpacing:'-0.015em', color:'var(--fg-1)' }}>{x.t}</span>
-                <span style={{ fontFamily:'var(--font-serif)', fontSize:14, lineHeight:1.4, color:'var(--fg-2)', display:'block', marginTop:3 }}>{x.d}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </BPSection>
-  );
-}
-
-// ── 09 SYSTEM INTEGRATIONS ──────────────────────────────────────────────────
-// ── Uncap Connect plans (from Template v4) ──────────────────────────────────
-// The Template's three plans, shown for comparison only (no setup fee, no
-// pick, none recommended).
-const BP_CONNECTS = [
-  { id: 'standard', name: 'Standard', tagline: 'Your store and ERP, in sync.', plan: 390 },
-  { id: 'unified', name: 'Unified', tagline: 'B2C and B2B on one sync.', plan: 790 },
-  { id: 'integrated', name: 'Integrated', tagline: 'Your workflows, automated.', plan: 990 }
-];
-const BP_CONNECT_SYNC = ['Inventory', 'Orders', 'Fulfillments', 'Customers', 'Products'];
-const BP_CONNECT_B2B = ['Companies', 'Locations', 'Catalogs'];
-const BP_CONNECT_ROWS = [
-  { l: 'Core Connections', v: [BP_CONNECT_SYNC, BP_CONNECT_SYNC, [...BP_CONNECT_SYNC, 'Metafields']] },
-  { l: 'B2B Connections', v: ['Not included', BP_CONNECT_B2B, BP_CONNECT_B2B] },
-  { l: 'Custom Connections', v: ['Not included', 'Not included', ['Customer Registrations', 'Custom Metaobjects', 'Custom Workflows']] },
-  { l: 'Uncap Connect App', icon: '/BlueprintTemplate/assets/uncap-connect.svg', badge: 'Shopify App Marketplace', v: BP_CONNECTS.map((p) => '$' + p.plan + '/month') }
-];
-function BPCompareTable({ plans, rows, minWidth = 780 }) {
-  return (
-    <div style={{ overflowX: 'auto' }}>
-      <div style={{ minWidth }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.1fr) repeat(3, minmax(0,1fr))', borderTop: '1px solid var(--line-2)' }}>
-          <span style={{ padding: '16px 18px 14px 0', borderBottom: '1px solid var(--line-2)', display: 'flex', alignItems: 'flex-end', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Compare</span>
-          {plans.map((pl) => (
-            <span key={pl.id} style={{ display: 'flex', flexDirection: 'column', gap: 6, justifyContent: 'flex-end', padding: '16px 18px 14px', borderBottom: '1px solid var(--line-2)' }}>
-              <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(19px, 1.9vw, 26px)', letterSpacing: '-0.035em', color: 'var(--fg-1)' }}>{pl.name}</span>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--fg-3)' }}>{pl.sub}</span>
-            </span>
-          ))}
-          {rows.map((r, ri) => (
-            <React.Fragment key={ri}>
-              <span style={{ padding: '12px 18px 12px 0', borderBottom: '1px solid var(--line-1)', display: 'flex', alignItems: 'flex-start', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 13, letterSpacing: '-0.005em', color: 'var(--fg-1)' }}><span style={r.badge ? { display: 'inline-flex', alignItems: 'center', gap: 9, padding: '8px 12px 8px 10px', background: '#FFFFFF', border: '1px solid var(--line-2)', borderRadius: 8, boxShadow: '0 1px 0 rgba(10,10,10,0.06)' } : { display: 'flex', alignItems: 'flex-start', gap: 6 }}>{r.icon && <img src={r.icon} alt="" width={r.badge ? 24 : 18} height={r.badge ? 24 : 18} loading="lazy" decoding="async" style={{ flex: '0 0 auto' }}/>}<span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>{r.l}{r.badge && <span style={{ fontFamily: 'var(--font-sans)', fontSize: 11, fontWeight: 500, letterSpacing: 0, color: 'var(--fg-3)', whiteSpace: 'nowrap' }}>{r.badge}</span>}</span></span></span>
-              {plans.map((pl, i) => (
-                <span key={pl.id} style={{ padding: '12px 18px', borderBottom: '1px solid var(--line-1)', color: 'var(--fg-2)', fontFamily: 'var(--font-sans)', fontSize: 13.5, lineHeight: 1.45, ...(r.badge ? { display: 'flex', alignItems: 'center', fontWeight: 700, color: 'var(--fg-1)' } : {}) }}>{Array.isArray(r.v[i]) ? <ul style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 3 }}>{r.v[i].map((x) => <li key={x}>{x}</li>)}</ul> : r.v[i]}</span>
-              ))}
-            </React.Fragment>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function BPIntegrations() {
-  const pFont = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-  const maps = [
-    { l:'Orders',       d:'→', r:'Sales Orders' },
-    { l:'Fulfillments', d:'←', r:'Item Fulfillments' },
-    { l:'Inventory',    d:'←', r:'Inventory Items' },
-    { l:'Customers',    d:'⇄', r:'Contacts' },
-    { l:'Companies',    d:'⇄', r:'Customer Accounts' },
-    { l:'Catalogs',     d:'←', r:'Price Levels' }
-  ];
-  // Sync table columns. The --sync-* tokens let page-shell.css restack a row
-  // on phones (name + status, then the ERP record underneath).
-  const syncCol = [{ flex:'1.3 1 0', minWidth:0 }, { flex:'0 0 clamp(20px,5vw,72px)', '--sync-hmap':1 }, { flex:'1.3 1 0', minWidth:0, '--sync-hmap':1 }, { flex:'0 0 64px' }];
-  const activity = [
-    ['Order #SO-48217 pushed to ' + bpSite().erp, '2 min ago'],
-    ['Inventory delta · 1,284 items reconciled', '9 min ago'],
-    ['Customer ACME Supply created in ' + bpSite().erp, '14 min ago']
-  ];
-  const Card = ({ children, pad=true }) => (
-    <div style={{ background:'#FFFFFF', border:'1px solid #E3E3E3', borderRadius:12, boxShadow:'0 1px 0 rgba(0,0,0,0.05)', padding: pad ? '14px 16px' : 0 }}>{children}</div>
-  );
-  const Badge = ({ children, tone='info' }) => {
-    const t = tone==='success' ? { bg:'#CDFEE1', fg:'#014B40' } : tone==='attention' ? { bg:'#FFF1E3', fg:'#5E3B00' } : { bg:'#EBF5FA', fg:'#00527C' };
-    return <span style={{ display:'inline-flex', alignItems:'center', gap:5, fontFamily:pFont, fontSize:11, fontWeight:600, color:t.fg, background:t.bg, borderRadius:8, padding:'2px 8px', whiteSpace:'nowrap' }}>{children}</span>;
-  };
-  return (
-    <BPSection id="integrations" n="04" label="Integration" tail="HOW IT CONNECTS">
-      <BPHeadline>
-        One operation,{' '}
-        <BPSerif>not five silos.</BPSerif>
-      </BPHeadline>
-      <p style={{ marginTop:'clamp(18px, 2.2vw, 26px)', maxWidth:640, fontFamily:'var(--font-serif)', fontSize:'clamp(15px, 1.3vw, 18px)', lineHeight:1.5, color:'var(--fg-2)' }}>
-        Uncap Connect runs as a Shopify-embedded app: a real-time, bidirectional {bpSite().erp}{' '}
-        integration with field-level mapping and a live sync log, managed right inside admin.
-      </p>
-
-      {/* Shopify-embedded app (Polaris) */}
-      <div style={{ marginTop:'clamp(30px, 4vw, 52px)', border:'1px solid var(--line-2)', borderRadius:12, overflow:'hidden', boxShadow:'0 24px 60px -32px rgba(10,10,10,0.45)' }}>
-        {/* Shopify admin top bar */}
-        <div style={{ display:'flex', alignItems:'center', gap:12, padding:'9px 14px', background:'#1A1A1A' }}>
-          <span style={{ display:'inline-flex', alignItems:'center', gap:7 }}>
-            <span style={{ width:20, height:20, borderRadius:5, background:'#95BF47', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:pFont, fontSize:12, fontWeight:800, color:'#1A1A1A' }}>S</span>
-            <span style={{ fontFamily:pFont, fontSize:11.5, fontWeight:600, color:'#E3E3E3' }}>{brandHandle()}-supply</span>
-          </span>
-          <span style={{ flex:1, maxWidth:360, margin:'0 auto', display:'flex', alignItems:'center', gap:7, background:'#303030', borderRadius:8, padding:'6px 11px' }}>
-            <span style={{ color:'#8A8A8A', fontSize:11 }}>⌕</span>
-            <span style={{ fontFamily:pFont, fontSize:11, color:'#8A8A8A' }}>Search</span>
-          </span>
-          <span style={{ width:22, height:22, borderRadius:999, background:'linear-gradient(135deg,#5C6AC4,#202E78)', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:pFont, fontSize:10, fontWeight:700, color:'#fff' }}>D</span>
-        </div>
-
-        {/* admin nav + Polaris page */}
-        <div style={{ display:'flex', background:'#F1F1F1' }}>
-          {/* Shopify standard left navigation */}
-          <ShopAdminNav activeApp="connect"/>
-
-          {/* Polaris page */}
-          <div style={{ flex:1, minWidth:0, padding:'clamp(16px,2vw,24px)', display:'flex', flexDirection:'column', gap:14 }}>
-          {/* page header */}
-          <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:14, flexWrap:'wrap' }}>
-            <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
-              <span style={{ fontFamily:pFont, fontSize:11.5, color:'#005BD3', fontWeight:600 }}>‹ Apps</span>
-              <span style={{ display:'inline-flex', alignItems:'center', gap:10 }}>
-                <span style={{ fontFamily:pFont, fontSize:'clamp(18px,1.8vw,22px)', fontWeight:700, color:'#1A1A1A', letterSpacing:'-0.01em' }}>Uncap Connect</span>
-                <Badge tone="success"><span style={{ width:6, height:6, borderRadius:999, background:'#29845A' }}/>Connected</Badge>
-              </span>
-              <span style={{ fontFamily:pFont, fontSize:12.5, color:'#616161' }}>{bpSite().erp} integration</span>
-            </div>
-            <div style={{ display:'flex', gap:8 }}>
-              <span style={{ fontFamily:pFont, fontSize:12, fontWeight:600, color:'#303030', background:'#FFFFFF', border:'1px solid #E3E3E3', borderRadius:8, padding:'7px 13px', boxShadow:'0 1px 0 rgba(0,0,0,0.05)' }}>View logs</span>
-              <span style={{ fontFamily:pFont, fontSize:12, fontWeight:600, color:'#FFFFFF', background:'#303030', borderRadius:8, padding:'7px 13px' }}>Sync now</span>
-            </div>
-          </div>
-
-          {/* connection card */}
-          <Card>
-            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, flexWrap:'wrap' }}>
-              <div style={{ display:'flex', alignItems:'center', gap:11 }}>
-                <span style={{ width:34, height:34, borderRadius:8, background:'#101A2B', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}><img src="/BlueprintTemplate/assets/uncap-connect.svg" alt="Uncap Connect" width="22" height="22" loading="lazy" decoding="async" style={{ filter:'invert(1)' }}/></span>
-                <div style={{ display:'flex', flexDirection:'column', gap:2 }}>
-                  <span style={{ fontFamily:pFont, fontSize:13.5, fontWeight:700, color:'#1A1A1A' }}>{bpSite().erp}</span>
-                  <span style={{ fontFamily:pFont, fontSize:11.5, color:'#616161' }}>Account 4827-PROD · Last sync 2 min ago</span>
-                </div>
-              </div>
-              <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap' }}>
-                <Badge tone="info">Real-time</Badge>
-                <Badge tone="info">Bidirectional</Badge>
-                <span style={{ display:'inline-flex', border:'1px solid #E3E3E3', borderRadius:8, overflow:'hidden' }}>
-                  {['Real-time','Scheduled'].map((m,i)=>(<span key={m} style={{ fontFamily:pFont, fontSize:11, fontWeight:600, padding:'6px 11px', background:i===0?'#303030':'#FFFFFF', color:i===0?'#FFFFFF':'#616161' }}>{m}</span>))}
-                </span>
-              </div>
-            </div>
-          </Card>
-
-          {/* field mapping card */}
-          <Card pad={false}>
-            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10, padding:'13px 16px', borderBottom:'1px solid #E3E3E3' }}>
-              <span style={{ fontFamily:pFont, fontSize:13.5, fontWeight:700, color:'#1A1A1A' }}>Record sync · Shopify ⇄ {bpSite().erp}</span>
-              <span style={{ fontFamily:pFont, fontSize:12, fontWeight:600, color:'#005BD3' }}>Edit</span>
-            </div>
-            {/* table header */}
-            <div style={{ display:'flex', gap:'clamp(8px,1.2vw,16px)', padding:'8px 16px', background:'#FAFAFA', borderBottom:'1px solid #E3E3E3' }}>
-              {['Shopify','',bpSite().erp,'Status'].map((h,i)=>(<span key={i} style={{ ...syncCol[i], fontFamily:pFont, fontSize:10.5, fontWeight:600, color:'#616161', textAlign:i===3?'right':'left' }}>{h}</span>))}
-            </div>
-            {maps.map((m,i)=>(
-              <div key={i} style={{ '--sync-row':1, display:'flex', alignItems:'center', gap:'clamp(8px,1.2vw,16px)', padding:'10px 16px', borderBottom: i<maps.length-1?'1px solid #F1F1F1':'none', alignItems:'center' }}>
-                <span style={{ ...syncCol[0], fontFamily:pFont, fontSize:12.5, fontWeight:600, color:'#1A1A1A', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{m.l}</span>
-                <span style={{ '--sync-map':1, flex:'2.6 1 0', minWidth:0, display:'flex', alignItems:'center', gap:'clamp(8px,1.2vw,16px)' }}>
-                  <span style={{ flex:'0 0 clamp(20px,5vw,72px)', fontFamily:pFont, fontSize:13, fontWeight:700, color: m.d==='←' ? '#B98900' : '#616161', textAlign:'center' }}>{m.d}</span>
-                  <span style={{ flex:1, minWidth:0, fontFamily:pFont, fontSize:12.5, color:'#303030', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{m.r}</span>
-                </span>
-                <span style={{ '--sync-status':1, ...syncCol[3], textAlign:'right' }}><Badge tone="success">Synced</Badge></span>
-              </div>
-            ))}
-          </Card>
-
-          {/* activity card */}
-          <Card pad={false}>
-            <div style={{ padding:'13px 16px', borderBottom:'1px solid #E3E3E3', fontFamily:pFont, fontSize:13.5, fontWeight:700, color:'#1A1A1A' }}>Recent activity</div>
-            {activity.map((a,i)=>(
-              <div key={i} style={{ display:'flex', alignItems:'center', gap:11, padding:'10px 16px', borderBottom: i<activity.length-1?'1px solid #F1F1F1':'none' }}>
-                <span style={{ width:7, height:7, borderRadius:999, background:'#29845A', flexShrink:0 }}/>
-                <span style={{ fontFamily:pFont, fontSize:12.5, color:'#303030', flex:1, minWidth:0, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{a[0]}</span>
-                <span style={{ fontFamily:pFont, fontSize:11.5, color:'#8A8A8A', whiteSpace:'nowrap' }}>{a[1]}</span>
-              </div>
-            ))}
-          </Card>
-          </div>
-        </div>
-      </div>
-
-      <div style={{ marginTop:20, fontFamily:'var(--font-mono)', fontSize:11, color:'var(--fg-3)', letterSpacing:'0.06em' }}>
-        ↳ Native Shopify-embedded app · field maps owned and versioned · no manual re-keying
-      </div>
-
-      {/* Uncap Connect setup plans */}
-      <div style={{ marginTop: 'clamp(44px, 5.4vw, 72px)' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 'clamp(16px, 4vw, 56px)', alignItems: 'end' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-              <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>Uncap Connect plans</span>
-            </div>
-            <h3 style={{ margin: 0, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(30px, 3.6vw, 52px)', letterSpacing: '-0.04em', lineHeight: 0.95, color: 'var(--fg-1)' }}>
-              Three ways <BPSerif>to connect.</BPSerif>
-            </h3>
-          </div>
-          <p style={{ margin: 0, maxWidth: 520, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.3vw, 18px)', lineHeight: 1.5, color: 'var(--fg-2)', textWrap: 'pretty' }}>
-            Uncap Connect links Shopify and {bpSite().erp === 'ERP' ? 'your ERP' : bpSite().erp}. Every plan
-            runs the core connections; they differ on B2B connections and custom connections.
-          </p>
-        </div>
-        <div style={{ marginTop: 'clamp(18px, 2.4vw, 28px)' }}>
-          <BPCompareTable plans={BP_CONNECTS.map((p) => ({ ...p, sub: p.tagline }))} rows={BP_CONNECT_ROWS} minWidth={640}/>
-        </div>
-      </div>
-    </BPSection>
-  );
-}
-
 function BPDelivery() {
   return (
-    <BPSection id="delivery" n="05" label="Delivery" paper tail="TIMELINE">
+    <BPSection id="delivery" n="03" label="Delivery" paper tail="TIMELINE">
       <BPHeadline>
         Six weeks,{' '}
         <BPSerif>step by step.</BPSerif>
@@ -917,7 +598,7 @@ function BPTeam() {
     { n: 'Vishal Ranpariya', r: 'CTO, Partner', img: '/BlueprintTemplate/assets/team-vishal.webp' }
   ];
   return (
-    <BPSection id="team" n="07" label="Team" tail="WHO DOES THE WORK">
+    <BPSection id="team" n="05" label="Team" tail="WHO DOES THE WORK">
       <BPHeadline>
         Senior from{' '}
         <BPSerif>day one.</BPSerif>
@@ -951,21 +632,21 @@ function BPTeam() {
 // ── 08 INVESTMENT ───────────────────────────────────────────────────────────
 function BPInvestment() {
   const work = [
-    'Shopping cart setup',
-    'Price display and cart rules',
-    'Checkout setup',
-    'Shipping estimate setup',
-    'Payment solutions',
-    'Customer account portal',
-    'Testing and a clean handoff',
-    '30-day warranty'
+    'Onboarding and kickoff',
+    'Deep dive strategy workshop',
+    'Launch strategy and rollout plan',
+    'Guidance from a senior Shopify team',
+    'Best practices for cart, checkout, shipping and payments',
+    'Launch audit review',
+    'Prioritized fix list before go-live',
+    'Go-live support'
   ];
   const schedule = [
     { n: '01', amount: '$4,000', due: 'Due at signup' },
     { n: '02', amount: '$4,000', due: 'Due at project completion' }
   ];
   return (
-    <BPSection id="investment" n="06" label="Investment" dark tail="FIXED · NO SURPRISES">
+    <BPSection id="investment" n="04" label="Investment" dark tail="FIXED · NO SURPRISES">
       {/* One package — split panel */}
       <div style={{
         position: 'relative', overflow: 'hidden',
@@ -978,11 +659,11 @@ function BPInvestment() {
         {/* LEFT — identity + price */}
         <div style={{ padding: 'clamp(28px, 3.4vw, 52px)', display: 'flex', flexDirection: 'column', gap: 'clamp(18px, 2vw, 26px)' }}>
           <div>
-            <h3 style={{ margin: 0, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(40px, 5vw, 76px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-paper)' }}>Shopify<br/><span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, fontSize: '0.62em', letterSpacing: '-0.02em' }}>Cart Setup</span></h3>
+            <h3 style={{ margin: 0, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(40px, 5vw, 76px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-paper)' }}>Shopify<br/><span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, fontSize: '0.62em', letterSpacing: '-0.02em' }}>Launch Support</span></h3>
           </div>
           <p style={{ margin: 0, maxWidth: 460, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14.5px, 1.2vw, 17px)', lineHeight: 1.55, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>
-            Shopify cart, checkout, shipping and payments set up for a full transactional
-            website, plus a customer account portal so {brandName()} buyers can order on their own.
+            Guidance, strategy, best practices and a launch audit review to take{' '}
+            {brandName()}&rsquo;s Shopify store live with confidence.
           </p>
 
           {/* price — standout box */}
@@ -1046,7 +727,7 @@ function BPWhy() {
   ];
   const clients = ['blueroot','canon','e3sparkplugs','eea','farmers','garrison','genuinescooter','industryrailway','kbs','microfiberwholesale','pawstruck','phoenixmecano','sanitaire','signwarehouse','thermosoft','ulegroup','vermontwoods','vosges','weldingstore','warehouselighting'];
   return (
-    <BPSection id="why" n="08" label="Uncap" dark tail="THE CASE">
+    <BPSection id="why" n="06" label="Uncap" dark tail="THE CASE">
       <BPHeadline dark>
         Uncap Commerce.{' '}
         <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, color: 'var(--uc-stone-300)' }}>Unified.</span>
@@ -1151,7 +832,7 @@ function BPProof() {
   );
   const initials = (n) => n.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
   return (
-    <BPSection id="proof" n="09" label="Proof" paper tail="ON THE RECORD">
+    <BPSection id="proof" n="07" label="Proof" paper tail="ON THE RECORD">
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 'clamp(28px, 5vw, 80px)', alignItems: 'end' }}>
         <BPHeadline>
           Don&rsquo;t take{' '}
@@ -1480,7 +1161,7 @@ function BPNext() {
     { n: '03', t: 'Ship in 6 weeks', d: 'Launch live, then move into Growth.' }
   ];
   return (
-    <BPSection id="next" n="10" label="Next" paper tail="LET'S GO">
+    <BPSection id="next" n="08" label="Next" paper tail="LET'S GO">
       <BPHeadline>
         Three steps{' '}
         <BPSerif>to start.</BPSerif>
@@ -1524,14 +1205,12 @@ function BPNav() {
     { id: 'intro',       n: '00', l: 'Intro' },
     { id: 'summary',     n: '01', l: 'Summary' },
     { id: 'scope',       n: '02', l: 'Scope' },
-    { id: 'b2b',         n: '03', l: 'Connections' },
-    { id: 'integrations',n: '04', l: 'Integration' },
-    { id: 'delivery',    n: '05', l: 'Delivery' },
-    { id: 'investment',  n: '06', l: 'Investment' },
-    { id: 'team',        n: '07', l: 'Team' },
-    { id: 'why',         n: '08', l: 'Uncap' },
-    { id: 'proof',       n: '09', l: 'Proof' },
-    { id: 'next',        n: '10', l: 'Next' }
+    { id: 'delivery',    n: '03', l: 'Delivery' },
+    { id: 'investment',  n: '04', l: 'Investment' },
+    { id: 'team',        n: '05', l: 'Team' },
+    { id: 'why',         n: '06', l: 'Uncap' },
+    { id: 'proof',       n: '07', l: 'Proof' },
+    { id: 'next',        n: '08', l: 'Next' }
   ];
   const [active, setActive] = React.useState('intro');
   // Collapsible: the floating nav opens by default on every load; the
@@ -1630,8 +1309,6 @@ window.BPNav = BPNav;
 window.BPIntro = BPIntro;
 window.BPSummary = BPSummary;
 window.BPScope = BPScope;
-window.BPB2B = BPB2B;
-window.BPIntegrations = BPIntegrations;
 window.BPGantt = BPGantt;
 window.BPDelivery = BPDelivery;
 window.BPTeam = BPTeam;
