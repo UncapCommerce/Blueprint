@@ -254,7 +254,7 @@ function BPIntro() {
               fontFamily: 'var(--font-serif)', fontWeight: 400,
               letterSpacing: '-0.04em', transitionDelay: '90ms',
               color: 'var(--uc-stone-300)'
-            }}>Uncap Blueprint.</span>
+            }}>Launch Support Partner</span>
           </h1>
         </div>
 
