@@ -2627,13 +2627,27 @@ function BPInvestment() {
           <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(20px, 2vw, 28px)', letterSpacing: '-0.03em', lineHeight: 1.05, color: 'var(--uc-paper)' }}>{bpSite().erp} and the parts store, always in sync.</div>
           <p style={{ margin: '10px 0 0', maxWidth: 560, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14px, 1.2vw, 16px)', lineHeight: 1.5, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>
             Orders, customers, and inventory update automatically between the store
-            and {bpSite().erp}. No one re-keys data, and the numbers always match.
+            and {bpSite().erp} through Uncap Connect on the Standard Plan. No one re-keys
+            data, and the numbers always match.
           </p>
         </div>
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>Fixed price</div>
           <div style={{ marginTop: 6, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(34px, 3.6vw, 52px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-signal)' }}>$15k</div>
         </div>
+      </div>
+
+      {/* Total: build + integration */}
+      <div style={{
+        marginTop: 16, padding: 'clamp(18px, 2.2vw, 26px) clamp(22px, 2.6vw, 32px)',
+        borderRadius: 12, background: 'var(--uc-signal)', color: 'var(--uc-black)',
+        display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12
+      }}>
+        <div>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase' }}>Total investment</div>
+          <div style={{ marginTop: 4, fontFamily: 'var(--font-serif)', fontSize: 'clamp(13.5px, 1.1vw, 15px)', color: 'rgba(10,10,10,0.65)' }}>Shopify build $55k + {bpSite().erp} integration $15k</div>
+        </div>
+        <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(34px, 3.6vw, 52px)', letterSpacing: '-0.045em', lineHeight: 0.9 }}>$70k</div>
       </div>
 
       {/* Payment schedule */}
@@ -3408,8 +3422,13 @@ function BPBuffer() {
         </div>
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>If needed</div>
-          <div style={{ marginTop: 6, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(34px, 3.6vw, 52px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--fg-1)' }}>$19.5k</div>
-          <div style={{ marginTop: 10, display: 'inline-flex', alignItems: 'center', gap: 7, padding: '4px 10px', border: '1px solid var(--line-2)', borderRadius: 999, fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-2)', whiteSpace: 'nowrap' }}><span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 999, background: 'var(--uc-signal)' }}/>145 service hours</div>
+          <div style={{ marginTop: 6, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(34px, 3.6vw, 52px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--fg-1)' }}>$13.5k</div>
+          <div style={{ marginTop: 10, display: 'inline-flex', alignItems: 'center', gap: 7, padding: '4px 10px', border: '1px solid var(--line-2)', borderRadius: 999, fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-2)', whiteSpace: 'nowrap' }}><span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 999, background: 'var(--uc-signal)' }}/>100 service hours</div>
+          <div style={{ marginTop: 10, display: 'flex', justifyContent: 'flex-end', alignItems: 'baseline', gap: 8, fontFamily: 'var(--font-mono)', fontSize: 12, letterSpacing: '0.04em', color: 'var(--fg-2)', whiteSpace: 'nowrap' }}>
+            <s style={{ color: 'var(--fg-3)' }} title="Standard rate">$145</s>
+            <span style={{ fontWeight: 700, color: 'var(--fg-1)' }}>$135</span>
+            <span>per hour</span>
+          </div>
         </div>
       </div>
     </section>
