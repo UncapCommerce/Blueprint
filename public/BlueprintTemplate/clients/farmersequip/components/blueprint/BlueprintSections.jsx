@@ -2547,9 +2547,9 @@ function BPInvestment() {
     'Go live, a clean handoff, and 60 days of hypercare'
   ];
   const schedule = [
-    { n: '01', amount: '$36,400', due: 'Due at signup', share: '40%' },
-    { n: '02', amount: '$27,300', due: 'Due at design approval', share: '30%' },
-    { n: '03', amount: '$27,300', due: 'Due at project completion', share: '30%' }
+    { n: '01', amount: '$31,200', due: 'Due at signup', share: '40%' },
+    { n: '02', amount: '$23,400', due: 'Due at design approval', share: '30%' },
+    { n: '03', amount: '$23,400', due: 'Due at project completion', share: '30%' }
   ];
   return (
     <BPSection id="investment" n="15" label="Investment" dark tail="FIXED · NO SURPRISES">
@@ -2577,8 +2577,8 @@ function BPInvestment() {
           <div style={{ padding: 'clamp(18px, 2vw, 26px) clamp(20px, 2.2vw, 28px)', background: 'var(--uc-signal)', borderRadius: 12, boxShadow: '0 22px 60px -26px rgba(232,255,82,0.45)' }}>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--uc-black)' }}>Fixed price</div>
             <div style={{ marginTop: 4, display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-              <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(52px, 6vw, 88px)', letterSpacing: '-0.05em', lineHeight: 0.85, color: 'var(--uc-black)' }}>$65k</span>
-              <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(20px, 2vw, 28px)', letterSpacing: '-0.03em', color: 'rgba(10,10,10,0.45)', textDecoration: 'line-through' }}>$72k</span>
+              <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(52px, 6vw, 88px)', letterSpacing: '-0.05em', lineHeight: 0.85, color: 'var(--uc-black)' }}>$62k</span>
+              <span style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(20px, 2vw, 28px)', letterSpacing: '-0.03em', color: 'rgba(10,10,10,0.45)', textDecoration: 'line-through' }}>$69k</span>
             </div>
             <div style={{ marginTop: 12, display: 'inline-flex', padding: '4px 10px', borderRadius: 999, background: 'var(--uc-black)', color: 'var(--uc-signal)', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>$7,000 discount</div>
           </div>
@@ -2624,7 +2624,7 @@ function BPInvestment() {
         </div>
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>Fixed price</div>
-          <div style={{ marginTop: 6, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(34px, 3.6vw, 52px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-signal)' }}>$26k</div>
+          <div style={{ marginTop: 6, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(34px, 3.6vw, 52px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-signal)' }}>$16k</div>
         </div>
       </div>
 
