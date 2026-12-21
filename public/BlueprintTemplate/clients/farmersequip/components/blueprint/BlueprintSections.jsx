@@ -682,7 +682,7 @@ function BPScope() {
     { code: '03', t: 'Solution Architecture', d: 'Solution architecture, roadmap and integration.' },
     { code: '04', t: 'B2B Enablement',    d: 'Company accounts, price lists, NET terms, and account portals.' },
     { code: '05', t: 'ERP Integration',   d: 'Bidirectional ERP sync native to Shopify Plus.' },
-    { code: '06', t: 'Data Migration',    d: 'Products, customers, order history, and SEO redirects.' },
+    { code: '06', t: 'Data Migration*',   d: 'Products, customers, order history, and SEO redirects.' },
     { code: '07', t: 'Launch & Hypercare Support',  d: 'QA, a go-live runbook, and 60-day post-launch hypercare.', kind: 'base' }
   ];
   return (
@@ -709,6 +709,14 @@ function BPScope() {
       }}>
         {layers.map(L => <BPBuildLayer key={L.code} L={L}/>)}
       </div>
+      <p style={{
+        margin: '14px 0 0', maxWidth: 720,
+        fontFamily: 'var(--font-serif)', fontSize: 'clamp(13px, 1.1vw, 15px)',
+        lineHeight: 1.5, color: 'var(--fg-3)', textWrap: 'pretty'
+      }}>
+        * Distribution of product SKUs to diagram catalogs will be handled by the {brandName()} team,
+        with instructions and guidance from Uncap.
+      </p>
     </BPSection>
   );
 }
