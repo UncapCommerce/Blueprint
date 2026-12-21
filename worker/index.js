@@ -1577,6 +1577,7 @@ const COMPANY_FIXES = [
   { flag: 'bpexp:metalfluids:v1', id: 'metalfluids', expires: '2026-12-31' },
   { flag: 'bpexp:northwest:v1', id: 'northwest', expires: '2026-12-11' },
   { flag: 'bpexp:marketlab:v1', id: 'marketlab', expires: '2026-12-15' },
+  { flag: 'bpexp:farmersequip:v1', id: 'farmersequip', expires: '2026-12-31' },
   { flag: 'codecline:laresdental:v1', id: 'laresdental', declined: true },
 ];
 // The company record with `email` as its Client Lead: that contact is promoted
