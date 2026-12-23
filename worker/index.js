@@ -4636,11 +4636,11 @@ function notifyRecipients(env) {
 
 // Celebrates a signed blueprint in Slack through the same Slack app the
 // uncap.com site uses: its bot token (SLACK_BOT_TOKEN, a secret in the
-// Cloudflare dashboard) posts to #sales (SLACK_SIGNED_CHANNEL overrides the
+// Cloudflare dashboard) posts to #uncap (SLACK_SIGNED_CHANNEL overrides the
 // channel id; ids aren't secret). An incoming webhook (SLACK_SIGNED_WEBHOOK_URL)
 // works instead of the token. Best-effort: a Slack hiccup never touches the
 // signature. Carries the signer's name and title, never their email.
-const SLACK_SIGNED_CHANNEL_FALLBACK = 'C0AM78E2F36'; // #sales
+const SLACK_SIGNED_CHANNEL_FALLBACK = 'C08ETD66CF6'; // #uncap (private: the app must be invited)
 async function announceSignedBlueprint(env, { bpId, name, title, selection, paper }) {
   const token = (env.SLACK_BOT_TOKEN || '').trim();
   const hook = (env.SLACK_SIGNED_WEBHOOK_URL || '').trim();

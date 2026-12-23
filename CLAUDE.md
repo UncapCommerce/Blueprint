@@ -328,10 +328,11 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   never blocked. Every real signature (and a "signed on paper" mark) is
   celebrated in Slack by `announceSignedBlueprint`: a Block Kit card (client,
   deal value, signer name + title, package, number, owner, channel, Open in Go)
-  posted to #sales through the same Slack app the uncap.com site Worker
+  posted to #uncap through the same Slack app the uncap.com site Worker
   (`uncapcom`) uses: `SLACK_BOT_TOKEN` (secret in the Cloudflare dashboard, the
   app's Bot User OAuth Token) + `chat.postMessage` to
-  `SLACK_SIGNED_CHANNEL` (default `SLACK_SIGNED_CHANNEL_FALLBACK`, #sales). An
+  `SLACK_SIGNED_CHANNEL` (default `SLACK_SIGNED_CHANNEL_FALLBACK`, #uncap, a
+  private channel the app must be invited to). An
   incoming webhook (`SLACK_SIGNED_WEBHOOK_URL`) works instead of the token.
   Best-effort via waitUntil; self-tests and admin previews never post; never
   the signer's email
