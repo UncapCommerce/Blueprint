@@ -441,6 +441,9 @@ export default {
     if (url.pathname === '/api/admin/incentives/message' && request.method === 'POST') {
       return handleAdminIncentiveMessage(request, env);
     }
+    if (url.pathname === '/api/admin/slack-test' && request.method === 'GET') {
+      return handleAdminSlackTest(request, env);
+    }
     if (url.pathname === '/api/admin/incentives/tremendous' && request.method === 'GET') {
       return handleAdminTremendousHistory(request, env);
     }
@@ -4641,7 +4644,7 @@ function notifyRecipients(env) {
 // works instead of the token. Best-effort: a Slack hiccup never touches the
 // signature. Carries the signer's name and title, never their email.
 const SLACK_SIGNED_CHANNEL_FALLBACK = 'C08ETD66CF6'; // #uncap (private: the app must be invited)
-async function announceSignedBlueprint(env, { bpId, name, title, selection, paper }) {
+async function announceSignedBlueprint(env, { bpId, name, title, selection, paper, test }) {
   const token = (env.SLACK_BOT_TOKEN || '').trim();
   const hook = (env.SLACK_SIGNED_WEBHOOK_URL || '').trim();
   if (!token && !/^https:\/\/hooks\.slack\.com\//.test(hook)) return;
@@ -4668,7 +4671,7 @@ async function announceSignedBlueprint(env, { bpId, name, title, selection, pape
     field('Blueprint', num ? '#' + num : ''), field('Owner', by), field('Channel', lead),
   ].filter(Boolean);
   const link = `https://${GO_HOST}/admin/${co ? 'company/' + encodeURIComponent(co.id) : 'blueprints'}`;
-  const headline = `${client} signed${value ? ' · ' + value : ''}!`;
+  const headline = `${test ? 'TEST · ' : ''}${client} signed${value ? ' · ' + value : ''}!`;
   const body = {
     text: `:tada: ${headline}`,
     blocks: [
@@ -4689,6 +4692,17 @@ async function announceSignedBlueprint(env, { bpId, name, title, selection, pape
   // chat.postMessage answers 200 with ok:false on errors (not_in_channel, ...).
   const out = token ? await resp.json().catch(() => ({})) : { ok: resp.ok };
   if (!out.ok) console.error('slack signed post', resp.status, out.error || '');
+  return { ok: !!out.ok, via: token ? 'bot token' : 'webhook', error: out.error || '' };
+}
+
+// TEMPORARY: the owner opens /api/admin/slack-test to post one labeled test
+// card through the real Slack setup and see Slack's answer. Remove after.
+async function handleAdminSlackTest(request, env) {
+  const sess = await getAdminSession(request, env);
+  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
+  if (!isSuperAdmin(sess.email)) return json(403, { ok: false, error: 'Admin only.' });
+  const res = await announceSignedBlueprint(env, { bpId: 'waterpallets', name: 'Test Signer', title: 'Test only, not a real signature', test: true });
+  return json(200, res || { ok: false, error: 'No SLACK_BOT_TOKEN (or webhook) on this Worker' });
 }
 
 async function notifyAdmin(env, { subject, text }) {
