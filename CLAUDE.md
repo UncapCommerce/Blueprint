@@ -335,7 +335,13 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   private channel the app must be invited to). An
   incoming webhook (`SLACK_SIGNED_WEBHOOK_URL`) works instead of the token.
   Best-effort via waitUntil; self-tests and admin previews never post; never
-  the signer's email
+  the signer's email. **Client views** post to #sales
+  (`SLACK_VIEWS_CHANNEL_FALLBACK`, `SLACK_VIEWS_CHANNEL` overrides) from
+  `announceBlueprintView`, fired where `/api/admin/bp-token` mints a portal
+  contact's blueprint session: viewer name + title, client, value, status,
+  number, owner. One note per viewer per blueprint per 2h session window
+  (`bpviewnote:<bp>:<email>`, TTL), team (`@uncap.com`) views never post. Both
+  cards share `blueprintSlackFacts` + `slackPost`
 - KV list() pages stop at 1000 keys: use `listAllKeys` (follows cursors) for
   any scan that must be complete, and keep per-row data in KV metadata where a
   list is read often (`activity:` rows carry their event in metadata;

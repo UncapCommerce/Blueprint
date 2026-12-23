@@ -322,7 +322,7 @@ export default {
       return handleAdminAccessLog(request, env);
     }
     if (url.pathname === '/api/admin/bp-token' && request.method === 'POST') {
-      return handleAdminBpToken(request, env);
+      return handleAdminBpToken(request, env, ctx);
     }
     if (url.pathname === '/api/admin/items' && request.method === 'GET') {
       return handleAdminListItems(request, env);
@@ -2823,7 +2823,7 @@ async function handleAdminAccessLog(request, env) {
 // open any blueprint without the email gate. admin:true means the session
 // writes no signature records and fires no notifications — previews stay
 // out of the audit trail, matching the old passcode behaviour.
-async function handleAdminBpToken(request, env) {
+async function handleAdminBpToken(request, env, ctx) {
   if (!sameOrigin(request)) return json(403, { ok: false, error: 'Bad origin' });
   let body;
   try { body = await request.json(); }
@@ -2888,6 +2888,9 @@ async function handleAdminBpToken(request, env) {
         JSON.stringify({ email: portal.email, name: portal.name || '', portal: true, blueprintId, ip: clientIp(request), userAgent: clientUa(request), ts: Date.now() }),
         { expirationTtl: SESSION_TTL_SECONDS }
       );
+      const note = announceBlueprintView(env, { bpId: blueprintId, email: portal.email, name: portal.name || '', co, expiresAt })
+        .catch((err) => console.error('slack view', err && err.message));
+      if (ctx && ctx.waitUntil) ctx.waitUntil(note);
       return json(200, { ok: true, token, expiresAt, company, blueprint });
     }
   }
@@ -4634,61 +4637,113 @@ function notifyRecipients(env) {
   return [...new Set(all)].filter((e) => !isRemovedAdmin(e));
 }
 
-// Celebrates a signed blueprint in Slack through the same Slack app the
-// uncap.com site uses: its bot token (SLACK_BOT_TOKEN, a secret in the
-// Cloudflare dashboard) posts to #uncap (SLACK_SIGNED_CHANNEL overrides the
-// channel id; ids aren't secret). An incoming webhook (SLACK_SIGNED_WEBHOOK_URL)
-// works instead of the token. Best-effort: a Slack hiccup never touches the
-// signature. Carries the signer's name and title, never their email.
-const SLACK_SIGNED_CHANNEL_FALLBACK = 'C08ETD66CF6'; // #uncap (private: the app must be invited)
-async function announceSignedBlueprint(env, { bpId, name, title, selection, paper }) {
+// Blueprint news in Slack, through the same Slack app the uncap.com site uses:
+// its bot token (SLACK_BOT_TOKEN, a secret in the Cloudflare dashboard) posts
+// with chat.postMessage. Signings are celebrated in #uncap
+// (SLACK_SIGNED_CHANNEL overrides; an incoming webhook SLACK_SIGNED_WEBHOOK_URL
+// works instead of the token), client views go to #sales
+// (SLACK_VIEWS_CHANNEL overrides). Channel ids aren't secret; private
+// channels need the app invited. Best-effort: Slack never blocks a signature
+// or a page load. Posts carry people's names and titles, never their email.
+const SLACK_SIGNED_CHANNEL_FALLBACK = 'C08ETD66CF6'; // #uncap
+const SLACK_VIEWS_CHANNEL_FALLBACK = 'C0AM78E2F36';  // #sales
+const slackEsc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const slackField = (label, v) => (v ? { type: 'mrkdwn', text: `*${label}*\n${slackEsc(v)}` } : null);
+
+async function slackPost(env, channel, body, hook = '') {
   const token = (env.SLACK_BOT_TOKEN || '').trim();
-  const hook = (env.SLACK_SIGNED_WEBHOOK_URL || '').trim();
-  if (!token && !/^https:\/\/hooks\.slack\.com\//.test(hook)) return;
-  const reg = BLUEPRINT_REGISTRY.find((b) => b.id === bpId);
-  const [draft, co, meta] = await Promise.all([
-    reg ? null : blueprintDraft(env, bpId).catch(() => null),
-    findCompanyByBlueprintId(env, bpId).catch(() => null),
-    getBpMeta(env, bpId),
-  ]);
-  const page = reg || templateEntry(draft);
-  const pkg = (selection || '').replace(/\s*·\s*\$[\d,]+\s*$/, '');
-  const value = ((selection || '').match(/\$[\d,]+\s*$/) || [''])[0]
-    || (page ? await blueprintPageValue(env, page.dir) : '')
-    || (draft && draft.content && draft.content.investment && draft.content.investment.total) || '';
-  const by = draft && draft.createdBy ? (await adminNames(env, [draft.createdBy])).get(draft.createdBy.toLowerCase()) : '';
-  const client = (co && co.name) || (reg && reg.name) || (draft && draft.name) || bpId;
-  const num = (reg && reg.num) || (co && padCompanyNo(co.no)) || '';
-  const lead = meta.channel || (reg && reg.channel) || '';
-  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const field = (label, v) => (v ? { type: 'mrkdwn', text: `*${label}*\n${esc(v)}` } : null);
-  const fields = [
-    field('Client', client), field('Deal value', value),
-    field('Signed by', [name, title].filter(Boolean).join(', ')), field('Package', pkg),
-    field('Blueprint', num ? '#' + num : ''), field('Owner', by), field('Channel', lead),
-  ].filter(Boolean);
-  const link = `https://${GO_HOST}/admin/${co ? 'company/' + encodeURIComponent(co.id) : 'blueprints'}`;
-  const headline = `${client} signed${value ? ' · ' + value : ''}!`;
-  const body = {
-    text: `:tada: ${headline}`,
-    blocks: [
-      { type: 'header', text: { type: 'plain_text', emoji: true, text: `:tada: ${headline}`.slice(0, 150) } },
-      { type: 'section', text: { type: 'mrkdwn', text: `:champagne: *${esc(client)}* just ${paper ? 'signed on paper' : 'signed their Blueprint'}. Huge win, team! :rocket::fire::raised_hands:` } },
-      ...(fields.length ? [{ type: 'section', fields: fields.slice(0, 10) }] : []),
-      { type: 'actions', elements: [{ type: 'button', text: { type: 'plain_text', text: 'Open in Go' }, url: link }] },
-      { type: 'context', elements: [{ type: 'mrkdwn', text: ':confetti_ball: :partying_face: :moneybag: :trophy: :clinking_glasses:' }] },
-    ],
-  };
+  if (!token && !hook) return;
   const resp = token
     ? await fetch('https://slack.com/api/chat.postMessage', {
       method: 'POST',
       headers: { 'content-type': 'application/json; charset=utf-8', authorization: `Bearer ${token}` },
-      body: JSON.stringify({ channel: (env.SLACK_SIGNED_CHANNEL || SLACK_SIGNED_CHANNEL_FALLBACK).trim(), ...body }),
+      body: JSON.stringify({ channel, ...body }),
     })
     : await fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   // chat.postMessage answers 200 with ok:false on errors (not_in_channel, ...).
   const out = token ? await resp.json().catch(() => ({})) : { ok: resp.ok };
-  if (!out.ok) console.error('slack signed post', resp.status, out.error || '');
+  if (!out.ok) console.error('slack post', resp.status, out.error || '');
+}
+
+// What a Slack card says about a blueprint: client, page value, number,
+// owner, lead channel and the Go link. `co` skips the company lookup when the
+// caller already has it.
+async function blueprintSlackFacts(env, bpId, co) {
+  const reg = BLUEPRINT_REGISTRY.find((b) => b.id === bpId);
+  const [draft, company, meta] = await Promise.all([
+    reg ? null : blueprintDraft(env, bpId).catch(() => null),
+    co || findCompanyByBlueprintId(env, bpId).catch(() => null),
+    getBpMeta(env, bpId),
+  ]);
+  const page = reg || templateEntry(draft);
+  const [value, names] = await Promise.all([
+    page ? blueprintPageValue(env, page.dir) : '',
+    draft && draft.createdBy ? adminNames(env, [draft.createdBy]) : null,
+  ]);
+  return {
+    co: company,
+    client: (company && company.name) || (reg && reg.name) || (draft && draft.name) || bpId,
+    value: value || (draft && draft.content && draft.content.investment && draft.content.investment.total) || '',
+    num: (reg && reg.num) || (company && padCompanyNo(company.no)) || '',
+    owner: names ? names.get(draft.createdBy.toLowerCase()) || '' : '',
+    lead: meta.channel || (reg && reg.channel) || '',
+    link: `https://${GO_HOST}/admin/${company ? 'company/' + encodeURIComponent(company.id) : 'blueprints'}`,
+  };
+}
+
+async function announceSignedBlueprint(env, { bpId, name, title, selection, paper }) {
+  const hook = (env.SLACK_SIGNED_WEBHOOK_URL || '').trim();
+  if (!(env.SLACK_BOT_TOKEN || '').trim() && !/^https:\/\/hooks\.slack\.com\//.test(hook)) return;
+  const f = await blueprintSlackFacts(env, bpId);
+  const pkg = (selection || '').replace(/\s*·\s*\$[\d,]+\s*$/, '');
+  const value = ((selection || '').match(/\$[\d,]+\s*$/) || [''])[0] || f.value;
+  const fields = [
+    slackField('Client', f.client), slackField('Deal value', value),
+    slackField('Signed by', [name, title].filter(Boolean).join(', ')), slackField('Package', pkg),
+    slackField('Blueprint', f.num ? '#' + f.num : ''), slackField('Owner', f.owner), slackField('Channel', f.lead),
+  ].filter(Boolean);
+  const headline = `${f.client} signed${value ? ' · ' + value : ''}!`;
+  await slackPost(env, (env.SLACK_SIGNED_CHANNEL || SLACK_SIGNED_CHANNEL_FALLBACK).trim(), {
+    text: `:tada: ${headline}`,
+    blocks: [
+      { type: 'header', text: { type: 'plain_text', emoji: true, text: `:tada: ${headline}`.slice(0, 150) } },
+      { type: 'section', text: { type: 'mrkdwn', text: `:champagne: *${slackEsc(f.client)}* just ${paper ? 'signed on paper' : 'signed their Blueprint'}. Huge win, team! :rocket::fire::raised_hands:` } },
+      ...(fields.length ? [{ type: 'section', fields }] : []),
+      { type: 'actions', elements: [{ type: 'button', text: { type: 'plain_text', text: 'Open in Go' }, url: f.link }] },
+      { type: 'context', elements: [{ type: 'mrkdwn', text: ':confetti_ball: :partying_face: :moneybag: :trophy: :clinking_glasses:' }] },
+    ],
+  }, hook);
+}
+
+// A client contact opened their blueprint. The gate mints a session on every
+// page load, so one note per viewer per blueprint per session window
+// (bpviewnote:, TTL = SESSION_TTL_SECONDS); the team's own views never post.
+async function announceBlueprintView(env, { bpId, email, name, co, expiresAt }) {
+  if (!(env.SLACK_BOT_TOKEN || '').trim() || /@uncap\.com$/i.test(email)) return;
+  const key = `bpviewnote:${bpId}:${encodeURIComponent(email)}`;
+  if (await env.BLUEPRINT_AUTH.get(key)) return;
+  await env.BLUEPRINT_AUTH.put(key, '1', { expirationTtl: SESSION_TTL_SECONDS });
+  const [f, signed] = await Promise.all([
+    blueprintSlackFacts(env, bpId, co),
+    env.BLUEPRINT_AUTH.get(`bpsigned:${bpId}`).catch(() => null),
+  ]);
+  const c = [co.leadContact, ...(co.contacts || [])].find((x) => x && x.email === email) || {};
+  const who = name || c.name || 'A contact';
+  const valid = expiresAt ? new Date(expiresAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '';
+  const fields = [
+    slackField('Viewer', [who, c.title].filter(Boolean).join(', ')), slackField('Client', f.client),
+    slackField('Deal value', f.value), slackField('Status', signed ? 'Signed' : valid ? `Open, valid through ${valid}` : 'Open'),
+    slackField('Blueprint', f.num ? '#' + f.num : ''), slackField('Owner', f.owner),
+  ].filter(Boolean);
+  const line = `${who} at ${f.client} is viewing their Blueprint`;
+  await slackPost(env, (env.SLACK_VIEWS_CHANNEL || SLACK_VIEWS_CHANNEL_FALLBACK).trim(), {
+    text: `:eyes: ${line}`,
+    blocks: [
+      { type: 'section', text: { type: 'mrkdwn', text: `:eyes: *${slackEsc(who)}* at *${slackEsc(f.client)}* is viewing their Blueprint right now.` } },
+      ...(fields.length ? [{ type: 'section', fields }] : []),
+      { type: 'actions', elements: [{ type: 'button', text: { type: 'plain_text', text: 'Open in Go' }, url: f.link }] },
+    ],
+  });
 }
 
 async function notifyAdmin(env, { subject, text }) {
