@@ -325,7 +325,13 @@ JSX with a `babel.transform` (that's exactly what the deploy runs).
   be signed. The browser-sent package text is checked against the page's own
   `BP_BUILDS`/`BP_CONNECTS`/`BP_LINES` prices (`packageMatchesPage`); a
   mismatch is saved as `selectionVerified:false` and flagged in the email,
-  never blocked
+  never blocked. Every real signature (and a "signed on paper" mark) is
+  celebrated in Slack by `announceSignedBlueprint`: a Block Kit card (client,
+  deal value, signer name + title, package, number, owner, channel, Open in Go)
+  posted to `SLACK_SIGNED_WEBHOOK_URL`, a Slack incoming webhook stored as a
+  secret in the Cloudflare dashboard (its channel is chosen when the webhook is
+  made). Best-effort via waitUntil; self-tests and admin previews never post;
+  never the signer's email
 - KV list() pages stop at 1000 keys: use `listAllKeys` (follows cursors) for
   any scan that must be complete, and keep per-row data in KV metadata where a
   list is read often (`activity:` rows carry their event in metadata;

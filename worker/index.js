@@ -540,7 +540,7 @@ export default {
       return handlePortalLogout(request, env);
     }
     if (url.pathname === '/api/admin/mark-signed' && request.method === 'POST') {
-      return handleAdminMarkSigned(request, env);
+      return handleAdminMarkSigned(request, env, ctx);
     }
 
     // /discovery/<handle>/ is the single discovery experience app, served
@@ -1346,8 +1346,11 @@ async function handleSign(request, env, ctx) {
   const rollup = env.BLUEPRINT_AUTH.put(`bpsigned:${sess.blueprintId}`, JSON.stringify(record)).catch(() => {});
   if (ctx && ctx.waitUntil) ctx.waitUntil(rollup);
 
-  // Self-test sessions write the record but never email.
+  // Self-test sessions write the record but never email or celebrate.
   if (sess.selfTest) return json(200, { ok: true, skipped: 'self-test' });
+
+  const slack = announceSignedBlueprint(env, { bpId: sess.blueprintId, name, title, selection }).catch((err) => console.error('slack signed', err && err.message));
+  if (ctx && ctx.waitUntil) ctx.waitUntil(slack);
 
   await logActivity(env, ctx, { type: 'signed', entity: 'blueprint', id: sess.blueprintId, name: await bpDisplayName(env, sess.blueprintId), actor: sess.email, detail: `${name}${title ? ', ' + title : ''}${selection ? ' · ' + selection : ''}` }, request);
 
@@ -2018,7 +2021,7 @@ async function handleAdminSaveTos(request, env) {
 // dashboard's status dropdown — used both to mark a blueprint signed when
 // the client signed a physical/paper copy instead of the digital flow,
 // and to move a blueprint back to Open (clears the recorded signature).
-async function handleAdminMarkSigned(request, env) {
+async function handleAdminMarkSigned(request, env, ctx) {
   const sess = await getAdminSession(request, env);
   if (!sess) return json(401, { ok: false, error: 'Not signed in' });
   if (!sameOrigin(request)) return json(403, { ok: false, error: 'Bad origin' });
@@ -2058,6 +2061,9 @@ async function handleAdminMarkSigned(request, env) {
   };
   await env.BLUEPRINT_AUTH.put(`bpsigned:${id}`, JSON.stringify(record));
   await logActivity(env, null, { type: 'signed', entity: 'blueprint', id, name: await bpDisplayName(env, id), actor: sess.email, detail: 'Marked signed (on paper)' }, request);
+  const slack = announceSignedBlueprint(env, { bpId: id, name: (body.name || '').toString().trim().slice(0, 200), title: (body.title || '').toString().trim().slice(0, 200), paper: true })
+    .catch((err) => console.error('slack signed', err && err.message));
+  if (ctx && ctx.waitUntil) ctx.waitUntil(slack);
   return json(200, { ok: true, blueprintId: id, signature: record });
 }
 
@@ -4626,6 +4632,51 @@ function notifyRecipients(env) {
     .filter(Boolean);
   const all = [...NOTIFY_RECIPIENTS.map((s) => s.toLowerCase()), ...fromEnv];
   return [...new Set(all)].filter((e) => !isRemovedAdmin(e));
+}
+
+// Celebrates a signed blueprint in Slack. SLACK_SIGNED_WEBHOOK_URL (secret in
+// the Cloudflare dashboard) is an incoming webhook made for the channel that
+// should hear it. Best-effort: a Slack hiccup never touches the signature.
+// Carries the signer's name and title, never their email.
+async function announceSignedBlueprint(env, { bpId, name, title, selection, paper }) {
+  const hook = (env.SLACK_SIGNED_WEBHOOK_URL || '').trim();
+  if (!/^https:\/\/hooks\.slack\.com\//.test(hook)) return;
+  const reg = BLUEPRINT_REGISTRY.find((b) => b.id === bpId);
+  const [draft, co, meta] = await Promise.all([
+    reg ? null : blueprintDraft(env, bpId).catch(() => null),
+    findCompanyByBlueprintId(env, bpId).catch(() => null),
+    getBpMeta(env, bpId),
+  ]);
+  const page = reg || templateEntry(draft);
+  const pkg = (selection || '').replace(/\s*·\s*\$[\d,]+\s*$/, '');
+  const value = ((selection || '').match(/\$[\d,]+\s*$/) || [''])[0]
+    || (page ? await blueprintPageValue(env, page.dir) : '')
+    || (draft && draft.content && draft.content.investment && draft.content.investment.total) || '';
+  const by = draft && draft.createdBy ? (await adminNames(env, [draft.createdBy])).get(draft.createdBy.toLowerCase()) : '';
+  const client = (co && co.name) || (reg && reg.name) || (draft && draft.name) || bpId;
+  const num = (reg && reg.num) || (co && padCompanyNo(co.no)) || '';
+  const lead = meta.channel || (reg && reg.channel) || '';
+  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const field = (label, v) => (v ? { type: 'mrkdwn', text: `*${label}*\n${esc(v)}` } : null);
+  const fields = [
+    field('Client', client), field('Deal value', value),
+    field('Signed by', [name, title].filter(Boolean).join(', ')), field('Package', pkg),
+    field('Blueprint', num ? '#' + num : ''), field('Owner', by), field('Channel', lead),
+  ].filter(Boolean);
+  const link = `https://${GO_HOST}/admin/${co ? 'company/' + encodeURIComponent(co.id) : 'blueprints'}`;
+  const headline = `${client} signed${value ? ' · ' + value : ''}!`;
+  const body = {
+    text: `:tada: ${headline}`,
+    blocks: [
+      { type: 'header', text: { type: 'plain_text', emoji: true, text: `:tada: ${headline}`.slice(0, 150) } },
+      { type: 'section', text: { type: 'mrkdwn', text: `:champagne: *${esc(client)}* just ${paper ? 'signed on paper' : 'signed their Blueprint'}. Huge win, team! :rocket::fire::raised_hands:` } },
+      ...(fields.length ? [{ type: 'section', fields: fields.slice(0, 10) }] : []),
+      { type: 'actions', elements: [{ type: 'button', text: { type: 'plain_text', text: 'Open in Go' }, url: link }] },
+      { type: 'context', elements: [{ type: 'mrkdwn', text: ':confetti_ball: :partying_face: :moneybag: :trophy: :clinking_glasses:' }] },
+    ],
+  };
+  const resp = await fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  if (!resp.ok) console.error('slack signed post', resp.status);
 }
 
 async function notifyAdmin(env, { subject, text }) {
