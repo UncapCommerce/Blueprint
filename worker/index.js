@@ -4634,13 +4634,17 @@ function notifyRecipients(env) {
   return [...new Set(all)].filter((e) => !isRemovedAdmin(e));
 }
 
-// Celebrates a signed blueprint in Slack. SLACK_SIGNED_WEBHOOK_URL (secret in
-// the Cloudflare dashboard) is an incoming webhook made for the channel that
-// should hear it. Best-effort: a Slack hiccup never touches the signature.
-// Carries the signer's name and title, never their email.
+// Celebrates a signed blueprint in Slack through the same Slack app the
+// uncap.com site uses: its bot token (SLACK_BOT_TOKEN, a secret in the
+// Cloudflare dashboard) posts to #sales (SLACK_SIGNED_CHANNEL overrides the
+// channel id; ids aren't secret). An incoming webhook (SLACK_SIGNED_WEBHOOK_URL)
+// works instead of the token. Best-effort: a Slack hiccup never touches the
+// signature. Carries the signer's name and title, never their email.
+const SLACK_SIGNED_CHANNEL_FALLBACK = 'C0AM78E2F36'; // #sales
 async function announceSignedBlueprint(env, { bpId, name, title, selection, paper }) {
+  const token = (env.SLACK_BOT_TOKEN || '').trim();
   const hook = (env.SLACK_SIGNED_WEBHOOK_URL || '').trim();
-  if (!/^https:\/\/hooks\.slack\.com\//.test(hook)) return;
+  if (!token && !/^https:\/\/hooks\.slack\.com\//.test(hook)) return;
   const reg = BLUEPRINT_REGISTRY.find((b) => b.id === bpId);
   const [draft, co, meta] = await Promise.all([
     reg ? null : blueprintDraft(env, bpId).catch(() => null),
@@ -4675,8 +4679,16 @@ async function announceSignedBlueprint(env, { bpId, name, title, selection, pape
       { type: 'context', elements: [{ type: 'mrkdwn', text: ':confetti_ball: :partying_face: :moneybag: :trophy: :clinking_glasses:' }] },
     ],
   };
-  const resp = await fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-  if (!resp.ok) console.error('slack signed post', resp.status);
+  const resp = token
+    ? await fetch('https://slack.com/api/chat.postMessage', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json; charset=utf-8', authorization: `Bearer ${token}` },
+      body: JSON.stringify({ channel: (env.SLACK_SIGNED_CHANNEL || SLACK_SIGNED_CHANNEL_FALLBACK).trim(), ...body }),
+    })
+    : await fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  // chat.postMessage answers 200 with ok:false on errors (not_in_channel, ...).
+  const out = token ? await resp.json().catch(() => ({})) : { ok: resp.ok };
+  if (!out.ok) console.error('slack signed post', resp.status, out.error || '');
 }
 
 async function notifyAdmin(env, { subject, text }) {
