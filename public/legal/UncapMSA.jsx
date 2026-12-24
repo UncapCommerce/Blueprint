@@ -172,8 +172,11 @@
   //   terms.attorneyFees     (string) — full replacement for Section 11
   //   terms.governingState   (string, default 'Illinois') — Section 22
   //   terms.forum            (string) — full replacement for the Section 23 venue body
+  //   terms.bodyHtml         (fn(effective) => html) — replaces clauses 1-25 entirely
+  //   terms.companyDesc      (string) — line under the client's name in the signature block
   const MSA_BODY_HTML = (effective, terms) => {
     terms = terms || {};
+    if (typeof terms.bodyHtml === 'function') return terms.bodyHtml(effective);
     const exhibitA       = terms.includeExhibitA === false ? '' : ' The initial accepted Statement of Work is attached hereto as Exhibit A.';
     const cureDays       = terms.cureDays || 'ten (10)';
     const ipCancellation = terms.ipCancellation ? ' Customer retains the right to cancel this grant by notifying Service Provider by email.' : '';
@@ -330,7 +333,9 @@
     const name    = (props && props.name)    || '';
     const title   = (props && props.title)   || '';
     const actions = (props && props.actions) || null;
-    const terms   = (props && props.terms)   || null;
+    // A page can set window.__bpMsaTerms so its sign modal AND the admin
+    // toolbar's print modes (which pass no terms) render the same agreement.
+    const terms   = (props && props.terms)   || (typeof window !== 'undefined' && window.__bpMsaTerms) || null;
     // Per-blueprint section-by-section override, edited from the admin
     // dashboard's TOS button. When set (an array of {num, title, body}),
     // it replaces the standard clause list below entirely; when absent
@@ -374,7 +379,11 @@
     const sigGrid = () =>
       React.createElement('div', { className: 'msa-sig-grid' },
         React.createElement('div', { className: 'msa-sigbox' },
-          React.createElement('div', { className: 'msa-co' }, company),
+          React.createElement('div', { className: 'msa-co' }, company,
+            terms && terms.companyDesc
+              ? React.createElement('div', { style: { fontWeight: 400, fontSize: 12, color: 'var(--fg-3)', marginTop: 2 } }, terms.companyDesc)
+              : null
+          ),
           React.createElement('div', { className: 'msa-sign-on' }, 'Signature'),
           React.createElement('div',
             { className: 'msa-signature' + (name ? '' : ' placeholder') },
