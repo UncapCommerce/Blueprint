@@ -1583,6 +1583,7 @@ const COMPANY_FIXES = [
   { flag: 'bpexp:farmersequip:v1', id: 'farmersequip', expires: '2026-12-31' },
   { flag: 'codecline:laresdental:v1', id: 'laresdental', declined: true },
   { flag: 'corename:northwest:v1', id: 'northwest', name: 'The North West Company Inc.' },
+  { flag: 'bpexp:northwest:v2', id: 'northwest', expires: '2026-12-31' },
 ];
 // The company record with `email` as its Client Lead: that contact is promoted
 // (or added) and the previous lead stays on as a regular contact.
