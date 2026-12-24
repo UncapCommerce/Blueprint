@@ -441,9 +441,6 @@ export default {
     if (url.pathname === '/api/admin/incentives/message' && request.method === 'POST') {
       return handleAdminIncentiveMessage(request, env);
     }
-    if (url.pathname === '/api/admin/slack-view-test' && request.method === 'GET') {
-      return handleAdminSlackViewTest(request, env);
-    }
     if (url.pathname === '/api/admin/incentives/tremendous' && request.method === 'GET') {
       return handleAdminTremendousHistory(request, env);
     }
@@ -4666,20 +4663,6 @@ async function slackPost(env, channel, body, hook = '') {
   // chat.postMessage answers 200 with ok:false on errors (not_in_channel, ...).
   const out = token ? await resp.json().catch(() => ({})) : { ok: resp.ok };
   if (!out.ok) console.error('slack post', resp.status, out.error || '');
-  return { ok: !!out.ok, channel, error: out.error || '' };
-}
-
-// TEMPORARY: the owner opens /api/admin/slack-view-test to post one labeled
-// test view card to #sales and see Slack's answer. Remove after.
-async function handleAdminSlackViewTest(request, env) {
-  const sess = await getAdminSession(request, env);
-  if (!sess) return json(401, { ok: false, error: 'Not signed in' });
-  if (!isSuperAdmin(sess.email)) return json(403, { ok: false, error: 'Admin only.' });
-  const bpId = 'farmersequip';
-  const [co, meta] = await Promise.all([findCompanyByBlueprintId(env, bpId), getBpMeta(env, bpId)]);
-  if (!co) return json(404, { ok: false, error: 'Test company not found' });
-  const res = await announceBlueprintView(env, { bpId, email: '', name: 'Test Viewer', co, expiresAt: meta.expiresAt || '', test: true });
-  return json(200, res || { ok: false });
 }
 
 // What a Slack card says about a blueprint: client, page value, number,
@@ -4735,14 +4718,11 @@ async function announceSignedBlueprint(env, { bpId, name, title, selection, pape
 // A client contact opened their blueprint. The gate mints a session on every
 // page load, so one note per viewer per blueprint per session window
 // (bpviewnote:, TTL = SESSION_TTL_SECONDS); the team's own views never post.
-async function announceBlueprintView(env, { bpId, email, name, co, expiresAt, test }) {
-  if (!(env.SLACK_BOT_TOKEN || '').trim()) return { ok: false, error: 'No SLACK_BOT_TOKEN on this Worker' };
-  if (!test) {
-    if (/@uncap\.com$/i.test(email)) return;
-    const key = `bpviewnote:${bpId}:${encodeURIComponent(email)}`;
-    if (await env.BLUEPRINT_AUTH.get(key)) return;
-    await env.BLUEPRINT_AUTH.put(key, '1', { expirationTtl: SESSION_TTL_SECONDS });
-  }
+async function announceBlueprintView(env, { bpId, email, name, co, expiresAt }) {
+  if (!(env.SLACK_BOT_TOKEN || '').trim() || /@uncap\.com$/i.test(email)) return;
+  const key = `bpviewnote:${bpId}:${encodeURIComponent(email)}`;
+  if (await env.BLUEPRINT_AUTH.get(key)) return;
+  await env.BLUEPRINT_AUTH.put(key, '1', { expirationTtl: SESSION_TTL_SECONDS });
   const [f, signed] = await Promise.all([
     blueprintSlackFacts(env, bpId, co),
     env.BLUEPRINT_AUTH.get(`bpsigned:${bpId}`).catch(() => null),
@@ -4755,11 +4735,11 @@ async function announceBlueprintView(env, { bpId, email, name, co, expiresAt, te
     slackField('Deal value', f.value), slackField('Status', signed ? 'Signed' : valid ? `Open, valid through ${valid}` : 'Open'),
     slackField('Blueprint', f.num ? '#' + f.num : ''), slackField('Owner', f.owner),
   ].filter(Boolean);
-  const line = `${test ? 'TEST · ' : ''}${who} at ${f.client} is viewing their Blueprint`;
-  return slackPost(env, (env.SLACK_VIEWS_CHANNEL || SLACK_VIEWS_CHANNEL_FALLBACK).trim(), {
+  const line = `${who} at ${f.client} is viewing their Blueprint`;
+  await slackPost(env, (env.SLACK_VIEWS_CHANNEL || SLACK_VIEWS_CHANNEL_FALLBACK).trim(), {
     text: `:eyes: ${line}`,
     blocks: [
-      { type: 'section', text: { type: 'mrkdwn', text: `:eyes: ${test ? '*TEST* · ' : ''}*${slackEsc(who)}* at *${slackEsc(f.client)}* is viewing their Blueprint right now.` } },
+      { type: 'section', text: { type: 'mrkdwn', text: `:eyes: *${slackEsc(who)}* at *${slackEsc(f.client)}* is viewing their Blueprint right now.` } },
       ...(fields.length ? [{ type: 'section', fields }] : []),
       { type: 'actions', elements: [{ type: 'button', text: { type: 'plain_text', text: 'Open in Go' }, url: f.link }] },
     ],
