@@ -1582,6 +1582,7 @@ const COMPANY_FIXES = [
   { flag: 'bpexp:marketlab:v1', id: 'marketlab', expires: '2026-12-15' },
   { flag: 'bpexp:farmersequip:v1', id: 'farmersequip', expires: '2026-12-31' },
   { flag: 'codecline:laresdental:v1', id: 'laresdental', declined: true },
+  { flag: 'corename:northwest:v1', id: 'northwest', name: 'The North West Company Inc.' },
 ];
 // The company record with `email` as its Client Lead: that contact is promoted
 // (or added) and the previous lead stays on as a regular contact.
@@ -1769,7 +1770,7 @@ const BLUEPRINT_REGISTRY = [
   { id: 'amsperformance', dir: 'AMS', name: 'AMS Performance', num: '020', channel: 'Inbound' },
   { id: 'tab', dir: 'TAB', name: 'TAB', num: '021', channel: 'Inbound' },
   { id: 'hydrochemsystems', dir: 'HCS', name: 'Hydro-Chem Systems', num: '022', channel: 'Inbound' },
-  { id: 'northwest', dir: 'NorthWest', name: 'The North West Company', num: '023', channel: 'Inbound' },
+  { id: 'northwest', dir: 'NorthWest', name: 'The North West Company Inc.', num: '023', channel: 'Inbound' },
   { id: 'recycleaway', dir: 'RecycleAway', name: 'Recycle Away', num: '024', channel: 'Inbound' },
   { id: 'wensco', dir: 'Wensco', name: 'WENSCO', num: '025', channel: 'Inbound' },
   { id: 'oakwoodveneer', dir: 'OakwoodVeneer', name: 'Oakwood Veneer', num: '026', channel: 'Inbound' },

@@ -3,7 +3,7 @@
 // lime accent, mono labels, Inter + Fraunces + JetBrains Mono.
 
 // ── Central brand (name + logo) — change window.__brand to rebrand everywhere ──
-function brandName() { return (window.__brand && window.__brand.name) || 'The North West Company'; }
+function brandName() { return (window.__brand && window.__brand.name) || 'The North West Company Inc.'; }
 function brandHandle() { const b = window.__brand || {}; return b.handle || brandName().toLowerCase().replace(/[^a-z0-9]+/g, ''); }
 function BrandMark({ fontSize = 11, color = 'var(--fg-1)', family = 'var(--font-display)', weight = 700, letterSpacing = '-0.01em', dotColor = 'var(--uc-brand)', height }) {
   const b = window.__brand || {};
@@ -105,7 +105,7 @@ function BPIntro() {
   const bpCo = (typeof window !== 'undefined' && window.__bpCompany) || null;
   const leadName = (bpCo && bpCo.lead && bpCo.lead.name) || 'TBD';
   const leadSub = (bpCo && bpCo.lead && bpCo.lead.title) || 'Client Lead';
-  const coName = (bpCo && bpCo.name) || 'The North West Company';
+  const coName = (bpCo && bpCo.name) || 'The North West Company Inc.';
   // Street (plus any suite) on the first line, then "City, ST ZIP" below; a US
   // country suffix is dropped. Handles comma, middot and newline separators.
   const addrParts = ((bpCo && bpCo.address) || '').split(/\s*[,·\n]\s*/).filter((p) => p && !/^(US|USA|United States)$/i.test(p));
@@ -617,7 +617,92 @@ function BPScope() {
       }}>
         {layers.map(L => <BPBuildLayer key={L.code} L={L}/>)}
       </div>
+
+      <BPOutOfScope/>
+      <BPAcceptance/>
     </BPSection>
+  );
+}
+
+// Eyebrow label used by the Scope sub-panels.
+function BPEyebrow({ children }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+      <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>{children}</span>
+    </div>
+  );
+}
+
+const BP_SUBHEAD = { margin: 0, fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(22px, 2.2vw, 30px)', letterSpacing: '-0.03em', lineHeight: 1.05, color: 'var(--fg-1)' };
+const BP_BODY = { margin: '10px 0 0', maxWidth: 640, fontFamily: 'var(--font-serif)', fontSize: 'clamp(14px, 1.2vw, 16px)', lineHeight: 1.55, color: 'var(--fg-2)', textWrap: 'pretty' };
+
+function BPOutOfScope() {
+  const items = [
+    'Custom apps',
+    'Custom integrations',
+    'Custom themes',
+    'Additional apps beyond the tech stack in this Blueprint',
+    'Additional system setup on Shopify beyond this scope',
+    'More than three experience design iterations'
+  ];
+  return (
+    <div style={{ marginTop: 'clamp(36px, 4.4vw, 60px)', padding: 'clamp(22px, 2.6vw, 34px)', border: '1px dashed var(--line-2)', borderRadius: 10 }}>
+      <BPEyebrow>Out of Scope</BPEyebrow>
+      <h3 style={BP_SUBHEAD}>Beyond Shopify native, by change order.</h3>
+      <p style={BP_BODY}>
+        This scope is built on Shopify&rsquo;s native functionality. Any capability outside it
+        requires a change to this SOW, scoped and priced before work begins. That includes:
+      </p>
+      <ul style={{ listStyle: 'none', padding: 0, margin: 'clamp(18px, 2vw, 24px) 0 0', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px clamp(18px, 3vw, 40px)' }}>
+        {items.map((t) => (
+          <li key={t} style={{ display: 'grid', gridTemplateColumns: '18px 1fr', gap: 10, alignItems: 'start' }}>
+            <span aria-hidden="true" style={{ marginTop: 2, width: 16, height: 16, borderRadius: 999, border: '1px solid var(--line-2)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, color: 'var(--fg-3)' }}>&times;</span>
+            <span style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(14px, 1.1vw, 15.5px)', fontWeight: 500, lineHeight: 1.4, color: 'var(--fg-1)' }}>{t}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function BPAcceptance() {
+  const criteria = [
+    { t: 'A working system', d: 'Everything in this scope is built, configured and working on Shopify.' },
+    { t: 'Full browser testing', d: 'Tested on current Chrome, Safari, Firefox and Edge, on desktop and mobile.' },
+    { t: 'End-to-end orders', d: 'Orders flow from browse to checkout, payment, fulfillment and the FTP sync.' }
+  ];
+  const stages = [
+    { k: 'SIT', t: 'System Integration Testing', by: 'Run by Uncap', d: 'We test that Shopify, the apps and the FTP integration work together end to end in staging, and fix what we find.' },
+    { k: 'UAT', t: 'User Acceptance Testing', by: 'Run by your team', d: 'Your team runs real business scenarios in staging. In-scope issues are fixed and retested, and your sign-off clears the store for launch.' }
+  ];
+  return (
+    <div style={{ marginTop: 16, padding: 'clamp(22px, 2.6vw, 34px)', border: '1px solid var(--line-2)', borderRadius: 10, background: 'var(--uc-paper)' }}>
+      <BPEyebrow>Acceptance Criteria</BPEyebrow>
+      <h3 style={BP_SUBHEAD}>What &ldquo;done&rdquo; looks like.</h3>
+      <p style={BP_BODY}>The project is accepted when the system works as scoped, confirmed in two stages of testing.</p>
+      <div style={{ marginTop: 'clamp(18px, 2vw, 24px)', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+        {criteria.map((c, i) => (
+          <div key={c.t} style={{ padding: 'clamp(14px, 1.6vw, 18px)', background: 'var(--uc-bone)', border: '1px solid var(--line-1)', borderRadius: 8 }}>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, color: 'var(--fg-3)' }}>0{i + 1}</div>
+            <div style={{ marginTop: 8, fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 15.5, letterSpacing: '-0.01em', color: 'var(--fg-1)' }}>{c.t}</div>
+            <div style={{ marginTop: 6, fontFamily: 'var(--font-serif)', fontSize: 14, lineHeight: 1.45, color: 'var(--fg-2)', textWrap: 'pretty' }}>{c.d}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 12 }}>
+        {stages.map((s) => (
+          <div key={s.k} style={{ padding: 'clamp(16px, 1.8vw, 22px)', border: '1px solid var(--line-1)', borderRadius: 8, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 14, alignItems: 'start' }}>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', color: 'var(--uc-black)', background: 'var(--uc-signal)', borderRadius: 4, padding: '5px 8px' }}>{s.k}</span>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 15.5, letterSpacing: '-0.01em', color: 'var(--fg-1)' }}>{s.t}</div>
+              <div style={{ marginTop: 3, fontFamily: 'var(--font-mono)', fontSize: 9.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>{s.by}</div>
+              <div style={{ marginTop: 8, fontFamily: 'var(--font-serif)', fontSize: 14, lineHeight: 1.5, color: 'var(--fg-2)', textWrap: 'pretty' }}>{s.d}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -1436,7 +1521,7 @@ function BPTechStack() {
         {/* Footer total */}
         <div style={{ display:'grid', gridTemplateColumns:'minmax(0,1fr) auto', gap:16, padding:'14px 18px', borderTop:'1px solid #2B2B2B', background:'#0F0F0F', alignItems:'center' }}>
           <div style={{ display:'flex', flexWrap:'wrap', alignItems:'baseline', gap:'4px 14px', minWidth:0 }}>
-            <span style={{ fontFamily:'var(--font-mono)', fontSize:10, fontWeight:700, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--uc-signal)', whiteSpace:'nowrap' }}>Est. monthly</span>
+            <span style={{ fontFamily:'var(--font-mono)', fontSize:10, fontWeight:700, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--uc-signal)', whiteSpace:'nowrap' }}>Est. monthly · USD</span>
             <span style={{ fontFamily:'var(--font-serif)', fontSize:13, color:'var(--uc-stone-500)' }}>Apps + FTP integration</span>
           </div>
           <span style={{ fontFamily:'var(--font-hero)', fontWeight:800, fontSize:'clamp(18px,1.8vw,24px)', letterSpacing:'-0.03em', color:'var(--uc-paper)', textAlign:'right', whiteSpace:'nowrap' }}>~$530/mo</span>
@@ -1982,12 +2067,26 @@ function BPDelivery() {
           {/* right: short summary */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16, fontFamily: 'var(--font-serif)', fontSize: 'clamp(15px, 1.2vw, 18px)', lineHeight: 1.55, color: 'var(--fg-2)' }}>
             <p style={{ margin: 0 }}>
-              A dedicated <strong style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, color: 'var(--fg-1)' }}>Project Lead</strong> runs the build day-to-day — your single point of contact, with weekly 1:1s and full <strong style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, color: 'var(--fg-1)' }}>ClickUp</strong> transparency.
-            </p>
-            <p style={{ margin: 0 }}>
-              They&rsquo;re backed by a <strong style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, color: 'var(--fg-1)' }}>Head of Services</strong> overseeing the work, a <strong style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, color: 'var(--fg-1)' }}>Technical Lead</strong> on architecture &amp; build, a <strong style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, color: 'var(--fg-1)' }}>Creative Lead</strong> on experience &amp; UI, and specialist teams across data and QA.
+              Three senior <strong style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, color: 'var(--fg-1)' }}>Project Leads</strong> run the build day to day, with weekly check-ins and full <strong style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, color: 'var(--fg-1)' }}>ClickUp</strong> transparency, backed by specialist teams across data and QA.
             </p>
           </div>
+        </div>
+
+        <div style={{ marginTop: 'clamp(24px, 3vw, 40px)', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
+          {[
+            { n: 'Andy Marlyn', r: 'Sr Project Manager', d: 'Your single point of contact for plan, timeline and weekly status.' },
+            { n: 'Alyana Ramos', r: 'Sr Experience Designer', d: 'Storefront and customer experience, from wireframes to UI.' },
+            { n: 'Jack Patel', r: 'Sr Solution Architect', d: 'Architecture, integrations and the technical build.' }
+          ].map((p) => (
+            <div key={p.n} style={{ background: 'var(--uc-paper)', border: '1px solid var(--line-2)', borderRadius: 8, padding: 'clamp(16px, 1.8vw, 22px)', display: 'grid', gridTemplateColumns: '44px 1fr', gap: 14, alignItems: 'start' }}>
+              <span aria-hidden="true" style={{ width: 44, height: 44, borderRadius: 999, background: 'var(--uc-black)', color: 'var(--uc-signal)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 15, letterSpacing: '-0.01em' }}>{p.n.split(' ').map((w) => w[0]).join('')}</span>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 16, letterSpacing: '-0.012em', color: 'var(--fg-1)' }}>{p.n}</div>
+                <div style={{ marginTop: 4, fontFamily: 'var(--font-mono)', fontSize: 9.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>{p.r}</div>
+                <div style={{ marginTop: 8, fontFamily: 'var(--font-serif)', fontSize: 14, lineHeight: 1.45, color: 'var(--fg-2)', textWrap: 'pretty' }}>{p.d}</div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </BPSection>
@@ -2176,9 +2275,9 @@ function BPInvestment() {
     'Dry-runs in staging, then a monitored cutover'
   ];
   const schedule = [
-    { n: '01', amount: '$59,000', due: 'Due at signup', share: '1/2' },
-    { n: '02', amount: '$29,500', due: 'Due at design approval', share: '1/4' },
-    { n: '03', amount: '$29,500', due: 'Due at project completion', share: '1/4' }
+    { n: '01', amount: '$59,000', due: 'Invoiced at signup', share: '1/2' },
+    { n: '02', amount: '$29,500', due: 'Invoiced at design approval', share: '1/4' },
+    { n: '03', amount: '$29,500', due: 'Invoiced at project completion', share: '1/4' }
   ];
   return (
     <BPSection id="investment" n="13" label="Investment" dark tail="FIXED · NO SURPRISES">
@@ -2204,7 +2303,7 @@ function BPInvestment() {
 
           {/* price — standout box */}
           <div style={{ padding: 'clamp(18px, 2vw, 26px) clamp(20px, 2.2vw, 28px)', background: 'var(--uc-signal)', borderRadius: 12, boxShadow: '0 22px 60px -26px rgba(232,255,82,0.45)' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--uc-black)' }}>Fixed price</div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--uc-black)' }}>Fixed price · USD</div>
             <div style={{ marginTop: 4, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(52px, 6vw, 88px)', letterSpacing: '-0.05em', lineHeight: 0.85, color: 'var(--uc-black)' }}>$84k</div>
           </div>
 
@@ -2243,7 +2342,7 @@ function BPInvestment() {
             <div style={{ marginTop: 'clamp(12px, 1.4vw, 16px)', fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 'clamp(15px, 1.4vw, 20px)', lineHeight: 1.3, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>Prices, orders and customers — kept in step with your back office.</div>
           </div>
           <div style={{ marginTop: 'auto', alignSelf: 'flex-start', padding: 'clamp(14px, 1.6vw, 20px) clamp(20px, 2.2vw, 28px)', background: 'var(--uc-signal)', borderRadius: 12, boxShadow: '0 22px 60px -26px rgba(232,255,82,0.45)' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--uc-black)' }}>Fixed price</div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--uc-black)' }}>Fixed price · USD</div>
             <div style={{ marginTop: 4, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(40px, 4.4vw, 64px)', letterSpacing: '-0.05em', lineHeight: 0.85, color: 'var(--uc-black)' }}>$34k</div>
           </div>
         </div>
@@ -2264,7 +2363,7 @@ function BPInvestment() {
       <div style={{ marginTop: 'clamp(28px, 3.2vw, 44px)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 'clamp(16px, 1.8vw, 22px)' }}>
           <span aria-hidden="true" style={{ width: 16, height: 2, background: 'var(--uc-signal)' }}/>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>Payment schedule</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>Payment schedule · All amounts in US dollars (USD)</span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
           {schedule.map((s, i) => (
@@ -2278,7 +2377,7 @@ function BPInvestment() {
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-2)' }}>Installment {i + 1}</span>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.1em', color: 'var(--fg-3)' }}>{s.share} of total</span>
               </div>
-              <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(30px, 3.4vw, 46px)', letterSpacing: '-0.04em', lineHeight: 0.9, color: 'var(--fg-1)' }}>{s.amount}</div>
+              <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(30px, 3.4vw, 46px)', letterSpacing: '-0.04em', lineHeight: 0.9, color: 'var(--fg-1)' }}>{s.amount} <span style={{ fontSize: '0.4em', letterSpacing: '0.02em', color: 'var(--fg-3)' }}>USD</span></div>
               <div style={{ paddingTop: 'clamp(12px, 1.4vw, 16px)', borderTop: '1px solid var(--line-1)', fontFamily: 'var(--font-mono)', fontSize: 12, letterSpacing: '0.04em', color: 'var(--fg-2)' }}>{s.due}</div>
             </div>
           ))}
@@ -2299,11 +2398,11 @@ function BPInvestment() {
           </div>
           <div style={{ fontFamily: 'var(--font-hero)', fontWeight: 700, fontSize: 'clamp(20px, 2vw, 28px)', letterSpacing: '-0.03em', lineHeight: 1.05, color: 'var(--uc-paper)' }}>A reserve for what comes up mid-build.</div>
           <p style={{ margin: '10px 0 0', maxWidth: 640, fontFamily: 'var(--font-serif)', fontSize: 'clamp(13.5px, 1.1vw, 15px)', lineHeight: 1.55, color: 'var(--uc-stone-300)', textWrap: 'pretty' }}>
-            The Buffer Allowance is an incremental charge in addition to the fixed project price and provides a pre-agreed pool of hours at a discounted hourly rate for approved out-of-scope requests, new ideas, and wishlist items. When an out-of-scope item is approved, the full allocated hours are charged, regardless of actual time spent. Any unused hours can be applied to other approved out-of-scope work or carried forward for post-launch enhancements. The Buffer Allowance is separate from the fixed-price project scope and is only charged when utilized.
+            The Buffer Allowance is separate from the fixed project price and is paid only if out-of-scope requirements are requested. It is a pre-agreed pool of hours at a discounted rate. Each request is scoped first, and its hours are withdrawn from the pool only after your team confirms and approves it, regardless of actual time spent. Unused hours can go to other approved requests or post-launch enhancements. If nothing out of scope is requested, nothing is charged.
           </p>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>If needed</div>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--uc-stone-500)' }}>If needed · USD</div>
           <div style={{ marginTop: 6, fontFamily: 'var(--font-hero)', fontWeight: 800, fontSize: 'clamp(34px, 3.6vw, 52px)', letterSpacing: '-0.045em', lineHeight: 0.9, color: 'var(--uc-paper)' }}>$18k</div>
           <div style={{ marginTop: 10, display: 'inline-flex', alignItems: 'center', gap: 7, padding: '4px 10px', border: '1px solid #2B2B2B', borderRadius: 999, fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--uc-stone-300)', whiteSpace: 'nowrap' }}><span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 999, background: 'var(--uc-signal)' }}/>135 service hours</div>
         </div>
@@ -2490,7 +2589,7 @@ function BPApproveButton() {
   const [title, setTitle]       = React.useState('');
   const [error, setError]       = React.useState('');
   const nameRef                 = React.useRef(null);
-  const BRAND_NAME              = 'The North West Company';
+  const BRAND_NAME              = 'The North West Company Inc.';
   const MSA                     = (typeof window !== 'undefined' && window.UncapMSA) || null;
 
   React.useEffect(() => {
