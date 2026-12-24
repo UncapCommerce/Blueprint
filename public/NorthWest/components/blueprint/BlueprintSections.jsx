@@ -161,7 +161,7 @@ function BPIntro() {
             color: 'var(--uc-paper)'
           }}>
             <span className={`uc-rise ${r ? 'in' : ''}`} style={{
-              display: 'block', fontSize: 'clamp(56px, 9vw, 156px)'
+              display: 'block', fontSize: 'clamp(20px, 6vw, 72px)', whiteSpace: 'nowrap'
             }}>{brandName()}&rsquo;s</span>
             <span className={`uc-rise ${r ? 'in' : ''}`} style={{
               display: 'block', fontSize: 'clamp(40px, 6vw, 104px)',
