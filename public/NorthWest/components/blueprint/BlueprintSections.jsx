@@ -644,7 +644,13 @@ function BPOutOfScope() {
     'Custom themes',
     'Additional apps beyond the tech stack in this Blueprint',
     'Additional system setup on Shopify beyond this scope',
-    'More than three experience design iterations'
+    'More than three experience design iterations',
+    'Content and data work: copywriting, photography, product data cleanup or enrichment',
+    'Third-party fees: Shopify Plus, app subscriptions and payment processing',
+    'Changes on your ERP or FTP side (the integration covers Shopify\u2019s side)',
+    'Ongoing support or maintenance after the 30-day hypercare',
+    'Additional languages or storefronts beyond this scope',
+    'Formal accessibility (WCAG) or legal compliance certification'
   ];
   return (
     <div style={{ marginTop: 'clamp(36px, 4.4vw, 60px)', padding: 'clamp(22px, 2.6vw, 34px)', border: '1px dashed var(--line-2)', borderRadius: 10 }}>
